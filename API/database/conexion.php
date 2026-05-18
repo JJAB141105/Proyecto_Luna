@@ -12,7 +12,11 @@ try {
     $pdo->exec("CREATE DATABASE IF NOT EXISTS `$dbname` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
     $pdo->exec("USE `$dbname`");
 
-    echo "Base de datos '$dbname' seleccionada correctamente.<br>";
+    // echo "conectado";
+
+    //variables para pruebsa del login
+    $testEmail = 'admin@example.com';
+    $testPassword = password_hash('password123', PASSWORD_DEFAULT);
 
     $queries = [
         "CREATE TABLE IF NOT EXISTS trade (
@@ -28,7 +32,9 @@ try {
             lastname VARCHAR(100) NOT NULL,
             ci VARCHAR(50),
             phone VARCHAR(50),
-            address VARCHAR(255)
+            address VARCHAR(255),
+            email VARCHAR(100) NOT NULL UNIQUE,
+            password VARCHAR(255) NOT NULL
         ) ENGINE=InnoDB;",
 
         "CREATE TABLE IF NOT EXISTS model (
@@ -149,14 +155,16 @@ try {
             date DATETIME DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (id_buyer) REFERENCES buyer(id) ON DELETE CASCADE,
             FOREIGN KEY (id_catalog) REFERENCES catalog(id) ON DELETE CASCADE
-        ) ENGINE=InnoDB;"
+        ) ENGINE=InnoDB;",
+
+        // Insertamos comprador de prueba con contraseña hasheada (password: "password123")
+        // "INSERT INTO buyer VALUES (1, 'Admin', 'User', '12345678', '555-1234', '123 Main St', '$testEmail', '$testPassword');"
     ];
 
     foreach ($queries as $query) {
         $pdo->exec($query);
     }
 
-    echo "¡Todas las tablas y relaciones se han creado exitosamente en MySQL!";
 
 } catch (PDOException $e) {
     die("Error en la migración: " . $e->getMessage());
