@@ -1,6 +1,6 @@
 <?php
 
-include_once __DIR__ . '/conexion.php';
+include_once __DIR__ . '/../config/conexion.php';
 
 // Datos del admin
 $testEmail = 'admin@example.com';
