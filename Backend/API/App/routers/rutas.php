@@ -9,14 +9,16 @@ $requestMethod = $_SERVER['REQUEST_METHOD'];
 $route = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $route = rtrim($route, '/');
 
+$action = $_GET['url'] ?? '';
+
 $userController = new UserController($pdo);
 
 switch (true) {
-    case $route === '/login' && $requestMethod === 'POST':
+    case ($action === 'login' || $route === '/login') && $requestMethod === 'POST':
         $userController->login();
         break;
 
-    case $route === '/register' && $requestMethod === 'POST':
+    case ($action === 'register' || $route === '/register') && $requestMethod === 'POST':
         (new RegisterController($pdo))->register();
         break;
 

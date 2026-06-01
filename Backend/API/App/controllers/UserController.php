@@ -1,8 +1,7 @@
-<?php 
+<?php
 namespace App\Controllers;
 
 use PDO;
-use PDOException;
 
 class UserController {
     private PDO $pdo;
@@ -12,23 +11,19 @@ class UserController {
     }
 
     public function login(): void {
-        if (!isset($_POST['email']) || !isset($_POST['password'])) {
-            echo json_encode(['status' => 'error', 'message' => 'Datos incompletos']);
+        $data = json_decode(file_get_contents("php://input"), true);
+
+        $email    = trim($data['email'] ?? '');
+        $password = $data['password'] ?? '';
+
+        if (empty($email) || empty($password)) {
+            echo json_encode(['status' => 'error', 'message' => 'Correo y contraseña requeridos']);
             exit();
         }
 
-        $email = $_POST['email'];
-        $password = $_POST['password'];
-
-        try {
-            $sql = "SELECT id, email, password FROM buyer WHERE email = ?";
-            $gsent = $this->pdo->prepare($sql);
-            $gsent->execute([$email]);
-            $buyer = $gsent->fetch(PDO::FETCH_ASSOC);
-        } catch (PDOException $e) {
-            echo json_encode(['status' => 'error', 'message' => 'Error en la base de datos']);
-            exit();
-        }
+        $stmt = $this->pdo->prepare("SELECT id, email, password FROM buyer WHERE email = ?");
+        $stmt->execute([$email]);
+        $buyer = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$buyer) {
             echo json_encode(['status' => 'error', 'message' => 'No existe el usuario']);
@@ -40,54 +35,42 @@ class UserController {
             exit();
         }
 
-        try {
-            $sql_admin = "SELECT id FROM admin WHERE id_buyer = ?";
-            $gsent_admin = $this->pdo->prepare($sql_admin);
-            $gsent_admin->execute([$buyer['id']]);
-            $admin = $gsent_admin->fetch(PDO::FETCH_ASSOC);
-        } catch (PDOException $e) {
-            echo json_encode(['status' => 'error', 'message' => 'Error en la base de datos']);
-            exit();
-        }
+        $stmtAdmin = $this->pdo->prepare("SELECT id FROM admin WHERE id_buyer = ?");
+        $stmtAdmin->execute([$buyer['id']]);
+        $admin = $stmtAdmin->fetch(PDO::FETCH_ASSOC);
 
         if ($admin) {
             echo json_encode([
-                'status' => 'success',
-                'message' => 'Login exitoso',
-                'user_type' => 'admin',
-                'user_id' => $admin['id'],
-                'redirect_url' => 'admin_dashboard.jsx'
+                'status'       => 'success',
+                'message'      => 'Login exitoso',
+                'user_type'    => 'admin',
+                'user_id'      => (int) $admin['id'],
+                'redirect_url' => 'admin_dashboard.jsx',
             ]);
             exit();
         }
 
-        try {
-            $sql_businessman = "SELECT id FROM businessman WHERE id_buyer = ?";
-            $gsent_businessman = $this->pdo->prepare($sql_businessman);
-            $gsent_businessman->execute([$buyer['id']]);
-            $businessman = $gsent_businessman->fetch(PDO::FETCH_ASSOC);
-        } catch (PDOException $e) {
-            echo json_encode(['status' => 'error', 'message' => 'Error en la base de datos']);
-            exit();
-        }
+        $stmtBusiness = $this->pdo->prepare("SELECT id FROM businessman WHERE id_buyer = ?");
+        $stmtBusiness->execute([$buyer['id']]);
+        $businessman = $stmtBusiness->fetch(PDO::FETCH_ASSOC);
 
         if ($businessman) {
             echo json_encode([
-                'status' => 'success',
-                'message' => 'Login exitoso',
-                'user_type' => 'businessman',
-                'user_id' => $businessman['id'],
-                'redirect_url' => 'businessman_dashboard.jsx'
+                'status'       => 'success',
+                'message'      => 'Login exitoso',
+                'user_type'    => 'businessman',
+                'user_id'      => (int) $businessman['id'],
+                'redirect_url' => 'businessman_dashboard.jsx',
             ]);
             exit();
         }
 
         echo json_encode([
-            'status' => 'success',
-            'message' => 'Login exitoso',
-            'user_type' => 'buyer',
-            'user_id' => $buyer['id'],
-            'redirect_url' => 'buyer_dashboard.jsx'
+            'status'       => 'success',
+            'message'      => 'Login exitoso',
+            'user_type'    => 'buyer',
+            'user_id'      => (int) $buyer['id'],
+            'redirect_url' => 'buyer_dashboard.jsx',
         ]);
         exit();
     }

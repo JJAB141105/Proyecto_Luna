@@ -26,19 +26,22 @@ const Register = () => {
     }
 
     try {
-      const formData = new FormData();
-      formData.append("name", name);
-      formData.append("lastname", lastname);
-      formData.append("ci", ci);
-      formData.append("phone", phone);
-      formData.append("address", address);
-      formData.append("email", email);
-      formData.append("password", password);
-
-      const response = await fetch("/register", {
-        method: "POST",
-        body: formData,
-      });
+      const response = await fetch(
+        "http://localhost/Proyecto_Luna_Avion/Backend/API/index.php?url=register",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nombres: name,
+            apellidos: lastname,
+            cedula: ci,
+            telefono: phone,
+            direccion: address,
+            email,
+            password,
+          }),
+        },
+      );
 
       const data = await response.json();
 

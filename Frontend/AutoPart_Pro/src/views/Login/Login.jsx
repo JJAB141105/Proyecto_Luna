@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./Login.css";
 
 const Login = () => {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMensaje, setErrorMensaje] = useState("");
@@ -13,20 +14,28 @@ const Login = () => {
     setErrorMensaje("");
 
     try {
-      const formData = new FormData();
-      formData.append("email", email);
-      formData.append("password", password);
-
-      const response = await fetch("/login", {
-        method: "POST",
-        body: formData,
-      });
+      const response = await fetch(
+        "http://localhost/Proyecto_Luna_Avion/Backend/API/index.php?url=login",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        },
+      );
 
       const data = await response.json();
 
       if (data.status === "success") {
-        alert(`Bienvenido. Rol: ${data.user_type}`);
-        window.location.href = data.redirect_url;
+        localStorage.setItem("user_type", data.user_type);
+        localStorage.setItem("user_id", data.user_id);
+
+        const rutas = {
+          admin: "/admin-dashboard",
+          businessman: "/businessman-dashboard",
+          buyer: "/buyer-dashboard",
+        };
+
+        navigate(rutas[data.user_type] || "/", { replace: true });
       } else {
         setErrorMensaje(data.message);
       }
