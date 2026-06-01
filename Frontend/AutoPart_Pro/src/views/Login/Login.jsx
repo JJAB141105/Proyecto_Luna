@@ -38,147 +38,126 @@ const Login = () => {
 
   return (
     <div className="login-container">
-      <div
-        className="login-bg-image"
-        data-alt="abstract close up of a sleek modern luxury car interior with smooth metallic curves and soft diffuse ambient lighting"
-        style={{
-          backgroundImage:
-            "url('https://lh3.googleusercontent.com/aida-public/AB6AXuAH8oCH76EZZ4VqQA2F10zcscUke3nWgP6HKI5mvdrfc-FothfTwL5RSKW6Pj0wss0iN2MGf0e6tBQsEfpP1V0bDnC1xHu5VyOnj0-HXzPScmRz9AR-6k-F-GiXmi-JbWBxO3efEVRRmUQrVvqmJYZaTE98UFIPSZRqMPmymNv0IEMl9t0jfNyd3wioxInlGHn_grlWP1Bqh77UX_BIyIkEducMOPKYuPB8mL_8GVAzXpB5XSHUqD9e30mVE1iL49WL9E83b39S8rI')",
-        }}
-      />
-      <div className="login-bg-overlay" />
-      <div className="login-card-wrapper">
-        <div className="brand-header"></div>
+      <div className="login-left-panel">
+        <div className="login-brand">
+          <span className="material-symbols-outlined login-brand-icon">
+            precision_manufacturing
+          </span>
+          <span className="login-brand-name">AutoPart Pro</span>
+        </div>
+        <div className="login-tagline">
+          <h2 className="login-tagline-title">Bienvenido de Vuelta</h2>
+          <p className="login-tagline-text">
+            Accede a tu panel de repuestos y gestiona tus pedidos con la
+            precisión que mereces.
+          </p>
+        </div>
+        <div className="login-bg-overlay" />
+        <div className="login-bg-image" />
+      </div>
 
-        <div className="login-card">
-          <div className="card-header">
-            <h2 className="card-title">Bienvenido</h2>
-            <p className="card-subtitle">
-              Inicia sesión para ingresar a tu cuenta.
-            </p>
-          </div>
+      <main className="login-right-panel">
+        <div className="login-header">
+          <h2 className="login-title">Iniciar Sesión</h2>
+          <p className="login-subtitle">
+            Ingresa tus credenciales para continuar.
+          </p>
+        </div>
 
-          {errorMensaje && (
-            <div
-              style={{
-                color: "#ba1a1a",
-                marginBottom: "15px",
-                textAlign: "center",
-              }}
-            >
-              {errorMensaje}
-            </div>
-          )}
+        {errorMensaje && <div className="login-error">{errorMensaje}</div>}
 
-          <form className="login-form" onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label className="form-label" htmlFor="email">
-                Correo Electrónico
-              </label>
-              <div className="input-wrapper">
-                <div className="input-icon-container">
-                  <span className="material-symbols-outlined icon-size">
-                    mail
-                  </span>
-                </div>
-                <input
-                  className="form-input"
-                  id="email"
-                  name="email"
-                  placeholder="user@example.com"
-                  required
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label" htmlFor="password">
-                Contraseña
-              </label>
-              <div
-                className="input-wrapper"
-                style={{
-                  position: "relative",
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                <div className="input-icon-container">
-                  <span className="material-symbols-outlined icon-size">
-                    lock
-                  </span>
-                </div>
-                <input
-                  className="form-input"
-                  id="password"
-                  name="password"
-                  placeholder="••••••••"
-                  minLength={8}
-                  maxLength={16}
-                  required
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  style={{ paddingRight: "40px" }}
-                />
-
-                <span
-                  className="material-symbols-outlined"
-                  style={{
-                    position: "absolute",
-                    right: "10px",
-                    cursor: "pointer",
-                    userSelect: "none",
-                    color: "#666",
-                  }}
-                  onMouseDown={() => setShowPassword(true)}
-                  onMouseUp={() => setShowPassword(false)}
-                  onMouseLeave={() => setShowPassword(false)}
-                  onTouchStart={() => setShowPassword(true)}
-                  onTouchEnd={() => setShowPassword(false)}
-                >
-                  {showPassword ? "visibility" : "visibility_off"}
+        <form className="login-form" onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label className="form-label" htmlFor="email">
+              Correo Electrónico
+            </label>
+            <div className="input-wrapper">
+              <div className="input-icon-container">
+                <span className="material-symbols-outlined icon-size">
+                  mail
                 </span>
               </div>
+              <input
+                className="form-input"
+                id="email"
+                name="email"
+                placeholder="ejemplo@gmail.com"
+                required
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
             </div>
-
-            <div className="form-options">
-              <div className="remember-me-container">
-                <input
-                  className="form-checkbox"
-                  id="remember-me"
-                  name="remember-me"
-                  type="checkbox"
-                />
-                <label className="checkbox-label" htmlFor="remember-me">
-                  Recuerdame
-                </label>
-              </div>
-              <div className="forgot-password-container">
-                <a className="forgot-password-link" href="#">
-                  ¿Contraseña Olvidada?
-                </a>
-              </div>
-            </div>
-
-            <button className="submit-btn" type="submit">
-              Iniciar Sesión
-            </button>
-          </form>
-
-          <div className="card-footer">
-            <p className="footer-text">
-              Aún no tienes una cuenta?{" "}
-              <Link className="signup-link" to="/register">
-                Regístrate gratis
-              </Link>
-            </p>
           </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="password">
+              Contraseña
+            </label>
+            <div className="input-wrapper password-wrapper">
+              <div className="input-icon-container">
+                <span className="material-symbols-outlined icon-size">
+                  lock
+                </span>
+              </div>
+              <input
+                className="form-input"
+                id="password"
+                name="password"
+                placeholder="••••••••"
+                minLength={8}
+                maxLength={16}
+                required
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <span
+                className="material-symbols-outlined password-toggle"
+                onMouseDown={() => setShowPassword(true)}
+                onMouseUp={() => setShowPassword(false)}
+                onMouseLeave={() => setShowPassword(false)}
+                onTouchStart={() => setShowPassword(true)}
+                onTouchEnd={() => setShowPassword(false)}
+              >
+                {showPassword ? "visibility" : "visibility_off"}
+              </span>
+            </div>
+          </div>
+
+          <div className="form-options">
+            <div className="remember-me-container">
+              <input
+                className="form-checkbox"
+                id="remember-me"
+                name="remember-me"
+                type="checkbox"
+              />
+              <label className="checkbox-label" htmlFor="remember-me">
+                Recuérdame
+              </label>
+            </div>
+            <div className="forgot-password-container">
+              <a className="forgot-password-link" href="#">
+                ¿Contraseña Olvidada?
+              </a>
+            </div>
+          </div>
+
+          <button className="submit-btn" type="submit">
+            Iniciar Sesión
+          </button>
+        </form>
+
+        <div className="login-footer">
+          <p className="footer-text">
+            ¿Aún no tienes una cuenta?{" "}
+            <Link className="signup-link" to="/register">
+              Regístrate gratis
+            </Link>
+          </p>
         </div>
-      </div>
+      </main>
     </div>
   );
 };
