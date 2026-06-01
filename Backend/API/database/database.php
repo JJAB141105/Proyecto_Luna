@@ -51,17 +51,6 @@ $queries = [
         description TEXT
     ) ENGINE=InnoDB;",
 
-    "CREATE TABLE IF NOT EXISTS mechanic (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        name VARCHAR(100) NOT NULL,
-        lastname VARCHAR(100) NOT NULL,
-        ci VARCHAR(50),
-        phone VARCHAR(50),
-        address VARCHAR(255),
-        id_function_tec INT,
-        FOREIGN KEY (id_function_tec) REFERENCES Function_tec(id) ON DELETE SET NULL
-    ) ENGINE=InnoDB;",
-
     "CREATE TABLE IF NOT EXISTS businessman (
         id INT AUTO_INCREMENT PRIMARY KEY,
         id_buyer INT,
@@ -118,22 +107,12 @@ $queries = [
         FOREIGN KEY (id_replacement) REFERENCES replacement(id) ON DELETE CASCADE
     ) ENGINE=InnoDB;",
 
-    "CREATE TABLE IF NOT EXISTS advice (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        id_buyer INT,
-        id_mechanic INT,
-        message TEXT,
-        date DATETIME DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (id_buyer) REFERENCES buyer(id) ON DELETE CASCADE,
-        FOREIGN KEY (id_mechanic) REFERENCES mechanic(id) ON DELETE CASCADE
-    ) ENGINE=InnoDB;",
-
     "CREATE TABLE IF NOT EXISTS qualification (
         id INT AUTO_INCREMENT PRIMARY KEY,
         id_buyer INT,
         id_catalog INT,
         value INT CHECK (value >= 1 AND value <= 5),
-        date DATETIME DEFAULT CURRENT_TIMESTAMP,
+        last_update DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         FOREIGN KEY (id_buyer) REFERENCES buyer(id) ON DELETE CASCADE,
         FOREIGN KEY (id_catalog) REFERENCES catalog(id) ON DELETE CASCADE
     ) ENGINE=InnoDB;",
@@ -143,7 +122,7 @@ $queries = [
         id_buyer INT,
         message TEXT NOT NULL,
         id_catalog INT,
-        date DATETIME DEFAULT CURRENT_TIMESTAMP,
+        last_update DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         FOREIGN KEY (id_buyer) REFERENCES buyer(id) ON DELETE CASCADE,
         FOREIGN KEY (id_catalog) REFERENCES catalog(id) ON DELETE CASCADE
     ) ENGINE=InnoDB;",

@@ -82,27 +82,6 @@ class UserController {
             exit();
         }
 
-        try {
-            $sql_mechanic = "SELECT id FROM mechanic WHERE id_buyer = ?";
-            $gsent_mechanic = $this->pdo->prepare($sql_mechanic);
-            $gsent_mechanic->execute([$buyer['id']]);
-            $mechanic = $gsent_mechanic->fetch(PDO::FETCH_ASSOC);
-        } catch (PDOException $e) {
-            echo json_encode(['status' => 'error', 'message' => 'Error en la base de datos']);
-            exit();
-        }
-
-        if ($mechanic) {
-            echo json_encode([
-                'status' => 'success',
-                'message' => 'Login exitoso',
-                'user_type' => 'mechanic',
-                'user_id' => $mechanic['id'],
-                'redirect_url' => 'mechanic_dashboard.jsx'
-            ]);
-            exit();
-        }
-
         echo json_encode([
             'status' => 'success',
             'message' => 'Login exitoso',
