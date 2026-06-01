@@ -7,396 +7,478 @@
 <html class="light" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>AutoPrecision - Premium Auto Parts Marketplace</title>
+<title>AutoPrecision - Search Results</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "on-secondary": "#ffffff",
-                        "surface-container-lowest": "#ffffff",
-                        "on-tertiary": "#ffffff",
-                        "inverse-on-surface": "#eaf1ff",
-                        "tertiary-container": "#0d1c2f",
-                        "secondary-container": "#fd651e",
-                        "on-surface": "#0b1c30",
-                        "on-surface-variant": "#45464d",
-                        "on-primary-fixed-variant": "#3f465c",
-                        "surface-dim": "#cbdbf5",
-                        "on-tertiary-container": "#76859b",
-                        "surface-tint": "#565e74",
-                        "outline": "#76777d",
-                        "on-tertiary-fixed-variant": "#3a485c",
-                        "surface-container": "#e5eeff",
-                        "surface-variant": "#d3e4fe",
-                        "tertiary-fixed": "#d5e3fd",
-                        "secondary-fixed": "#ffdbce",
-                        "on-primary-container": "#7c839b",
-                        "on-secondary-fixed-variant": "#7f2b00",
-                        "surface-container-low": "#eff4ff",
-                        "background": "#f8f9ff",
-                        "on-primary": "#ffffff",
-                        "secondary": "#a73a00",
-                        "surface": "#f8f9ff",
-                        "tertiary": "#000000",
-                        "on-secondary-fixed": "#370e00",
-                        "on-primary-fixed": "#131b2e",
-                        "on-error": "#ffffff",
-                        "primary-fixed-dim": "#bec6e0",
-                        "on-tertiary-fixed": "#0d1c2f",
-                        "on-background": "#0b1c30",
-                        "surface-bright": "#f8f9ff",
-                        "surface-container-highest": "#d3e4fe",
-                        "inverse-primary": "#bec6e0",
-                        "tertiary-fixed-dim": "#b9c7e0",
-                        "secondary-fixed-dim": "#ffb599",
-                        "outline-variant": "#c6c6cd",
-                        "error-container": "#ffdad6",
-                        "on-secondary-container": "#571a00",
-                        "error": "#ba1a1a",
-                        "inverse-surface": "#213145",
-                        "primary-fixed": "#dae2fd",
-                        "primary": "#000000",
-                        "primary-container": "#131b2e",
-                        "on-error-container": "#93000a",
-                        "surface-container-high": "#dce9ff"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    "spacing": {
-                        "base": "4px",
-                        "xs": "8px",
-                        "margin": "32px",
-                        "xl": "64px",
-                        "lg": "40px",
-                        "gutter": "24px",
-                        "md": "24px",
-                        "sm": "16px"
-                    },
-                    "fontFamily": {
-                        "price": ["Inter"],
-                        "body-sm": ["Inter"],
-                        "body-md": ["Inter"],
-                        "h1": ["Inter"],
-                        "h2": ["Inter"],
-                        "h3": ["Inter"],
-                        "label-bold": ["Inter"],
-                        "body-lg": ["Inter"]
-                    },
-                    "fontSize": {
-                        "price": ["20px", {"lineHeight": "1", "fontWeight": "700"}],
-                        "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
-                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
-                        "h1": ["48px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
-                        "h2": ["36px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}],
-                        "h3": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
-                        "label-bold": ["14px", {"lineHeight": "1", "fontWeight": "600"}],
-                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}]
-                    }
-                }
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary": "#ffffff",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "inverse-on-surface": "#eaf1ff",
+                    "tertiary-container": "#0d1c2f",
+                    "secondary-container": "#fd651e",
+                    "on-surface": "#0b1c30",
+                    "on-surface-variant": "#45464d",
+                    "on-primary-fixed-variant": "#3f465c",
+                    "surface-dim": "#cbdbf5",
+                    "on-tertiary-container": "#76859b",
+                    "surface-tint": "#565e74",
+                    "outline": "#76777d",
+                    "on-tertiary-fixed-variant": "#3a485c",
+                    "surface-container": "#e5eeff",
+                    "surface-variant": "#d3e4fe",
+                    "tertiary-fixed": "#d5e3fd",
+                    "secondary-fixed": "#ffdbce",
+                    "on-primary-container": "#7c839b",
+                    "on-secondary-fixed-variant": "#7f2b00",
+                    "surface-container-low": "#eff4ff",
+                    "background": "#f8f9ff",
+                    "on-primary": "#ffffff",
+                    "secondary": "#a73a00",
+                    "surface": "#f8f9ff",
+                    "tertiary": "#000000",
+                    "on-secondary-fixed": "#370e00",
+                    "on-primary-fixed": "#131b2e",
+                    "on-error": "#ffffff",
+                    "primary-fixed-dim": "#bec6e0",
+                    "on-tertiary-fixed": "#0d1c2f",
+                    "on-background": "#0b1c30",
+                    "surface-bright": "#f8f9ff",
+                    "surface-container-highest": "#d3e4fe",
+                    "inverse-primary": "#bec6e0",
+                    "tertiary-fixed-dim": "#b9c7e0",
+                    "secondary-fixed-dim": "#ffb599",
+                    "outline-variant": "#c6c6cd",
+                    "error-container": "#ffdad6",
+                    "on-secondary-container": "#571a00",
+                    "error": "#ba1a1a",
+                    "inverse-surface": "#213145",
+                    "primary-fixed": "#dae2fd",
+                    "primary": "#000000",
+                    "primary-container": "#131b2e",
+                    "on-error-container": "#93000a",
+                    "surface-container-high": "#dce9ff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "base": "4px",
+                    "xs": "8px",
+                    "margin": "32px",
+                    "xl": "64px",
+                    "lg": "40px",
+                    "gutter": "24px",
+                    "md": "24px",
+                    "sm": "16px"
+            },
+            "fontFamily": {
+                    "price": [
+                            "Inter"
+                    ],
+                    "body-sm": [
+                            "Inter"
+                    ],
+                    "body-md": [
+                            "Inter"
+                    ],
+                    "h1": [
+                            "Inter"
+                    ],
+                    "h2": [
+                            "Inter"
+                    ],
+                    "h3": [
+                            "Inter"
+                    ],
+                    "label-bold": [
+                            "Inter"
+                    ],
+                    "body-lg": [
+                            "Inter"
+                    ]
+            },
+            "fontSize": {
+                    "price": [
+                            "20px",
+                            {
+                                    "lineHeight": "1",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "body-sm": [
+                            "14px",
+                            {
+                                    "lineHeight": "1.5",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "body-md": [
+                            "16px",
+                            {
+                                    "lineHeight": "1.5",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "h1": [
+                            "48px",
+                            {
+                                    "lineHeight": "1.2",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "h2": [
+                            "36px",
+                            {
+                                    "lineHeight": "1.2",
+                                    "letterSpacing": "-0.01em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "h3": [
+                            "24px",
+                            {
+                                    "lineHeight": "1.3",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "label-bold": [
+                            "14px",
+                            {
+                                    "lineHeight": "1",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-lg": [
+                            "18px",
+                            {
+                                    "lineHeight": "1.6",
+                                    "fontWeight": "400"
+                            }
+                    ]
             }
-        }
+    },
+        },
+      }
     </script>
-<style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-        .material-symbols-outlined[style*="FILL' 1"] {
-            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-        body {
-            background-color: #f8f9ff;
-        }
-    </style>
 </head>
-<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col">
+<body class="bg-background text-on-background antialiased font-body-md">
 <!-- TopNavBar -->
-<nav class="bg-white dark:bg-slate-900 font-inter antialiased text-sm font-medium docked full-width top-0 border-b border-b border-slate-200 dark:border-slate-800 shadow-sm sticky top-0 z-50 flex items-center justify-between w-full px-8 h-20 max-w-[1440px] mx-auto hidden md:flex">
-<div class="flex items-center gap-xs">
-<span class="text-2xl font-black tracking-tighter text-slate-900 dark:text-white">AutoPrecision</span>
-</div>
-<div class="flex items-center gap-gutter flex-1 justify-center">
-<a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 px-sm py-xs rounded" href="#">Engine</a>
-<a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 px-sm py-xs rounded" href="#">Brakes</a>
-<a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 px-sm py-xs rounded" href="#">Suspension</a>
-<a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 px-sm py-xs rounded" href="#">Transmission</a>
-<a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 px-sm py-xs rounded" href="#">Electrical</a>
-<a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 px-sm py-xs rounded" href="#">Accessories</a>
-</div>
-<div class="flex items-center gap-sm text-orange-600 dark:text-orange-500">
-<button class="hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 p-xs rounded-full flex items-center justify-center">
-<span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
-</button>
-<button class="hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 p-xs rounded-full flex items-center justify-center">
-<span class="material-symbols-outlined" data-icon="person">person</span>
-</button>
-<button class="hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 p-xs rounded-full flex items-center justify-center">
-<span class="material-symbols-outlined" data-icon="directions_car">directions_car</span>
-</button>
-</div>
+<header class="bg-white dark:bg-slate-900 font-inter antialiased text-sm font-medium docked full-width top-0 border-b border-b border-slate-200 dark:border-slate-800 shadow-sm sticky top-0 z-50 flex items-center justify-between w-full px-8 h-20 max-w-[1440px] mx-auto">
+<div class="flex items-center gap-8">
+<a class="text-2xl font-black tracking-tighter text-slate-900 dark:text-white" href="#">AutoPrecision</a>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 py-2 px-3 rounded-DEFAULT" href="#">Engine</a>
+<a class="text-orange-600 dark:text-orange-500 border-b-2 border-orange-600 pb-1 py-2 px-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200" href="#">Brakes</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 py-2 px-3 rounded-DEFAULT" href="#">Suspension</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 py-2 px-3 rounded-DEFAULT" href="#">Transmission</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 py-2 px-3 rounded-DEFAULT" href="#">Electrical</a>
+<a class="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 py-2 px-3 rounded-DEFAULT" href="#">Accessories</a>
 </nav>
-<!-- Mobile Header -->
-<header class="md:hidden bg-white px-sm py-sm flex items-center justify-between shadow-sm sticky top-0 z-50">
-<span class="text-xl font-black tracking-tighter text-slate-900">AutoPrecision</span>
-<div class="flex items-center gap-xs">
-<button class="p-xs text-orange-600"><span class="material-symbols-outlined">search</span></button>
-<button class="p-xs text-orange-600"><span class="material-symbols-outlined">shopping_cart</span></button>
-<button class="p-xs text-slate-900"><span class="material-symbols-outlined">menu</span></button>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative hidden lg:block">
+<input class="w-64 pl-10 pr-4 py-2 bg-surface-container border border-outline-variant rounded-full text-body-sm font-body-sm focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-shadow" placeholder="Search by Part Name or SKU..." type="text"/>
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+</div>
+<button class="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined">directions_car</span>
+</button>
+<button class="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined">person</span>
+</button>
+<button class="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors duration-200 rounded-full flex items-center justify-center relative">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-secondary rounded-full"></span>
+</button>
 </div>
 </header>
-<main class="flex-1 w-full max-w-[1440px] mx-auto pb-xl">
-<!-- Hero Section -->
-<section class="relative w-full h-[500px] md:h-[600px] bg-slate-900 flex items-center justify-center overflow-hidden">
-<div class="absolute inset-0 opacity-40">
-<img alt="Performance Auto Parts Background" class="w-full h-full object-cover" data-alt="High-performance modern sports car engine bay with immaculate clean metallic components and dramatic studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsfEqPyEElGJfz2kpC_Es8MoBTd2R9axVhwY2WFzlQdVz-qTTQCsN7AeAKMYDHRlQZmOM3JqB-iuG8BhxkHEnyLlLEudVvpaNsqeA0mZkbLBx6_6GR2OAyM3Iu-irobzg2JPzFmlrdJSEDKau50FLRSfOpIM2aM9FY2e8A-hMBIovseqmCjfuaOlCkQVPLgeLqJt4c-ZqP_foyeplyT7nDL63JHvZdEoPwVYnYD3yiJr3CrQNxSTnabojhtJZoyqxbEY-ql8Yjj_U"/>
-<div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent"></div>
+<!-- Main Content Layout -->
+<main class="max-w-[1440px] mx-auto px-8 py-margin flex flex-col md:flex-row gap-gutter">
+<!-- Sidebar Filters -->
+<aside class="w-full md:w-64 flex-shrink-0 flex flex-col gap-sm">
+<div class="mb-sm">
+<nav class="flex text-body-sm font-body-sm text-on-surface-variant items-center gap-xs">
+<a class="hover:text-primary transition-colors" href="#">Home</a>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">Search</a>
+<span class="material-symbols-outlined text-[16px]">chevron_right</span>
+<span class="text-on-surface font-label-bold">Brakes</span>
+</nav>
+<h1 class="font-h2 text-h2 text-on-surface mt-xs">Brakes &amp; Rotors</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-base">Showing 1-12 of 145 results</p>
 </div>
-<div class="relative z-10 w-full max-w-4xl px-sm md:px-margin text-center flex flex-col items-center">
-<h1 class="font-h1 text-h1 text-white mb-sm">Precision Engineering for Every Drive</h1>
-<p class="font-body-lg text-body-lg text-slate-300 mb-lg max-w-2xl mx-auto">Source OEM quality components for professional repairs or performance upgrades. Guaranteed fitment.</p>
-<!-- Vehicle Selector Search -->
-<div class="w-full bg-white p-sm md:p-md rounded-lg shadow-xl flex flex-col md:flex-row gap-sm items-end">
-<div class="w-full flex-1 flex flex-col gap-xs text-left">
-<label class="font-label-bold text-label-bold text-slate-700">Year</label>
-<select class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface rounded p-xs font-body-md focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors">
-<option value="">Select Year</option>
-<option>2024</option>
-<option>2023</option>
-<option>2022</option>
+<div class="bg-surface-container-lowest rounded-lg border border-outline-variant p-sm flex flex-col gap-md shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+<!-- Category Filter -->
+<div>
+<h3 class="font-label-bold text-label-bold text-on-surface mb-xs flex justify-between items-center cursor-pointer">
+                        Category
+                        <span class="material-symbols-outlined text-[20px]">expand_less</span>
+</h3>
+<div class="flex flex-col gap-base">
+<label class="flex items-center gap-xs cursor-pointer group">
+<input checked="" class="rounded-DEFAULT border-outline-variant text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface group-hover:text-primary transition-colors">Brake Pads</span>
+</label>
+<label class="flex items-center gap-xs cursor-pointer group">
+<input checked="" class="rounded-DEFAULT border-outline-variant text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface group-hover:text-primary transition-colors">Rotors</span>
+</label>
+<label class="flex items-center gap-xs cursor-pointer group">
+<input class="rounded-DEFAULT border-outline-variant text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface group-hover:text-primary transition-colors">Calipers</span>
+</label>
+<label class="flex items-center gap-xs cursor-pointer group">
+<input class="rounded-DEFAULT border-outline-variant text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface group-hover:text-primary transition-colors">Brake Lines</span>
+</label>
+</div>
+</div>
+<hr class="border-outline-variant"/>
+<!-- Brand Filter -->
+<div>
+<h3 class="font-label-bold text-label-bold text-on-surface mb-xs flex justify-between items-center cursor-pointer">
+                        Brand
+                        <span class="material-symbols-outlined text-[20px]">expand_less</span>
+</h3>
+<div class="flex flex-col gap-base">
+<label class="flex items-center gap-xs cursor-pointer group">
+<input class="rounded-DEFAULT border-outline-variant text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface group-hover:text-primary transition-colors">Brembo</span>
+</label>
+<label class="flex items-center gap-xs cursor-pointer group">
+<input class="rounded-DEFAULT border-outline-variant text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface group-hover:text-primary transition-colors">StopTech</span>
+</label>
+<label class="flex items-center gap-xs cursor-pointer group">
+<input class="rounded-DEFAULT border-outline-variant text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface group-hover:text-primary transition-colors">EBC Brakes</span>
+</label>
+<label class="flex items-center gap-xs cursor-pointer group">
+<input class="rounded-DEFAULT border-outline-variant text-primary focus:ring-primary w-4 h-4" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface group-hover:text-primary transition-colors">Power Stop</span>
+</label>
+</div>
+</div>
+<hr class="border-outline-variant"/>
+<!-- Price Range -->
+<div>
+<h3 class="font-label-bold text-label-bold text-on-surface mb-xs flex justify-between items-center cursor-pointer">
+                        Price Range
+                        <span class="material-symbols-outlined text-[20px]">expand_less</span>
+</h3>
+<div class="flex items-center gap-xs mt-xs">
+<div class="relative w-full">
+<span class="absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant font-body-sm">$</span>
+<input class="w-full pl-6 pr-2 py-1 bg-white border border-outline-variant rounded-DEFAULT text-body-sm font-body-sm focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container" placeholder="Min" type="number"/>
+</div>
+<span class="text-on-surface-variant">-</span>
+<div class="relative w-full">
+<span class="absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant font-body-sm">$</span>
+<input class="w-full pl-6 pr-2 py-1 bg-white border border-outline-variant rounded-DEFAULT text-body-sm font-body-sm focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container" placeholder="Max" type="number"/>
+</div>
+</div>
+</div>
+<hr class="border-outline-variant"/>
+<!-- Condition -->
+<div>
+<h3 class="font-label-bold text-label-bold text-on-surface mb-xs flex justify-between items-center cursor-pointer">
+                        Condition
+                        <span class="material-symbols-outlined text-[20px]">expand_more</span>
+</h3>
+<div class="flex flex-col gap-base hidden">
+<!-- Content hidden for example -->
+</div>
+</div>
+<hr class="border-outline-variant"/>
+<!-- Rating -->
+<div>
+<h3 class="font-label-bold text-label-bold text-on-surface mb-xs flex justify-between items-center cursor-pointer">
+                        Star Rating
+                        <span class="material-symbols-outlined text-[20px]">expand_less</span>
+</h3>
+<div class="flex flex-col gap-base">
+<label class="flex items-center gap-xs cursor-pointer group">
+<input class="border-outline-variant text-primary focus:ring-primary w-4 h-4" name="rating" type="radio"/>
+<div class="flex items-center text-secondary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px] text-outline-variant" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant ml-xs">&amp; Up</span>
+</label>
+<label class="flex items-center gap-xs cursor-pointer group">
+<input class="border-outline-variant text-primary focus:ring-primary w-4 h-4" name="rating" type="radio"/>
+<div class="flex items-center text-secondary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px] text-outline-variant" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px] text-outline-variant" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant ml-xs">&amp; Up</span>
+</label>
+</div>
+</div>
+<button class="w-full py-2 px-4 bg-surface-container-high text-primary font-label-bold text-label-bold rounded-DEFAULT hover:bg-surface-variant transition-colors mt-xs">
+                    Clear Filters
+                </button>
+</div>
+</aside>
+<!-- Product Grid -->
+<div class="flex-1">
+<div class="flex justify-between items-center mb-sm">
+<div class="flex gap-2">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-surface-container text-primary font-body-sm text-body-sm text-[12px]">
+                        Brake Pads
+                        <button class="ml-2 hover:text-secondary"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-surface-container text-primary font-body-sm text-body-sm text-[12px]">
+                        Rotors
+                        <button class="ml-2 hover:text-secondary"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+</div>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span>Sort by:</span>
+<select class="bg-surface-container-lowest border border-outline-variant rounded-DEFAULT px-2 py-1 focus:ring-1 focus:ring-primary-container focus:outline-none">
+<option>Recommended</option>
+<option>Price: Low to High</option>
+<option>Price: High to Low</option>
+<option>Top Rated</option>
 </select>
 </div>
-<div class="w-full flex-1 flex flex-col gap-xs text-left">
-<label class="font-label-bold text-label-bold text-slate-700">Make</label>
-<select class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface rounded p-xs font-body-md focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors" disabled="">
-<option value="">Select Make</option>
-</select>
 </div>
-<div class="w-full flex-1 flex flex-col gap-xs text-left">
-<label class="font-label-bold text-label-bold text-slate-700">Model</label>
-<select class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface rounded p-xs font-body-md focus:border-secondary focus:ring-1 focus:ring-secondary outline-none transition-colors" disabled="">
-<option value="">Select Model</option>
-</select>
-</div>
-<button class="w-full md:w-auto bg-secondary text-white font-label-bold text-label-bold px-md py-sm rounded whitespace-nowrap hover:bg-opacity-90 transition-all flex items-center justify-center gap-xs h-[42px]">
-<span class="material-symbols-outlined text-[20px]" data-icon="search">search</span>
-                        Find Parts
-                    </button>
-</div>
-</div>
-</section>
-<!-- Featured Categories -->
-<section class="px-sm md:px-margin py-xl max-w-7xl mx-auto">
-<h2 class="font-h2 text-h2 text-on-background mb-lg text-center md:text-left">Shop by Category</h2>
-<div class="grid grid-cols-2 md:grid-cols-5 gap-sm md:gap-gutter">
-<a class="flex flex-col items-center justify-center bg-white p-md rounded-xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 group" href="#">
-<div class="w-16 h-16 bg-surface-container rounded-full flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-white transition-colors mb-sm">
-<span class="material-symbols-outlined text-[32px]" data-icon="settings">settings</span>
-</div>
-<span class="font-label-bold text-label-bold text-on-background group-hover:text-secondary transition-colors">Engines</span>
-</a>
-<a class="flex flex-col items-center justify-center bg-white p-md rounded-xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 group" href="#">
-<div class="w-16 h-16 bg-surface-container rounded-full flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-white transition-colors mb-sm">
-<span class="material-symbols-outlined text-[32px]" data-icon="tire_repair">tire_repair</span>
-</div>
-<span class="font-label-bold text-label-bold text-on-background group-hover:text-secondary transition-colors">Tires</span>
-</a>
-<a class="flex flex-col items-center justify-center bg-white p-md rounded-xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 group" href="#">
-<div class="w-16 h-16 bg-surface-container rounded-full flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-white transition-colors mb-sm">
-<span class="material-symbols-outlined text-[32px]" data-icon="stop_circle">stop_circle</span>
-</div>
-<span class="font-label-bold text-label-bold text-on-background group-hover:text-secondary transition-colors">Brakes</span>
-</a>
-<a class="flex flex-col items-center justify-center bg-white p-md rounded-xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 group" href="#">
-<div class="w-16 h-16 bg-surface-container rounded-full flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-white transition-colors mb-sm">
-<span class="material-symbols-outlined text-[32px]" data-icon="lightbulb">lightbulb</span>
-</div>
-<span class="font-label-bold text-label-bold text-on-background group-hover:text-secondary transition-colors">Lighting</span>
-</a>
-<a class="flex flex-col items-center justify-center bg-white p-md rounded-xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300 group col-span-2 md:col-span-1" href="#">
-<div class="w-16 h-16 bg-surface-container rounded-full flex items-center justify-center text-secondary group-hover:bg-secondary group-hover:text-white transition-colors mb-sm">
-<span class="material-symbols-outlined text-[32px]" data-icon="airline_seat_recline_normal">airline_seat_recline_normal</span>
-</div>
-<span class="font-label-bold text-label-bold text-on-background group-hover:text-secondary transition-colors">Interior</span>
-</a>
-</div>
-</section>
-<!-- Deals of the Day -->
-<section class="px-sm md:px-margin py-xl max-w-7xl mx-auto">
-<div class="flex items-center justify-between mb-lg">
-<h2 class="font-h2 text-h2 text-on-background">Deals of the Day</h2>
-<a class="font-label-bold text-label-bold text-secondary flex items-center gap-xs hover:underline" href="#">
-                    View All <span class="material-symbols-outlined text-[16px]" data-icon="arrow_forward">arrow_forward</span>
-</a>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter">
 <!-- Product Card 1 -->
-<div class="bg-surface-container-lowest rounded-lg overflow-hidden border border-slate-100 shadow-[0_2px_15px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] hover:border-primary-container transition-all flex flex-col group">
-<div class="relative aspect-square p-md bg-white flex items-center justify-center">
-<span class="absolute top-sm left-sm bg-error text-on-error font-label-bold text-[10px] uppercase px-xs py-base rounded">-20%</span>
-<img alt="Ceramic Brake Pads" class="w-full h-full object-contain mix-blend-multiply" data-alt="High performance ceramic brake pads set on clean white background studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCH7stSvuPe53CYR6wj6DOggv0Xj_Ty5vIYuQ1lGDTMAktx4ZxgIWk9LaWZpk5mQbmPcZsvhT93C__3bqIH9STHiTQEcMYDPYaM8ouSnTaEvzmy507_zk_5BYvKnkovZr2emcaBEQf-wRG7GzUpRBLwgxUgbfVgfe9vXMbpZwFtjqEsmGH3gS5UnUFPWAyV_jFR9JHfx7cWailIMoAduFnI4Q6xn73V36CBPTM4qTbq8ovOkbHow-1nWjlkl_KaGH0ERk8smYe_f4"/>
+<div class="bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden group hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] hover:border-primary-container transition-all duration-300 flex flex-col relative">
+<div class="absolute top-2 left-2 z-10 bg-surface-container-lowest/90 backdrop-blur-sm px-2 py-1 rounded-DEFAULT border border-outline-variant text-[10px] font-label-bold text-on-surface uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-green-600">check_circle</span>
+                        Fits Your 2022 Ford F-150
+                    </div>
+<div class="h-48 bg-white relative p-4 flex items-center justify-center border-b border-outline-variant/50">
+<img alt="High performance ventilated brake rotor on clean white background with studio lighting" class="object-contain h-full w-full group-hover:scale-105 transition-transform duration-500" data-alt="High performance ventilated brake rotor on clean white background with studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXhXUzzCf6MjWXdBLpb28k9v709IOuY2eP-FapKRjUJyE9NcaU52ZaJ9C7DCjgcYM6MFRkbvy7ezzAmWN5iRur-n0nVi3_4tL2gGvn0iq8kKD8rgPZv6Nq6771Oy1UKmFHtH_D5zjg26hEUhXJ9W5yxh0lOxgkhZsikIoBFeRHHVEOl6-0UKeN1Oewh7FdJrnVoTw_ZMjaLOIHxX82HdAAo9iIFA0X4_QWccDuH-KG7UPbaZxMGie_8RFlQRYXAv5ej4kDGXr357M"/>
 </div>
-<div class="p-sm flex flex-col flex-1 border-t border-slate-50">
-<span class="font-body-sm text-body-sm text-on-surface-variant mb-base">Brembo</span>
-<h3 class="font-label-bold text-label-bold text-on-background mb-xs line-clamp-2">Premium Ceramic Brake Pad Set Front</h3>
-<div class="flex items-center gap-base mb-md">
+<div class="p-sm flex flex-col flex-1">
+<span class="text-xs font-label-bold text-on-surface-variant uppercase tracking-wider mb-1">Brembo</span>
+<h3 class="font-label-bold text-label-bold text-on-surface line-clamp-2 mb-xs group-hover:text-secondary transition-colors">Premium Ceramic Brake Pad &amp; Drilled Rotor Kit</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-[12px] mb-xs">SKU: BR-9984-Z</p>
+<div class="flex items-center gap-1 mb-md">
 <div class="flex text-secondary">
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star_half" style="font-variation-settings: 'FILL' 1;">star_half</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star_half</span>
 </div>
-<span class="font-body-sm text-[12px] text-on-surface-variant">(124)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] ml-1">(128)</span>
 </div>
 <div class="mt-auto flex items-end justify-between">
-<div>
-<span class="font-body-sm text-[12px] text-on-surface-variant line-through block">$89.99</span>
-<span class="font-price text-price text-on-background">$71.99</span>
-</div>
-<button aria-label="Add to cart" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary-container hover:bg-primary-container hover:text-white transition-colors">
-<span class="material-symbols-outlined" data-icon="add_shopping_cart">add_shopping_cart</span>
+<span class="font-price text-price text-on-surface">$245.99</span>
+<button class="bg-secondary text-white p-2 rounded-DEFAULT hover:bg-secondary-container transition-colors flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
 </button>
 </div>
 </div>
 </div>
 <!-- Product Card 2 -->
-<div class="bg-surface-container-lowest rounded-lg overflow-hidden border border-slate-100 shadow-[0_2px_15px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] hover:border-primary-container transition-all flex flex-col group">
-<div class="relative aspect-square p-md bg-white flex items-center justify-center">
-<img alt="LED Headlight Bulbs" class="w-full h-full object-contain mix-blend-multiply" data-alt="High intensity LED headlight bulb for automotive use on clean white background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMGtG_oT4ESixzx_a8uqjdUnjYCYAh-iJQ3Ftq6XD9opyPczthyv-0s-sXBeGUyyxVNRsZ8Za46ZCLAp-UnAA9V6OuGQc3EtMItIZTGvceOxD9qV5pzqII8G4Uob1-0lop6qtAFLn9sunZGZgPwYkZTH24Qob5xd3JA_lQ0i7DkEosBGyZ9tnpV5AE-v3T6X4nOklHpHoX5LR16D07Bt0ESKqxzLek30kouajgGmNgteUdHHWEhIF3AEuaKM9Hj1twrO8SKXMF5rM"/>
+<div class="bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden group hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] hover:border-primary-container transition-all duration-300 flex flex-col relative">
+<div class="h-48 bg-white relative p-4 flex items-center justify-center border-b border-outline-variant/50">
+<img alt="Set of premium ceramic brake pads shown on clean white surface with soft studio lighting" class="object-contain h-full w-full group-hover:scale-105 transition-transform duration-500" data-alt="Set of premium ceramic brake pads shown on clean white surface with soft studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLA9i7yZbi39lTdB15nT5FZJavFrNNO6zWqP0JjMgrQQ2OZuFwkqF4w57YUatpgMLo3rgJdPvI0FGn6b2ymjdqeif0my_rG0ehwW2izNMiljQnxqkKyVzdxUA71Xn2aW7k9RwmbCHe4akF5hKuPT1-ycQds2W-boZoplFGVuttrPBaGzs1JsiOQ6HZdi6IhqxOp0UjgQAAgmkz5hStW0xTkB8Ex-jQq4UjpEe4X7lUlm-085CTTdfOOPYUQa9jLxryqKz9jD4cv7A"/>
 </div>
-<div class="p-sm flex flex-col flex-1 border-t border-slate-50">
-<span class="font-body-sm text-body-sm text-on-surface-variant mb-base">Sylvania</span>
-<h3 class="font-label-bold text-label-bold text-on-background mb-xs line-clamp-2">SilverStar Ultra Halogen Headlight Bulb, Pack of 2</h3>
-<div class="flex items-center gap-base mb-md">
+<div class="p-sm flex flex-col flex-1">
+<span class="text-xs font-label-bold text-on-surface-variant uppercase tracking-wider mb-1">StopTech</span>
+<h3 class="font-label-bold text-label-bold text-on-surface line-clamp-2 mb-xs group-hover:text-secondary transition-colors">Sport Performance Brake Pads - Front Set</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-[12px] mb-xs">SKU: ST-309-10010</p>
+<div class="flex items-center gap-1 mb-md">
 <div class="flex text-secondary">
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px] text-outline-variant" style="font-variation-settings: 'FILL' 1;">star</span>
 </div>
-<span class="font-body-sm text-[12px] text-on-surface-variant">(85)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] ml-1">(84)</span>
 </div>
 <div class="mt-auto flex items-end justify-between">
-<div>
-<span class="font-price text-price text-on-background">$45.50</span>
-</div>
-<button aria-label="Add to cart" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary-container hover:bg-primary-container hover:text-white transition-colors">
-<span class="material-symbols-outlined" data-icon="add_shopping_cart">add_shopping_cart</span>
+<span class="font-price text-price text-on-surface">$89.50</span>
+<button class="bg-secondary text-white p-2 rounded-DEFAULT hover:bg-secondary-container transition-colors flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
 </button>
 </div>
 </div>
 </div>
 <!-- Product Card 3 -->
-<div class="bg-surface-container-lowest rounded-lg overflow-hidden border border-slate-100 shadow-[0_2px_15px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] hover:border-primary-container transition-all flex flex-col group hidden md:flex">
-<div class="relative aspect-square p-md bg-white flex items-center justify-center">
-<span class="absolute top-sm left-sm bg-secondary text-white font-label-bold text-[10px] uppercase px-xs py-base rounded">Hot</span>
-<img alt="Spark Plugs" class="w-full h-full object-contain mix-blend-multiply" data-alt="Performance automotive spark plugs set of 4 isolated on white background studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuIviLb_ONOmkunJoOVTxh-NKZTEL_3xdat_ybEAuUxkoKdxcydkRqaqDami3czOUi8LR8BY-vqxCrMyT5Fz0aqFKpfYTaOeazh6Pkingp6LazjwTlYXaoW_vgxynX4rInC80YfGDLVWcBlGC4ox6Q-x0ufVJkc4k1baHHDUQpwX1cIIOSLwqKh64ZPBIGNxuB1CNJPOWULSWdmB5coPpM--AUOASYTTYbFe1veBmn-eVu3_uIJA-mQe3_4c7BtTczWtYVfjWCOxk"/>
+<div class="bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden group hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] hover:border-primary-container transition-all duration-300 flex flex-col relative">
+<div class="absolute top-2 left-2 z-10 bg-surface-container-lowest/90 backdrop-blur-sm px-2 py-1 rounded-DEFAULT border border-outline-variant text-[10px] font-label-bold text-on-surface uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-green-600">check_circle</span>
+                        Fits Your 2022 Ford F-150
+                    </div>
+<div class="h-48 bg-white relative p-4 flex items-center justify-center border-b border-outline-variant/50">
+<img alt="High end automotive brake caliper painted bright red isolated on white background" class="object-contain h-full w-full group-hover:scale-105 transition-transform duration-500" data-alt="High end automotive brake caliper painted bright red isolated on white background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9W7s1ESLe8ZQoo2WtipdvvR2YdoEba-kZlPTBZd5QSR2efPnbXAJOxMjJmN2bdz9DhwkKV4XkEf0XQHTxmR3Zh57UoqgICLDQs1RQP5x4BfO-i7X0HFJqBX-el6Ia8RbaxKgP5LyubkWlgs4Q1uk5U7w5BMdBj47-6_iq_ojjh9jeaZaVOOBMPmHJ-ZIacwWHLVdwq_sP4ukPC9nl0PZnYiGUU7hxw4TSyn96-YLThwuB5dWpE4v-OrfSidE1BiN8hIMWM-EBJiY"/>
 </div>
-<div class="p-sm flex flex-col flex-1 border-t border-slate-50">
-<span class="font-body-sm text-body-sm text-on-surface-variant mb-base">NGK</span>
-<h3 class="font-label-bold text-label-bold text-on-background mb-xs line-clamp-2">Iridium IX Spark Plug (Pack of 4)</h3>
-<div class="flex items-center gap-base mb-md">
+<div class="p-sm flex flex-col flex-1">
+<span class="text-xs font-label-bold text-on-surface-variant uppercase tracking-wider mb-1">Power Stop</span>
+<h3 class="font-label-bold text-label-bold text-on-surface line-clamp-2 mb-xs group-hover:text-secondary transition-colors">Z36 Truck &amp; Tow Performance Caliper Set</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-[12px] mb-xs">SKU: PS-S5152</p>
+<div class="flex items-center gap-1 mb-md">
 <div class="flex text-secondary">
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
 </div>
-<span class="font-body-sm text-[12px] text-on-surface-variant">(412)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[12px] ml-1">(215)</span>
 </div>
 <div class="mt-auto flex items-end justify-between">
-<div>
-<span class="font-price text-price text-on-background">$32.00</span>
-</div>
-<button aria-label="Add to cart" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary-container hover:bg-primary-container hover:text-white transition-colors">
-<span class="material-symbols-outlined" data-icon="add_shopping_cart">add_shopping_cart</span>
-</button>
-</div>
-</div>
-</div>
-<!-- Product Card 4 -->
-<div class="bg-surface-container-lowest rounded-lg overflow-hidden border border-slate-100 shadow-[0_2px_15px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] hover:border-primary-container transition-all flex flex-col group hidden lg:flex">
-<div class="relative aspect-square p-md bg-white flex items-center justify-center">
-<img alt="Air Filter" class="w-full h-full object-contain mix-blend-multiply" data-alt="Automotive air filter clean element on white background studio macro shot" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBggEF3MBMoUhc6QQqif4WOOwDqq_dIcE2dafGsB-W-1McA3XJqqTqm7d2h_JyHLNfVhruszcSu-nT-taF6L9OzWr35onbZWgJszIm97iUPHL5DJkajpWDfo2nXbOzA0DUHZ9NvofA7ZiHCfogsknHJtU-4HsU2l2PikFjdANSnceYGakrv_21tVR8wVRazVE9Dcn6wPiNMksRTXVF2xzLDdFKDL2YIQC95zF1TjHsI18Z1bsDyM-i9MXssqbBZOT9XTmHnT_-M-IU"/>
-</div>
-<div class="p-sm flex flex-col flex-1 border-t border-slate-50">
-<span class="font-body-sm text-body-sm text-on-surface-variant mb-base">K&amp;N</span>
-<h3 class="font-label-bold text-label-bold text-on-background mb-xs line-clamp-2">High Performance Replacement Air Filter</h3>
-<div class="flex items-center gap-base mb-md">
-<div class="flex text-secondary">
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[16px]" data-icon="star_half">star_half</span>
-</div>
-<span class="font-body-sm text-[12px] text-on-surface-variant">(89)</span>
-</div>
-<div class="mt-auto flex items-end justify-between">
-<div>
-<span class="font-price text-price text-on-background">$54.99</span>
-</div>
-<button aria-label="Add to cart" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary-container hover:bg-primary-container hover:text-white transition-colors">
-<span class="material-symbols-outlined" data-icon="add_shopping_cart">add_shopping_cart</span>
+<span class="font-price text-price text-on-surface">$168.20</span>
+<button class="bg-secondary text-white p-2 rounded-DEFAULT hover:bg-secondary-container transition-colors flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
 </button>
 </div>
 </div>
 </div>
 </div>
-</section>
-<!-- Why Shop With Us -->
-<section class="bg-surface-container-lowest border-y border-outline-variant py-xl mt-lg">
-<div class="max-w-7xl mx-auto px-sm md:px-margin">
-<div class="grid grid-cols-1 md:grid-cols-3 gap-lg text-center">
-<div class="flex flex-col items-center max-w-sm mx-auto">
-<div class="w-16 h-16 bg-surface-container rounded-full flex items-center justify-center text-primary-container mb-sm">
-<span class="material-symbols-outlined text-[32px]" data-icon="verified">verified</span>
-</div>
-<h3 class="font-h3 text-h3 text-on-background mb-xs">OEM Quality Guarantee</h3>
-<p class="font-body-md text-body-md text-on-surface-variant">We source directly from trusted manufacturers to ensure every part meets or exceeds original equipment specifications.</p>
-</div>
-<div class="flex flex-col items-center max-w-sm mx-auto">
-<div class="w-16 h-16 bg-surface-container rounded-full flex items-center justify-center text-primary-container mb-sm">
-<span class="material-symbols-outlined text-[32px]" data-icon="local_shipping">local_shipping</span>
-</div>
-<h3 class="font-h3 text-h3 text-on-background mb-xs">Fast &amp; Free Shipping</h3>
-<p class="font-body-md text-body-md text-on-surface-variant">Get back on the road faster. Free standard shipping on orders over $50, with expedited options available at checkout.</p>
-</div>
-<div class="flex flex-col items-center max-w-sm mx-auto">
-<div class="w-16 h-16 bg-surface-container rounded-full flex items-center justify-center text-primary-container mb-sm">
-<span class="material-symbols-outlined text-[32px]" data-icon="support_agent">support_agent</span>
-</div>
-<h3 class="font-h3 text-h3 text-on-background mb-xs">Expert Support</h3>
-<p class="font-body-md text-body-md text-on-surface-variant">Unsure about fitment? Our team of certified automotive specialists is available 7 days a week to help you find the exact part.</p>
+<!-- Pagination -->
+<div class="flex justify-center items-center gap-2 mt-lg">
+<button class="p-2 border border-outline-variant rounded-DEFAULT text-on-surface-variant hover:border-primary-container hover:text-primary transition-colors disabled:opacity-50">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded-DEFAULT bg-primary-container text-white font-label-bold text-label-bold flex items-center justify-center">1</button>
+<button class="w-8 h-8 rounded-DEFAULT border border-outline-variant text-on-surface hover:bg-surface-container transition-colors font-label-bold text-label-bold flex items-center justify-center">2</button>
+<button class="w-8 h-8 rounded-DEFAULT border border-outline-variant text-on-surface hover:bg-surface-container transition-colors font-label-bold text-label-bold flex items-center justify-center">3</button>
+<span class="text-on-surface-variant">...</span>
+<button class="w-8 h-8 rounded-DEFAULT border border-outline-variant text-on-surface hover:bg-surface-container transition-colors font-label-bold text-label-bold flex items-center justify-center">12</button>
+<button class="p-2 border border-outline-variant rounded-DEFAULT text-on-surface-variant hover:border-primary-container hover:text-primary transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
 </div>
 </div>
-</div>
-</section>
 </main>
 <!-- Footer -->
-<footer class="bg-slate-900 dark:bg-black font-inter text-xs text-slate-400 full-width py-12 border-t border-slate-800 flat no shadows w-full px-8 flex flex-col md:flex-row justify-between items-center gap-6 max-w-[1440px] mx-auto mt-auto">
-<div class="flex flex-col items-center md:items-start gap-sm">
-<span class="text-xl font-bold text-white">AutoPrecision</span>
-<p>© 2024 AutoPrecision Parts. All rights reserved. Precision Engineering for Every Drive.</p>
+<footer class="bg-slate-900 dark:bg-black font-inter text-xs text-slate-400 full-width py-12 border-t border-slate-800 flat no shadows w-full px-8 flex flex-col md:flex-row justify-between items-center gap-6 max-w-[1440px] mx-auto mt-xl">
+<div class="text-xl font-bold text-white">AutoPrecision</div>
+<div class="flex flex-wrap gap-4 justify-center">
+<a class="text-slate-400 hover:text-orange-500 transition-colors focus:ring-2 focus:ring-orange-500 rounded-sm" href="#">Privacy Policy</a>
+<a class="text-slate-400 hover:text-orange-500 transition-colors focus:ring-2 focus:ring-orange-500 rounded-sm" href="#">Terms of Service</a>
+<a class="text-slate-400 hover:text-orange-500 transition-colors focus:ring-2 focus:ring-orange-500 rounded-sm" href="#">Shipping &amp; Returns</a>
+<a class="text-slate-400 hover:text-orange-500 transition-colors focus:ring-2 focus:ring-orange-500 rounded-sm" href="#">VIN Decoder</a>
+<a class="text-slate-400 hover:text-orange-500 transition-colors focus:ring-2 focus:ring-orange-500 rounded-sm" href="#">Contact Support</a>
+<a class="text-slate-400 hover:text-orange-500 transition-colors focus:ring-2 focus:ring-orange-500 rounded-sm" href="#">Wholesale Programs</a>
 </div>
-<div class="flex flex-wrap justify-center gap-md">
-<a class="text-slate-400 hover:text-orange-500 transition-colors focus:ring-2 focus:ring-orange-500 rounded px-1" href="#">Privacy Policy</a>
-<a class="text-slate-400 hover:text-orange-500 transition-colors focus:ring-2 focus:ring-orange-500 rounded px-1" href="#">Terms of Service</a>
-<a class="text-slate-400 hover:text-orange-500 transition-colors focus:ring-2 focus:ring-orange-500 rounded px-1" href="#">Shipping &amp; Returns</a>
-<a class="text-slate-400 hover:text-orange-500 transition-colors focus:ring-2 focus:ring-orange-500 rounded px-1" href="#">VIN Decoder</a>
-<a class="text-slate-400 hover:text-orange-500 transition-colors focus:ring-2 focus:ring-orange-500 rounded px-1" href="#">Contact Support</a>
-<a class="text-slate-400 hover:text-orange-500 transition-colors focus:ring-2 focus:ring-orange-500 rounded px-1" href="#">Wholesale Programs</a>
-</div>
+<div>© 2024 AutoPrecision Parts. All rights reserved. Precision Engineering for Every Drive.</div>
 </footer>
 </body></html>
