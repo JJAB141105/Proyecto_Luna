@@ -25,17 +25,16 @@ const Login = () => {
 
       const data = await response.json();
 
+      console.log("--- DEBUG LOGIN ---");
+      console.log("Estatus:", data.status);
+      console.log("Rol recibido:", data.user_type);
+      console.log("Mensaje:", data.message);
+      console.log("Respuesta completa:", data);
+
       if (data.status === "success") {
         localStorage.setItem("user_type", data.user_type);
         localStorage.setItem("user_id", data.user_id);
-
-        const rutas = {
-          admin: "/admin-dashboard",
-          businessman: "/businessman-dashboard",
-          buyer: "/buyer-dashboard",
-        };
-
-        navigate(rutas[data.user_type] || "/", { replace: true });
+        navigate("/", { replace: true });
       } else {
         setErrorMensaje(data.message);
       }
