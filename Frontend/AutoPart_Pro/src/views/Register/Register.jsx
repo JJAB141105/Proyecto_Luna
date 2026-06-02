@@ -27,7 +27,7 @@ const Register = () => {
 
     try {
       const response = await fetch(
-        "http://localhost/Proyecto_Luna_Avion/Backend/API/index.php?url=register",
+        "http://localhost/Proyectos_2025/Proyecto_Lunaaaa/Backend/API/index.php?url=register",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
