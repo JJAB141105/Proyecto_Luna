@@ -2,10 +2,6 @@
 
 include_once __DIR__ . '/../config/conexion.php';
 
-// Datos del admin
-$testEmail = 'admin@example.com';
-$testPassword = password_hash('admin123', PASSWORD_DEFAULT);
-
 $queries = [
     "CREATE TABLE IF NOT EXISTS trade (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -126,10 +122,6 @@ $queries = [
         FOREIGN KEY (id_buyer) REFERENCES buyer(id) ON DELETE CASCADE,
         FOREIGN KEY (id_catalog) REFERENCES catalog(id) ON DELETE CASCADE
     ) ENGINE=InnoDB;",
-
-    // admin con contraseña hasheada (password: "admin123")
-    "INSERT IGNORE INTO buyer (id, name, lastname, ci, phone, address, email, password) VALUES (1, 'Admin', 'User', '12345678', '555-1234', '123 Main St', '$testEmail', '$testPassword');",
-    "INSERT IGNORE INTO admin (id, id_buyer) VALUES (1, 1);"
 ];
 
 foreach ($queries as $query) {

@@ -46,4 +46,41 @@ class Replacement {
         $stmt = $this->conn->prepare($query);
         return $stmt->execute([$id]);
     }
+
+    // Método para buscar repuestos por nombre o marca
+    public function searchReplacements(string $query) {
+        $searchTerm = "%{$query}%";
+
+        $sql = "SELECT r.id, r.name, r.description, b.name AS brand, COALESCE(c.price, 0) AS price
+                FROM replacement r
+                LEFT JOIN brand b ON r.id_brand = b.id
+                LEFT JOIN catalog c ON r.id = c.id_replacement
+                WHERE r.name LIKE ? OR b.name LIKE ?
+                GROUP BY r.id, r.name, r.description, b.name, c.price
+                ORDER BY r.name ASC";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([$searchTerm, $searchTerm]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Método para obtener los repuestos más populares segun la tabla qualification (ejemplo: top 4)
+    public function getTopReplacements(int $limit = 4) {
+        $sql = "SELECT r.id, r.name, r.description, b.name AS brand, COALESCE(c.price, 0) AS price,
+                AVG(q.value) AS avg_rating
+                FROM replacement r
+                LEFT JOIN brand b ON r.id_brand = b.id
+                LEFT JOIN catalog c ON r.id = c.id_replacement
+                LEFT JOIN qualification q ON c.id = q.id_catalog
+                GROUP BY r.id, r.name, r.description, b.name, c.price
+                ORDER BY avg_rating DESC
+                LIMIT ?";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
