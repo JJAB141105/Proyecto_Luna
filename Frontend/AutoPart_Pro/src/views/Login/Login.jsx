@@ -15,7 +15,7 @@ const Login = () => {
 
     try {
       const response = await fetch(
-        "http://localhost/Proyectos_2025/Proyecto_Lunaaaa/Backend/API/index.php?url=login",
+        "http://localhost/Proyecto_Luna_Avion/Backend/API/index.php?url=login",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

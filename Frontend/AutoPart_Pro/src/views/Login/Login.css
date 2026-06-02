@@ -50,14 +50,15 @@ html, body {
   background-size: cover;
   background-position: right center;
   mix-blend-mode: overlay;
+  opacity: 0.25;
 }
 
 .login-bg-overlay {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: radial-gradient(ellipse at top right, #ffb599, transparent 90%);
-  opacity: 0.60;
+  background: radial-gradient(ellipse at top right, #ffb599, transparent 70%);
+  opacity: 0.15;
 }
 
 .login-brand {

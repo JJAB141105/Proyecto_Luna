@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
 import "./Home.css";
 
 const categories = [
   { icon: "settings", label: "Motores" },
-  { icon: "tire_repair", label: "Neumáticos" },   
+  { icon: "tire_repair", label: "Neumáticos" },
   { icon: "stop_circle", label: "Frenos" },
   { icon: "lightbulb", label: "Iluminación" },
   { icon: "airline_seat_recline_normal", label: "Interior" },
@@ -96,38 +95,10 @@ const renderStars = (rating) => {
 };
 
 const Home = () => {
-  const navigate = useNavigate();
-  const [search, setSearch] = useState("");
+  const [year, setYear] = useState("");
+  const [make, setMake] = useState("");
+  const [model, setModel] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [apiProducts, setApiProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const response = await fetch("http://localhost/Proyectos_2025/Proyecto_Lunaaaa/Backend/API/index.php?url=home");
-        const data = await response.json();
-
-        if (data.status === "success") {
-          console.log("Repuestos cargados desde API:", data.data);
-          setApiProducts(data.data);
-        } else {
-          console.error("Error al cargar repuestos desde API:", data.message);
-        }
-      } catch (error) {
-        console.error("Error al cargar los repuestos:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, []);
-
-  const handleSearch = () => {
-    const query = search || "repuestos";
-    navigate(`/search?query=${encodeURIComponent(query)}`);
-  };
 
   return (
     <div className="home-container">
@@ -200,14 +171,44 @@ const Home = () => {
             mejoras de rendimiento. Ajuste garantizado.
           </p>
           <div className="home-vehicle-selector">
-
-            <input
-              type="text"
-              className="home-vehicle-input"
-              placeholder="Buscar..."
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <button className="home-hero-btn" onClick={handleSearch}>
+            <div className="home-select-group">
+              <label className="home-select-label">Año</label>
+              <select
+                className="home-select"
+                value={year}
+                onChange={(e) => setYear(e.target.value)}
+              >
+                <option value="">Seleccionar</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+                <option value="2021">2021</option>
+                <option value="2020">2020</option>
+              </select>
+            </div>
+            <div className="home-select-group">
+              <label className="home-select-label">Marca</label>
+              <select
+                className="home-select"
+                value={make}
+                onChange={(e) => setMake(e.target.value)}
+                disabled={!year}
+              >
+                <option value="">Seleccionar</option>
+              </select>
+            </div>
+            <div className="home-select-group">
+              <label className="home-select-label">Modelo</label>
+              <select
+                className="home-select"
+                value={model}
+                onChange={(e) => setModel(e.target.value)}
+                disabled={!make}
+              >
+                <option value="">Seleccionar</option>
+              </select>
+            </div>
+            <button className="home-hero-btn">
               <span className="material-symbols-outlined home-hero-btn-icon">
                 search
               </span>
@@ -239,43 +240,58 @@ const Home = () => {
         <div className="home-section-inner">
           <div className="home-deals-header">
             <h2 className="home-section-title">Ofertas del Día</h2>
-            <a className="home-deals-view-all" href="#">Ver Todo</a>
+            <a className="home-deals-view-all" href="#">
+              Ver Todo
+              <span className="material-symbols-outlined home-deals-arrow">
+                arrow_forward
+              </span>
+            </a>
           </div>
-          
           <div className="home-deals-grid">
-            {loading ? (
-              <p>Cargando repuestos...</p>
-            ) : apiProducts.length > 0 ? (
-              apiProducts.map((product, idx) => (
-                <div key={product.id || idx} className="home-product-card">
-                  <div className="home-product-image-wrap">
-                    {product.badge && (
-                      <span className={`home-badge ${product.badgeStyle}`}>{product.badge}</span>
-                    )}
-                    <img className="home-product-image" src={product.img} alt={product.title} />
+            {products.map((product, idx) => (
+              <div key={idx} className="home-product-card">
+                <div className="home-product-image-wrap">
+                  {product.badge && (
+                    <span className={`home-badge ${product.badgeStyle}`}>
+                      {product.badge}
+                    </span>
+                  )}
+                  <img
+                    className="home-product-image"
+                    src={product.img}
+                    alt={product.title}
+                  />
+                </div>
+                <div className="home-product-info">
+                  <span className="home-product-brand">{product.brand}</span>
+                  <h3 className="home-product-title">{product.title}</h3>
+                  <div className="home-product-rating">
+                    <div className="home-stars">
+                      {renderStars(product.rating)}
+                    </div>
+                    <span className="home-reviews">({product.reviews})</span>
                   </div>
-                  <div className="home-product-info">
-                    <span className="home-product-brand">{product.brand}</span>
-                    <h3 className="home-product-title">{product.title}</h3>
-                    <div className="home-product-rating">
-                      <div className="home-stars">{renderStars(product.rating)}</div>
-                      <span className="home-reviews">({product.reviews})</span>
+                  <div className="home-product-bottom">
+                    <div className="home-product-pricing">
+                      {product.oldPrice && (
+                        <span className="home-old-price">
+                          {product.oldPrice}
+                        </span>
+                      )}
+                      <span className="home-price">{product.price}</span>
                     </div>
-                    <div className="home-product-bottom">
-                      <div className="home-product-pricing">
-                        {product.oldPrice && <span className="home-old-price">{product.oldPrice}</span>}
-                        <span className="home-price">{product.price}</span>
-                      </div>
-                      <button className="home-cart-btn">
-                        <span className="material-symbols-outlined">add_shopping_cart</span>
-                      </button>
-                    </div>
+                    <button
+                      className="home-cart-btn"
+                      aria-label="Agregar al carrito"
+                    >
+                      <span className="material-symbols-outlined">
+                        add_shopping_cart
+                      </span>
+                    </button>
                   </div>
                 </div>
-              ))
-            ) : (
-              <p>No hay productos disponibles en este momento.</p>
-            )}
+              </div>
+            ))}
           </div>
         </div>
       </section>

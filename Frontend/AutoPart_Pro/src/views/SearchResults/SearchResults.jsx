@@ -49,14 +49,7 @@ const ProductsGrid = ({ products }) => {
             </div>
             <div className="search-results-card-footer">
               <span className="search-results-card-price">
-                ${(() => {
-                  const rawPrice = product.price;
-                  const value =
-                    typeof rawPrice === "number"
-                      ? rawPrice
-                      : parseFloat(String(rawPrice).replace(/[^0-9.-]+/g, ""));
-                  return Number.isFinite(value) ? value.toFixed(2) : "0.00";
-                })()}
+                ${product.price?.toFixed(2)}
               </span>
               <button
                 className="search-results-card-add-btn"
@@ -268,7 +261,8 @@ const SearchResults = () => {
       setError(null);
       try {
         const response = await fetch(
-          `http://localhost/Proyectos_2025/Proyecto_Lunaaaa/Backend/API/index.php?url=search&search=${encodeURIComponent(query)}`
+          `http://localhost/Proyecto_Luna_Avion/Backend/API/index.php?url=search&query=${encodeURIComponent(query)}`,
+          { signal: controller.signal },
         );
 
         if (!response.ok) {
