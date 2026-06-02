@@ -267,22 +267,10 @@ html, body {
   align-items: stretch;
 }
 
-.home-select-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-align: left;
-}
-
-.home-select-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #45464d;
-}
-
-.home-select {
+.home-vehicle-input {
   width: 100%;
-  padding: 9px 12px;
+  height: 42px;
+  padding: 10px 12px;
   background-color: #ffffff;
   border: 1px solid #d1d5db;
   border-radius: 6px;
@@ -293,12 +281,12 @@ html, body {
   transition: border-color 150ms, box-shadow 150ms;
 }
 
-.home-select:focus {
+.home-vehicle-input:focus {
   border-color: #fd651e;
   box-shadow: 0 0 0 2px rgba(253, 101, 30, 0.15);
 }
 
-.home-select:disabled {
+.home-vehicle-input:disabled {
   background-color: #f8f9ff;
   color: #9ca3af;
   cursor: not-allowed;
