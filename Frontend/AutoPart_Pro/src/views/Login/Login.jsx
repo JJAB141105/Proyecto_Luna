@@ -1,5 +1,7 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { post } from "../../config/api";
+import { DASHBOARD_PATHS } from "../../components/ProtectedRoute/ProtectedRoute";
 import "./Login.css";
 
 const Login = () => {
@@ -7,40 +9,25 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMensaje, setErrorMensaje] = useState("");
+  const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMensaje("");
+    setLoading(true);
 
     try {
-      const response = await fetch(
-        "http://localhost/Proyectos_2025/Proyecto_Lunaaaa/Backend/API/index.php?url=login",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
-        },
-      );
+      const data = await post("login", { email, password });
 
-      const data = await response.json();
-
-      console.log("--- DEBUG LOGIN ---");
-      console.log("Estatus:", data.status);
-      console.log("Rol recibido:", data.user_type);
-      console.log("Mensaje:", data.message);
-      console.log("Respuesta completa:", data);
-
-      if (data.status === "success") {
-        localStorage.setItem("user_type", data.user_type);
-        localStorage.setItem("user_id", data.user_id);
-        navigate("/", { replace: true });
-      } else {
-        setErrorMensaje(data.message);
-      }
+      localStorage.setItem("user_type", data.user_type);
+      localStorage.setItem("user_id", String(data.user_id));
+      const destination = DASHBOARD_PATHS[data.user_type] || "/";
+      navigate(destination, { replace: true });
     } catch (error) {
-      console.error("Error al iniciar sesión:", error);
       setErrorMensaje("Error de conexión con el servidor.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -94,6 +81,7 @@ const Login = () => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={loading}
               />
             </div>
           </div>
@@ -119,6 +107,7 @@ const Login = () => {
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
               />
               <span
                 className="material-symbols-outlined password-toggle"
@@ -152,8 +141,15 @@ const Login = () => {
             </div>
           </div>
 
-          <button className="submit-btn" type="submit">
-            Iniciar Sesión
+          <button className="submit-btn" type="submit" disabled={loading}>
+            {loading ? (
+              <>
+                <span className="material-symbols-outlined submit-spinner">sync</span>
+                Iniciando sesión...
+              </>
+            ) : (
+              "Iniciar Sesión"
+            )}
           </button>
         </form>
 

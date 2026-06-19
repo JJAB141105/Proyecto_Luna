@@ -15,54 +15,33 @@ class HomeController {
 
     public function home(): void {
         $replacementModel = new Replacement($this->pdo);
-        $results = $replacementModel->getTopReplacements(4);
 
-        $items = array_map(function ($item) {
+        $topProducts = $replacementModel->getTopReplacements(4);
+
+        $products = array_map(function ($item) {
+            $name = $item['name'];
             return [
-                'id' => (int) $item['id'],
-                'title' => $item['name'],
-                'brand' => $item['brand'] ?? 'Genérico',
-                'price' => '$' . number_format(isset($item['price']) ? (float)$item['price'] : 0.0, 2),
-                'oldPrice' => null,
-                'img' => 'https://via.placeholder.com/320x240?text=' . urlencode($item['name']),
-                'rating' => $item['avg_rating'] ?? 4.0,
-                'reviews' => 0,
-                'badge' => null,
-                'badgeStyle' => '',
+                'id'          => (int) $item['id'],
+                'name'        => $name,
+                'description' => $item['description'] ?? 'Sin descripción',
+                'brand'       => $item['brand'] ?? 'Genérico',
+                'category'    => $item['category'] ?? null,
+                'price'       => round((float) $item['price'], 2),
+                'image_url'   => 'https://lh3.googleusercontent.com/aida-public/AB6AXuAixiEZ5ATC77GzGFvoUfXBaFuUt2S-IY9qeVUS1YrEQAlpQ5OvXAjsycXRphBfOqva0BuSS_SIXuHqUUzj58DJpJprt7ZcsDHjwXPUXk9W8mLlkwvXochxk5WEy5AEjMA7ohBTZV-qVla6dKjcVKaCP4S3JrtuIFLvOEj1_gaWGzXLhN_OX17UFNqqVW4LAhgQ7hjHomW3LmwoAWTM136tX-pRYS-KYBgKRERRibmJWIZlA-kP0oJDEUNP9k2likz8L771UoSTHAM',
+                'rating'      => round((float) $item['avg_rating'], 1),
+                'reviews'     => (int) $item['review_count'],
             ];
-        }, $results);
+        }, $topProducts);
 
-        echo json_encode(['status' => 'success', 'data' => $items]);
-        exit();
-    }
+        $categories = $replacementModel->getCategoriesWithCount();
 
-    public function search(): void {
-        $query = trim($_GET['query'] ?? '');
-
-        if ($query === '') {
-            echo json_encode([]);
-            exit();
-        }
-
-        $replacementModel = new Replacement($this->pdo);
-        $results = $replacementModel->searchReplacements($query);
-
-        $items = array_map(function ($item) {
-            return [
-                'id' => (int) $item['id'],
-                'name' => $item['name'],
-                'brand' => $item['brand'] ?? 'Marca desconocida',
-                'description' => $item['description'],
-                'price' => isset($item['price']) ? (float) $item['price'] : 0.0,
-                'image_url' => 'https://via.placeholder.com/320x240?text=' . urlencode($item['name']),
-                'rating' => $item['avg_rating'] ?? 4.0,
-                'reviews' => 0,
-                'sku' => 'REP-' . str_pad((string) $item['id'], 4, '0', STR_PAD_LEFT),
-                'fitsYourVehicle' => false,
-            ];
-        }, $results);
-
-        echo json_encode($items);
+        echo json_encode([
+            'status' => 'success',
+            'data'   => [
+                'products'   => $products,
+                'categories' => $categories,
+            ],
+        ]);
         exit();
     }
 }

@@ -1,61 +1,10 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { get } from "../../config/api";
+import ProductCard from "../../components/ProductCard/ProductCard";
+import LoadingState from "../../components/LoadingState/LoadingState";
+import ErrorState from "../../components/ErrorState/ErrorState";
 import "./Home.css";
-
-const categories = [
-  { icon: "settings", label: "Motores" },
-  { icon: "tire_repair", label: "Neumáticos" },   
-  { icon: "stop_circle", label: "Frenos" },
-  { icon: "lightbulb", label: "Iluminación" },
-  { icon: "airline_seat_recline_normal", label: "Interior" },
-];
-
-const products = [
-  {
-    badge: "-20%",
-    badgeStyle: "home-badge-danger",
-    brand: "Brembo",
-    title: "Juego de Pastillas de Freno Cerámicas Premium (Delanteras)",
-    rating: 4.5,
-    reviews: 124,
-    oldPrice: "$89.99",
-    price: "$71.99",
-    img: "https://lh3.googleusercontent.com/aida-public/AB6AXuCCH7stSvuPe53CYR6wj6DOggv0Xj_Ty5vIYuQ1lGDTMAktx4ZxgIWk9LaWZpk5mQbmPcZsvhT93C__3bqIH9STHiTQEcMYDPYaM8ouSnTaEvzmy507_zk_5BYvKnkovZr2emcaBEQf-wRG7GzUpRBLwgxUgbfVgfe9vXMbpZwFtjqEsmGH3gS5UnUFPWAyV_jFR9JHfx7cWailIMoAduFnI4Q6xn73V36CBPTM4qTbq8ovOkbHow-1nWjlkl_KaGH0ERk8smYe_f4",
-  },
-  {
-    badge: null,
-    badgeStyle: "",
-    brand: "Sylvania",
-    title: "Foco Halógeno SilverStar Ultra (Paquete de 2)",
-    rating: 4.0,
-    reviews: 85,
-    oldPrice: null,
-    price: "$45.50",
-    img: "https://lh3.googleusercontent.com/aida-public/AB6AXuAMGtG_oT4ESixzx_a8uqjdUnjYCYAh-iJQ3Ftq6XD9opyPczthyv-0s-sXBeGUyyxVNRsZ8Za46ZCLAp-UnAA9V6OuGQc3EtMItIZTGvceOxD9qV5pzqII8G4Uob1-0lop6qtAFLn9sunZGZgPwYkZTH24Qob5xd3JA_lQ0i7DkEosBGyZ9tnpV5AE-v3T6X4nOklHpHoX5LR16D07Bt0ESKqxzLek30kouajgGmNgteUdHHWEhIF3AEuaKM9Hj1twrO8SKXMF5rM",
-  },
-  {
-    badge: "Popular",
-    badgeStyle: "home-badge-primary",
-    brand: "NGK",
-    title: "Bujía de Iridio IX (Paquete de 4)",
-    rating: 5.0,
-    reviews: 412,
-    oldPrice: null,
-    price: "$32.00",
-    img: "https://lh3.googleusercontent.com/aida-public/AB6AXuBuIviLb_ONOmkunJoOVTxh-NKZTEL_3xdat_ybEAuUxkoKdxcydkRqaqDami3czOUi8LR8BY-vqxCrMyT5Fz0aqFKpfYTaOeazh6Pkingp6LazjwTlYXaoW_vgxynX4rInC80YfGDLVWcBlGC4ox6Q-x0ufVJkc4k1baHHDUQpwX1cIIOSLwqKh64ZPBIGNxuB1CNJPOWULSWdmB5coPpM--AUOASYTTYbFe1veBmn-eVu3_uIJA-mQe3_4c7BtTczWtYVfjWCOxk",
-  },
-  {
-    badge: null,
-    badgeStyle: "",
-    brand: "K&N",
-    title: "Filtro de Aire de Alto Rendimiento",
-    rating: 4.5,
-    reviews: 89,
-    oldPrice: null,
-    price: "$54.99",
-    img: "https://lh3.googleusercontent.com/aida-public/AB6AXuBggEF3MBMoUhc6QQqif4WOOwDqq_dIcE2dafGsB-W-1McA3XJqqTqm7d2h_JyHLNfVhruszcSu-nT-taF6L9OzWr35onbZWgJszIm97iUPHL5DJkajpWDfo2nXbOzA0DUHZ9NvofA7ZiHCfogsknHJtU-4HsU2l2PikFjdANSnceYGakrv_21tVR8wVRazVE9Dcn6wPiNMksRTXVF2xzLDdFKDL2YIQC95zF1TjHsI18Z1bsDyM-i9MXssqbBZOT9XTmHnT_-M-IU",
-  },
-];
 
 const features = [
   {
@@ -75,53 +24,39 @@ const features = [
   },
 ];
 
-const renderStars = (rating) => {
-  const stars = [];
-  for (let i = 1; i <= 5; i++) {
-    if (i <= Math.floor(rating)) {
-      stars.push(
-        <span key={i} className="home-star home-star-filled">star</span>,
-      );
-    } else if (i - rating <= 0.5) {
-      stars.push(
-        <span key={i} className="home-star home-star-half">star_half</span>,
-      );
-    } else {
-      stars.push(
-        <span key={i} className="home-star">star</span>,
-      );
-    }
-  }
-  return stars;
+const categoryIcons = {
+  Frenos: "stop_circle",
+  Motor: "settings",
+  Iluminación: "lightbulb",
+  Filtración: "filter_alt",
+  Suspensión: "sensors",
+  Transmisión: "settings_input_component",
+  Eléctrico: "bolt",
+  Accesorios: "construction",
 };
 
 const Home = () => {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [apiProducts, setApiProducts] = useState([]);
+  const [apiCategories, setApiCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchProducts = async () => {
+    const fetchData = async () => {
       try {
-        const response = await fetch("http://localhost/Proyectos_2025/Proyecto_Lunaaaa/Backend/API/index.php?url=home");
-        const data = await response.json();
-
-        if (data.status === "success") {
-          console.log("Repuestos cargados desde API:", data.data);
-          setApiProducts(data.data);
-        } else {
-          console.error("Error al cargar repuestos desde API:", data.message);
-        }
-      } catch (error) {
-        console.error("Error al cargar los repuestos:", error);
+        const result = await get("home");
+        setApiProducts(result.data.products || []);
+        setApiCategories(result.data.categories || []);
+      } catch (err) {
+        setError(err.message);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchProducts();
+    fetchData();
   }, []);
 
   const handleSearch = () => {
@@ -129,65 +64,12 @@ const Home = () => {
     navigate(`/search?query=${encodeURIComponent(query)}`);
   };
 
+  const handleCategorySearch = (catName) => {
+    navigate(`/search?query=${encodeURIComponent(catName)}`);
+  };
+
   return (
     <div className="home-container">
-      <nav className="home-navbar">
-        <div className="home-nav-brand">
-          <span className="material-symbols-outlined home-nav-brand-icon">
-            precision_manufacturing
-          </span>
-          <span className="home-nav-brand-name">AutoPart Pro</span>
-        </div>
-        <div className="home-nav-links">
-          <a href="#">Motor</a>
-          <a href="#">Frenos</a>
-          <a href="#">Suspensión</a>
-          <a href="#">Transmisión</a>
-          <a href="#">Eléctrico</a>
-          <a href="#">Accesorios</a>
-        </div>
-        <div className="home-nav-actions">
-          <button className="home-nav-btn" aria-label="Carrito">
-            <span className="material-symbols-outlined">shopping_cart</span>
-          </button>
-          <button className="home-nav-btn" aria-label="Usuario">
-            <span className="material-symbols-outlined">person</span>
-          </button>
-        </div>
-      </nav>
-
-      <header className="home-mobile-header">
-        <div className="home-mobile-brand">
-          <span className="material-symbols-outlined home-mobile-brand-icon">
-            precision_manufacturing
-          </span>
-          <span className="home-mobile-brand-name">AutoPart Pro</span>
-        </div>
-        <div className="home-mobile-actions">
-          <button className="home-mobile-btn" aria-label="Carrito">
-            <span className="material-symbols-outlined">shopping_cart</span>
-          </button>
-          <button
-            className="home-mobile-btn"
-            aria-label="Menú"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            <span className="material-symbols-outlined">menu</span>
-          </button>
-        </div>
-      </header>
-
-      {mobileMenuOpen && (
-        <div className="home-mobile-menu">
-          <a href="#">Motor</a>
-          <a href="#">Frenos</a>
-          <a href="#">Suspensión</a>
-          <a href="#">Transmisión</a>
-          <a href="#">Eléctrico</a>
-          <a href="#">Accesorios</a>
-        </div>
-      )}
-
       <section className="home-hero">
         <div className="home-hero-bg" />
         <div className="home-hero-overlay" />
@@ -200,12 +82,13 @@ const Home = () => {
             mejoras de rendimiento. Ajuste garantizado.
           </p>
           <div className="home-vehicle-selector">
-
             <input
               type="text"
               className="home-vehicle-input"
               placeholder="Buscar..."
+              value={search}
               onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
             />
             <button className="home-hero-btn" onClick={handleSearch}>
               <span className="material-symbols-outlined home-hero-btn-icon">
@@ -221,14 +104,24 @@ const Home = () => {
         <div className="home-section-inner">
           <h2 className="home-section-title">Compra por Categoría</h2>
           <div className="home-categories-grid">
-            {categories.map((cat) => (
-              <a key={cat.label} className="home-category-card" href="#">
+            {apiCategories.map((cat) => (
+              <a
+                key={cat.id}
+                className="home-category-card"
+                href={`/search?query=${encodeURIComponent(cat.name)}`}
+                onClick={(e) => { e.preventDefault(); handleCategorySearch(cat.name); }}
+              >
                 <div className="home-category-icon-wrap">
                   <span className="material-symbols-outlined home-category-icon">
-                    {cat.icon}
+                    {categoryIcons[cat.name] || "category"}
                   </span>
                 </div>
-                <span className="home-category-label">{cat.label}</span>
+                <span className="home-category-label">
+                  {cat.name}
+                  {cat.count > 0 && (
+                    <span className="home-category-count"> ({cat.count})</span>
+                  )}
+                </span>
               </a>
             ))}
           </div>
@@ -239,43 +132,29 @@ const Home = () => {
         <div className="home-section-inner">
           <div className="home-deals-header">
             <h2 className="home-section-title">Ofertas del Día</h2>
-            <a className="home-deals-view-all" href="#">Ver Todo</a>
+            <button
+              className="home-deals-view-all"
+              onClick={() => navigate("/search?query=repuestos")}
+            >
+              Ver Todo
+            </button>
           </div>
-          
+
           <div className="home-deals-grid">
             {loading ? (
-              <p>Cargando repuestos...</p>
-            ) : apiProducts.length > 0 ? (
-              apiProducts.map((product, idx) => (
-                <div key={product.id || idx} className="home-product-card">
-                  <div className="home-product-image-wrap">
-                    {product.badge && (
-                      <span className={`home-badge ${product.badgeStyle}`}>{product.badge}</span>
-                    )}
-                    <img className="home-product-image" src={product.img} alt={product.title} />
-                  </div>
-                  <div className="home-product-info">
-                    <span className="home-product-brand">{product.brand}</span>
-                    <h3 className="home-product-title">{product.title}</h3>
-                    <div className="home-product-rating">
-                      <div className="home-stars">{renderStars(product.rating)}</div>
-                      <span className="home-reviews">({product.reviews})</span>
-                    </div>
-                    <div className="home-product-bottom">
-                      <div className="home-product-pricing">
-                        {product.oldPrice && <span className="home-old-price">{product.oldPrice}</span>}
-                        <span className="home-price">{product.price}</span>
-                      </div>
-                      <button className="home-cart-btn">
-                        <span className="material-symbols-outlined">add_shopping_cart</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p>No hay productos disponibles en este momento.</p>
-            )}
+              <div style={{ gridColumn: "1 / -1" }}>
+                <LoadingState message="Cargando repuestos destacados..." />
+              </div>
+            ) : error ? (
+              <div style={{ gridColumn: "1 / -1" }}>
+                <ErrorState message={error} onRetry={() => window.location.reload()} />
+              </div>
+            ) : (apiProducts.length > 0 ? apiProducts : []).map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+              />
+            ))}
           </div>
         </div>
       </section>
@@ -297,24 +176,6 @@ const Home = () => {
           </div>
         </div>
       </section>
-
-      <footer className="home-footer">
-        <div className="home-footer-inner">
-          <div className="home-footer-brand">
-            <span className="home-footer-logo">AutoPart Pro</span>
-            <p className="home-footer-copy">
-              &copy; 2026 AutoPart Pro. Todos los derechos reservados.
-              Ingeniería de Precisión para Cada Trayecto.
-            </p>
-          </div>
-          <div className="home-footer-links">
-            <a href="#">Política de Privacidad</a>
-            <a href="#">Términos del Servicio</a>
-            <a href="#">Envíos y Devoluciones</a>
-            <a href="#">Contacto</a>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 };

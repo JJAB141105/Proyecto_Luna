@@ -1,0 +1,54 @@
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  gap: 12px;
+  text-align: center;
+}
+
+.error-state-icon {
+  font-size: 56px !important;
+  color: #ba1a1a;
+}
+
+.error-state-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #0b1c30;
+  margin: 0;
+}
+
+.error-state-message {
+  font-size: 15px;
+  color: #45464d;
+  max-width: 400px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.error-state-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 6px;
+  background: #fd651e;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms;
+  font-family: inherit;
+}
+
+.error-state-btn:hover {
+  background: #a73a00;
+}
+
+.error-state-btn .material-symbols-outlined {
+  font-size: 20px;
+}

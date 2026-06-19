@@ -1,99 +1,26 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useSearchParams, Link } from "react-router-dom";
+import { get } from "../../config/api";
+import ProductCard from "../../components/ProductCard/ProductCard";
+import LoadingState from "../../components/LoadingState/LoadingState";
+import ErrorState from "../../components/ErrorState/ErrorState";
 import "./SearchResults.css";
 
-const ProductsGrid = ({ products }) => {
-  return (
-    <div className="search-results-grid">
-      {products.map((product) => (
-        <div key={product.id} className="search-results-card">
-          {product.fitsYourVehicle && (
-            <div className="search-results-card-badge">
-              <span className="material-symbols-outlined">check_circle</span>
-              Fits Your Vehicle
-            </div>
-          )}
-          <div className="search-results-card-image">
-            <img
-              src={product.image_url}
-              alt={product.name}
-              loading="lazy"
-            />
-          </div>
-          <div className="search-results-card-body">
-            <span className="search-results-card-brand">{product.brand}</span>
-            <h3 className="search-results-card-name">{product.name}</h3>
-            {product.sku && (
-              <p className="search-results-card-sku">SKU: {product.sku}</p>
-            )}
-            <div className="search-results-card-rating">
-              <div className="stars">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <span
-                    key={star}
-                    className={`material-symbols-outlined ${
-                      star <= (product.rating || 0) ? "" : "muted"
-                    }`}
-                  >
-                    {star <= Math.floor(product.rating || 0)
-                      ? "star"
-                      : star - (product.rating || 0) <= 0.5
-                        ? "star_half"
-                        : "star"}
-                  </span>
-                ))}
-              </div>
-              {product.reviews > 0 && (
-                <span className="review-count">({product.reviews})</span>
-              )}
-            </div>
-            <div className="search-results-card-footer">
-              <span className="search-results-card-price">
-                ${(() => {
-                  const rawPrice = product.price;
-                  const value =
-                    typeof rawPrice === "number"
-                      ? rawPrice
-                      : parseFloat(String(rawPrice).replace(/[^0-9.-]+/g, ""));
-                  return Number.isFinite(value) ? value.toFixed(2) : "0.00";
-                })()}
-              </span>
-              <button
-                className="search-results-card-add-btn"
-                aria-label="Añadir al carrito"
-                title="Añadir al carrito"
-              >
-                <span className="material-symbols-outlined">
-                  add_shopping_cart
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-};
-
-const SkeletonLoader = () => {
-  return (
-    <>
-      <div className="search-results-skeleton">
-        {[1, 2, 3, 4, 5, 6].map((n) => (
-          <div key={n} className="search-results-skeleton-card">
-            <div className="search-results-skeleton-image" />
-            <div className="search-results-skeleton-body">
-              <div className="search-results-skeleton-line short" />
-              <div className="search-results-skeleton-line long" />
-              <div className="search-results-skeleton-line medium" />
-              <div className="search-results-skeleton-price" />
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="search-results-loading-text">Buscando repuestos...</p>
-    </>
-  );
+const renderStars = (rating) => {
+  return [1, 2, 3, 4, 5].map((star) => (
+    <span
+      key={star}
+      className={`material-symbols-outlined ${
+        star <= (rating || 0) ? "" : "muted"
+      }`}
+    >
+      {star <= Math.floor(rating || 0)
+        ? "star"
+        : star - (rating || 0) <= 0.5
+          ? "star_half"
+          : "star"}
+    </span>
+  ));
 };
 
 const EmptyState = ({ query }) => {
@@ -110,50 +37,74 @@ const EmptyState = ({ query }) => {
   );
 };
 
-const Pagination = () => {
+const Pagination = ({ meta, onPageChange }) => {
+  if (!meta || meta.total === 0) return null;
+
+  const totalPages = Math.ceil(meta.total / meta.limit);
+  if (totalPages <= 1) return null;
+
+  const pages = [];
+  for (let i = 1; i <= totalPages; i++) {
+    pages.push(i);
+  }
+
   return (
     <div className="search-results-pagination">
-      <button className="pagination-arrow" disabled>
+      <button
+        className="pagination-arrow"
+        disabled={meta.page <= 1}
+        onClick={() => onPageChange(meta.page - 1)}
+      >
         <span className="material-symbols-outlined">chevron_left</span>
       </button>
-      <button className="active">1</button>
-      <button>2</button>
-      <button>3</button>
-      <span className="pagination-dots">...</span>
-      <button>12</button>
-      <button className="pagination-arrow">
+      {pages.map((p) => (
+        <button
+          key={p}
+          className={p === meta.page ? "active" : ""}
+          onClick={() => onPageChange(p)}
+        >
+          {p}
+        </button>
+      ))}
+      <button
+        className="pagination-arrow"
+        disabled={meta.page >= totalPages}
+        onClick={() => onPageChange(meta.page + 1)}
+      >
         <span className="material-symbols-outlined">chevron_right</span>
       </button>
     </div>
   );
 };
 
-const Sidebar = () => {
+const Sidebar = ({ filters, onFilterChange, availableCategories, availableBrands, sidebarOpen, onClose }) => {
   return (
-    <aside className="search-results-sidebar">
+    <aside className={`search-results-sidebar ${sidebarOpen ? "open" : ""}`}>
       <div className="search-results-sidebar-inner">
+        <div className="search-results-sidebar-header">
+          <h3>Filtros</h3>
+          <button className="search-results-sidebar-close" onClick={onClose}>
+            <span className="material-symbols-outlined">close</span>
+          </button>
+        </div>
         <div className="search-results-filter-section">
           <h3>
             Categoría
             <span className="material-symbols-outlined">expand_less</span>
           </h3>
           <div className="search-results-filter-options">
-            <label>
-              <input type="checkbox" defaultChecked />
-              Pastillas de Freno
-            </label>
-            <label>
-              <input type="checkbox" defaultChecked />
-              Rotores
-            </label>
-            <label>
-              <input type="checkbox" />
-              Calipers
-            </label>
-            <label>
-              <input type="checkbox" />
-              Líneas de Freno
-            </label>
+            {availableCategories.map((cat) => (
+              <label key={cat.id}>
+                <input
+                  type="checkbox"
+                  checked={filters.category === String(cat.id)}
+                  onChange={() =>
+                    onFilterChange("category", filters.category === String(cat.id) ? "" : String(cat.id))
+                  }
+                />
+                {cat.name}
+              </label>
+            ))}
           </div>
         </div>
 
@@ -165,22 +116,18 @@ const Sidebar = () => {
             <span className="material-symbols-outlined">expand_less</span>
           </h3>
           <div className="search-results-filter-options">
-            <label>
-              <input type="checkbox" />
-              Brembo
-            </label>
-            <label>
-              <input type="checkbox" />
-              StopTech
-            </label>
-            <label>
-              <input type="checkbox" />
-              EBC Brakes
-            </label>
-            <label>
-              <input type="checkbox" />
-              Power Stop
-            </label>
+            {availableBrands.map((brand) => (
+              <label key={brand.id}>
+                <input
+                  type="checkbox"
+                  checked={filters.brand === String(brand.id)}
+                  onChange={() =>
+                    onFilterChange("brand", filters.brand === String(brand.id) ? "" : String(brand.id))
+                  }
+                />
+                {brand.name}
+              </label>
+            ))}
           </div>
         </div>
 
@@ -194,12 +141,22 @@ const Sidebar = () => {
           <div className="price-range-inputs">
             <div className="input-group">
               <span>$</span>
-              <input type="number" placeholder="Min" />
+              <input
+                type="number"
+                placeholder="Min"
+                value={filters.min_price || ""}
+                onChange={(e) => onFilterChange("min_price", e.target.value)}
+              />
             </div>
-            <span style={{ color: "#45464d", fontSize: "14px" }}>–</span>
+            <span className="price-range-separator">–</span>
             <div className="input-group">
               <span>$</span>
-              <input type="number" placeholder="Max" />
+              <input
+                type="number"
+                placeholder="Max"
+                value={filters.max_price || ""}
+                onChange={(e) => onFilterChange("max_price", e.target.value)}
+              />
             </div>
           </div>
         </div>
@@ -212,98 +169,148 @@ const Sidebar = () => {
             <span className="material-symbols-outlined">expand_less</span>
           </h3>
           <div className="search-results-filter-options">
-            <label className="star-rating-option">
-              <input type="radio" name="rating" />
-              <div className="stars">
-                <span className="material-symbols-outlined">star</span>
-                <span className="material-symbols-outlined">star</span>
-                <span className="material-symbols-outlined">star</span>
-                <span className="material-symbols-outlined">star</span>
-                <span className="material-symbols-outlined muted">star</span>
-              </div>
-              <span className="label-suffix">& Up</span>
-            </label>
-            <label className="star-rating-option">
-              <input type="radio" name="rating" />
-              <div className="stars">
-                <span className="material-symbols-outlined">star</span>
-                <span className="material-symbols-outlined">star</span>
-                <span className="material-symbols-outlined">star</span>
-                <span className="material-symbols-outlined muted">star</span>
-                <span className="material-symbols-outlined muted">star</span>
-              </div>
-              <span className="label-suffix">& Up</span>
-            </label>
+            {[4, 3].map((star) => (
+              <label key={star} className="star-rating-option">
+                <input
+                  type="radio"
+                  name="rating"
+                  checked={filters.min_rating === String(star)}
+                  onChange={() =>
+                    onFilterChange("min_rating", filters.min_rating === String(star) ? "" : String(star))
+                  }
+                />
+                <div className="stars">{renderStars(star)}</div>
+                <span className="label-suffix">& Up</span>
+              </label>
+            ))}
           </div>
         </div>
 
         <hr />
 
-        <button className="clear-filters-btn">Limpiar Filtros</button>
+        <button className="clear-filters-btn" onClick={() => onFilterChange("clear")}>
+          Limpiar Filtros
+        </button>
       </div>
     </aside>
   );
 };
 
 const SearchResults = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get("query") || "";
+  const currentPage = searchParams.get("page") || "1";
+  const categoryParam = searchParams.get("category") || "";
+  const brandParam = searchParams.get("brand") || "";
+  const minPriceParam = searchParams.get("min_price") || "";
+  const maxPriceParam = searchParams.get("max_price") || "";
+  const minRatingParam = searchParams.get("min_rating") || "";
+  const sortParam = searchParams.get("sort") || "";
 
   const [loading, setLoading] = useState(false);
   const [products, setProducts] = useState([]);
+  const [meta, setMeta] = useState(null);
   const [error, setError] = useState(null);
+  const [filters, setFilters] = useState({
+    category: categoryParam,
+    brand: brandParam,
+    min_price: minPriceParam,
+    max_price: maxPriceParam,
+    min_rating: minRatingParam,
+    sort: sortParam,
+  });
+  const [availableCategories, setAvailableCategories] = useState([]);
+  const [availableBrands, setAvailableBrands] = useState([]);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
-    if (!query.trim()) {
+    get("filters")
+      .then((result) => {
+        setAvailableCategories(result.data.categories || []);
+        setAvailableBrands(result.data.brands || []);
+      })
+      .catch(() => {});
+  }, []);
+
+  const fetchProducts = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const params = {
+        search: query.trim() || "",
+        page: currentPage,
+        limit: 12,
+      };
+
+      if (filters.category) params.category = filters.category;
+      if (filters.brand) params.brand = filters.brand;
+      if (filters.min_price) params.min_price = filters.min_price;
+      if (filters.max_price) params.max_price = filters.max_price;
+      if (filters.min_rating) params.min_rating = filters.min_rating;
+      if (filters.sort) params.sort = filters.sort;
+
+      const result = await get("search", params);
+      setProducts(result.data || []);
+      setMeta(result.meta || null);
+    } catch (err) {
+      setError(err.message);
       setProducts([]);
+      setMeta(null);
+    } finally {
       setLoading(false);
-      setError(null);
+    }
+  }, [query, currentPage, filters]);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
+  const handleFilterChange = (key, value) => {
+    const newFilters = { ...filters };
+    if (key === "clear") {
+      const reset = { category: "", brand: "", min_price: "", max_price: "", min_rating: "", sort: "" };
+      setFilters(reset);
+      const params = new URLSearchParams({ query });
+      setSearchParams(params);
       return;
     }
+    newFilters[key] = value;
+    setFilters(newFilters);
 
-    const controller = new AbortController();
+    const params = new URLSearchParams({ query });
+    Object.entries(newFilters).forEach(([k, v]) => {
+      if (v) params.set(k, v);
+    });
+    params.set("page", "1");
+    setSearchParams(params);
+  };
 
-    const fetchProducts = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const response = await fetch(
-          `http://localhost/Proyectos_2025/Proyecto_Lunaaaa/Backend/API/index.php?url=search&search=${encodeURIComponent(query)}`
-        );
-
-        if (!response.ok) {
-          throw new Error(`Error del servidor (${response.status})`);
-        }
-
-        const data = await response.json();
-        const items = Array.isArray(data)
-          ? data
-          : data.products || [];
-
-        setProducts(items);
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          setError(err.message);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
+  const handleSortChange = (e) => {
+    const sortMap = {
+      "Recomendados": "",
+      "Precio: Menor a Mayor": "price_asc",
+      "Precio: Mayor a Menor": "price_desc",
+      "Mejor Valorados": "rating_desc",
     };
+    const sortVal = sortMap[e.target.value] || "";
+    handleFilterChange("sort", sortVal);
+  };
 
-    fetchProducts();
+  const handlePageChange = (page) => {
+    const params = new URLSearchParams(searchParams);
+    params.set("page", String(page));
+    setSearchParams(params);
+  };
 
-    return () => controller.abort();
-  }, [query]);
+  const sortLabels = ["Recomendados", "Precio: Menor a Mayor", "Precio: Mayor a Menor", "Mejor Valorados"];
 
   const renderContent = () => {
     if (error) {
-      return <div className="search-results-error">{error}</div>;
+      return <ErrorState message={error} onRetry={fetchProducts} />;
     }
 
     if (loading) {
-      return <SkeletonLoader />;
+      return <LoadingState message="Buscando repuestos..." />;
     }
 
     if (products.length === 0) {
@@ -314,22 +321,33 @@ const SearchResults = () => {
       <>
         <div className="search-results-toolbar">
           <div className="search-results-active-filters">
-            <span className="active-filter-tag">
-              Pastillas de Freno
-              <button>
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </span>
-            <span className="active-filter-tag">
-              Rotores
-              <button>
-                <span className="material-symbols-outlined">close</span>
-              </button>
-            </span>
+            {filters.category && availableCategories.find((c) => String(c.id) === filters.category) && (
+              <span className="active-filter-tag">
+                {availableCategories.find((c) => String(c.id) === filters.category).name}
+                <button onClick={() => handleFilterChange("category", "")}>
+                  <span className="material-symbols-outlined">close</span>
+                </button>
+              </span>
+            )}
+            {filters.brand && availableBrands.find((b) => String(b.id) === filters.brand) && (
+              <span className="active-filter-tag">
+                {availableBrands.find((b) => String(b.id) === filters.brand).name}
+                <button onClick={() => handleFilterChange("brand", "")}>
+                  <span className="material-symbols-outlined">close</span>
+                </button>
+              </span>
+            )}
           </div>
+          <button className="search-results-filter-toggle" onClick={() => setSidebarOpen(true)}>
+            <span className="material-symbols-outlined">filter_list</span>
+            Filtros
+          </button>
           <div className="sort-selector">
             <span>Ordenar por:</span>
-            <select>
+            <select
+              value={sortLabels[["", "price_asc", "price_desc", "rating_desc"].indexOf(filters.sort)] || "Recomendados"}
+              onChange={handleSortChange}
+            >
               <option>Recomendados</option>
               <option>Precio: Menor a Mayor</option>
               <option>Precio: Mayor a Menor</option>
@@ -338,8 +356,12 @@ const SearchResults = () => {
           </div>
         </div>
 
-        <ProductsGrid products={products} />
-        <Pagination />
+        <div className="search-results-grid">
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+        <Pagination meta={meta} onPageChange={handlePageChange} />
       </>
     );
   };
@@ -349,26 +371,40 @@ const SearchResults = () => {
       <nav className="search-results-breadcrumb">
         <Link to="/">Home</Link>
         <span className="material-symbols-outlined">chevron_right</span>
-        <span style={{ color: "#0b1c30", fontWeight: 600 }}>
+        <span className="search-results-breadcrumb-current">
           Resultados de Búsqueda
         </span>
       </nav>
 
       <div className="search-results-header">
         <h1>
-          Resultados para <span>"{query}"</span>
+          {query.trim() ? (
+            <>
+              Resultados para <span>"{query}"</span>
+            </>
+          ) : (
+            <>Catálogo de Repuestos</>
+          )}
         </h1>
         <p className="search-results-count">
           {loading
             ? "Buscando..."
-            : `${products.length} producto${products.length !== 1 ? "s" : ""} encontrado${products.length !== 1 ? "s" : ""}`}
+            : meta
+              ? `${meta.total} producto${meta.total !== 1 ? "s" : ""} encontrado${meta.total !== 1 ? "s" : ""}`
+              : ""}
         </p>
       </div>
 
-      {error && <div className="search-results-error">{error}</div>}
-
       <div className="search-results-layout">
-        <Sidebar />
+        <div className={`search-results-sidebar-overlay ${sidebarOpen ? "open" : ""}`} onClick={() => setSidebarOpen(false)} />
+        <Sidebar
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          availableCategories={availableCategories}
+          availableBrands={availableBrands}
+          sidebarOpen={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+        />
         <main className="search-results-main">{renderContent()}</main>
       </div>
     </div>

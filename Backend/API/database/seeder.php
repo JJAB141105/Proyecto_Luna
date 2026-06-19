@@ -7,8 +7,7 @@ echo "Iniciando el volcado de datos de prueba (Seeder)...\n";
 try {
     $pdo->exec("SET FOREIGN_KEY_CHECKS = 0;");
     
-    // Opcional: Es para limpiar las tablas antes de sembrar (Comenta si no quieres limpiar la DB cada vez que lo corras)
-    $tables = ['comment', 'qualification', 'catalog', 'compatibility', 'replacement', 'vehicle', 'businessman', 'model', 'brand', 'Criticality', 'Function_tec', 'buyer', 'trade'];
+    $tables = ['comment', 'qualification', 'catalog', 'compatibility', 'replacement', 'vehicle', 'admin', 'businessman', 'model', 'brand', 'Criticality', 'Function_tec', 'buyer', 'trade'];
     foreach ($tables as $table) {
         $pdo->exec("TRUNCATE TABLE `$table`;");
     }
@@ -164,11 +163,11 @@ try {
     
     // Las pastillas Brembo le sirven al Corolla (2010 a 2020)
     $compatibilities = [
-        [$rFrenos, $idCorolla, 2010, 2020],
-        [$rBujia, $idCorolla, 2012, 2022],
-        [$rBujia, $idCruze, 2016, 2021]
+        [2010, 2020, $rFrenos, $idCorolla],
+        [2012, 2022, $rBujia, $idCorolla],
+        [2016, 2021, $rBujia, $idCruze]
     ];
-    $stmtComp = $pdo->prepare("INSERT IGNORE INTO compatibility (id_replacement, id_model, start_year, end_year) VALUES (?, ?, ?, ?)");
+    $stmtComp = $pdo->prepare("INSERT IGNORE INTO compatibility (start_year, end_year, id_replacement, id_model) VALUES (?, ?, ?, ?)");
     foreach ($compatibilities as $cp) { $stmtComp->execute($cp); }
 
 
@@ -181,12 +180,12 @@ try {
     $bizAna = $pdo->query("SELECT id FROM businessman WHERE id_buyer = $stmtIdBuyer2")->fetchColumn();
 
     $catalogs = [
-        [$bizCarlos, $rFrenos, 71.99],
-        [$bizCarlos, $rFoco, 45.50],
-        [$bizAna, $rBujia, 32.00],
-        [$bizAna, $rFiltro, 54.99]
+        [71.99, $bizCarlos, $rFrenos],
+        [45.50, $bizCarlos, $rFoco],
+        [32.00, $bizAna, $rBujia],
+        [54.99, $bizAna, $rFiltro]
     ];
-    $stmtCat = $pdo->prepare("INSERT IGNORE INTO catalog (id_businessman, id_replacement, price) VALUES (?, ?, ?)");
+    $stmtCat = $pdo->prepare("INSERT IGNORE INTO catalog (price, id_businessman, id_replacement) VALUES (?, ?, ?)");
     foreach ($catalogs as $ct) { $stmtCat->execute($ct); }
 
 
@@ -196,22 +195,27 @@ try {
     $catBujia = $pdo->query("SELECT id FROM catalog WHERE id_replacement = $rBujia")->fetchColumn();
 
     $qualifications = [
-        [$idJuan, $catFrenos, 5],
-        [$idMaria, $catFrenos, 4],
-        [$idJuan, $catBujia, 5]
+        [5, $idJuan, $catFrenos],
+        [4, $idMaria, $catFrenos],
+        [5, $idJuan, $catBujia]
     ];
-    $stmtQual = $pdo->prepare("INSERT IGNORE INTO qualification (id_buyer, id_catalog, value) VALUES (?, ?, ?)");
+    $stmtQual = $pdo->prepare("INSERT IGNORE INTO qualification (value, id_buyer, id_catalog) VALUES (?, ?, ?)");
     foreach ($qualifications as $q) { $stmtQual->execute($q); }
 
 
-    // 13. TABLA: comment (Comentarios / Reseñas de los compradores)
+    // 13. TABLA: admin (Administrador del sistema)
+    echo "Asignando rol de administrador...\n";
+    $stmtAdmin = $pdo->prepare("INSERT IGNORE INTO admin (id_buyer) VALUES (?)");
+    $stmtAdmin->execute([$idMaria]);
+
+
+    // 14. TABLA: comment (Comentarios / Reseñas de los compradores)
     echo "Agregando reseñas escritas...\n";
     $comments = [
-        [$idJuan, 'Excelente frenado. Cero ruidos molestos en mi Corolla.', $catFrenos],
+        ['Excelente frenado. Cero ruidos molestos en mi Corolla.', $idJuan, $catFrenos],
         ['Fácil instalación y la chispa mejoró notablemente la estabilidad del motor.', $idMaria, $catBujia]
     ];
-    // Nota el orden en tus columnas: id_buyer, message, id_catalog
-    $stmtComm = $pdo->prepare("INSERT IGNORE INTO comment (id_buyer, message, id_catalog) VALUES (?, ?, ?)");
+    $stmtComm = $pdo->prepare("INSERT IGNORE INTO comment (message, id_buyer, id_catalog) VALUES (?, ?, ?)");
     foreach ($comments as $cm) { $stmtComm->execute($cm); }
 
     echo "\n¡Éxito! Base de datos poblada perfectamente con datos automotrices de prueba.\n";

@@ -46,4 +46,21 @@ class Buyer {
         $stmt = $this->conn->prepare($query);
         return $stmt->execute([$id]);
     }
+
+    public function updateBuyerPartial(int $id, array $fields): bool {
+        $allowed = ['name', 'lastname', 'email', 'phone', 'address'];
+        $sets = [];
+        $params = [];
+        foreach ($allowed as $f) {
+            if (array_key_exists($f, $fields)) {
+                $sets[] = "$f = ?";
+                $params[] = $fields[$f];
+            }
+        }
+        if (empty($sets)) return false;
+        $params[] = $id;
+        $query = "UPDATE buyer SET " . implode(', ', $sets) . " WHERE id = ?";
+        $stmt = $this->conn->prepare($query);
+        return $stmt->execute($params);
+    }
 }

@@ -46,4 +46,11 @@ class Model {
         $stmt = $this->conn->prepare($query);
         return $stmt->execute([$id]);
     }
+
+    public function getModelsByBrand(int $id_brand): array {
+        $query = "SELECT id, name FROM model WHERE id_brand = ? ORDER BY name";
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute([$id_brand]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    }
 }

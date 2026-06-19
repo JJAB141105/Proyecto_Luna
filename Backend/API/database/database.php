@@ -85,40 +85,40 @@ $queries = [
 
     "CREATE TABLE IF NOT EXISTS compatibility (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        id_replacement INT,
-        id_model INT,
         start_year INT,
         end_year INT,
+        id_replacement INT,
+        id_model INT,
         FOREIGN KEY (id_replacement) REFERENCES replacement(id) ON DELETE CASCADE,
         FOREIGN KEY (id_model) REFERENCES model(id) ON DELETE CASCADE
     ) ENGINE=InnoDB;",
 
     "CREATE TABLE IF NOT EXISTS catalog (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        id_businessman INT,
-        id_replacement INT,
         price DECIMAL(10, 2) NOT NULL,
         last_update DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        id_businessman INT,
+        id_replacement INT,
         FOREIGN KEY (id_businessman) REFERENCES businessman(id) ON DELETE CASCADE,
         FOREIGN KEY (id_replacement) REFERENCES replacement(id) ON DELETE CASCADE
     ) ENGINE=InnoDB;",
 
     "CREATE TABLE IF NOT EXISTS qualification (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        id_buyer INT,
-        id_catalog INT,
         value INT CHECK (value >= 1 AND value <= 5),
         last_update DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        id_buyer INT,
+        id_catalog INT,
         FOREIGN KEY (id_buyer) REFERENCES buyer(id) ON DELETE CASCADE,
         FOREIGN KEY (id_catalog) REFERENCES catalog(id) ON DELETE CASCADE
     ) ENGINE=InnoDB;",
 
     "CREATE TABLE IF NOT EXISTS comment (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        id_buyer INT,
         message TEXT NOT NULL,
-        id_catalog INT,
         last_update DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        id_buyer INT,
+        id_catalog INT,
         FOREIGN KEY (id_buyer) REFERENCES buyer(id) ON DELETE CASCADE,
         FOREIGN KEY (id_catalog) REFERENCES catalog(id) ON DELETE CASCADE
     ) ENGINE=InnoDB;",

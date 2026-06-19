@@ -1,0 +1,260 @@
+.bs-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+  font-family: "Inter", sans-serif;
+}
+
+.bs-page *,
+.bs-page *::before,
+.bs-page *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.bs-page .material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+.bs-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.bs-back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #e5e4e7;
+  background: #ffffff;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 150ms;
+  color: #0b1c30;
+}
+
+.bs-back-btn:hover {
+  background: #f8f9ff;
+}
+
+.bs-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #0b1c30;
+}
+
+.bs-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
+.bs-toast--success {
+  background: #f0fdf4;
+  color: #16a34a;
+  border: 1px solid #bbf7d0;
+}
+
+.bs-toast--error {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.bs-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.bs-card {
+  background: #ffffff;
+  border: 1px solid #e5e4e7;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.bs-card-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0b1c30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.bs-card-title .material-symbols-outlined {
+  font-size: 24px;
+  color: #fd651e;
+}
+
+.bs-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.bs-field-row {
+  display: flex;
+  gap: 16px;
+}
+
+.bs-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #45464d;
+}
+
+.bs-input {
+  width: 100%;
+  height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: "Inter", sans-serif;
+  color: #0b1c30;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+
+.bs-input:focus {
+  border-color: #fd651e;
+  box-shadow: 0 0 0 2px rgba(253, 101, 30, 0.15);
+}
+
+.bs-input:disabled {
+  background: #f8f9ff;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.bs-textarea {
+  height: auto;
+  min-height: 80px;
+  resize: vertical;
+}
+
+.bs-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: "Inter", sans-serif;
+  transition: background 150ms;
+  width: fit-content;
+}
+
+.bs-btn-primary {
+  background: #fd651e;
+  color: #ffffff;
+}
+
+.bs-btn-primary:hover:not(:disabled) {
+  background: #a73a00;
+}
+
+.bs-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bs-btn-danger-sm {
+  background: transparent;
+  color: #dc2626;
+  padding: 6px;
+  border-radius: 6px;
+  min-width: 36px;
+  height: 36px;
+}
+
+.bs-btn-danger-sm:hover {
+  background: #fef2f2;
+}
+
+.bs-subtitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0b1c30;
+  margin-top: 20px;
+  margin-bottom: 12px;
+}
+
+.bs-vehicle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bs-vehicle-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #f8f9ff;
+  border: 1px solid #e5e4e7;
+  border-radius: 8px;
+}
+
+.bs-vehicle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bs-vehicle-info strong {
+  font-size: 15px;
+  color: #0b1c30;
+}
+
+.bs-vehicle-info span {
+  font-size: 13px;
+  color: #45464d;
+}
+
+.bs-empty {
+  font-size: 14px;
+  color: #9ca3af;
+  padding: 24px;
+  text-align: center;
+  background: #f8f9ff;
+  border: 1px dashed #e5e4e7;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .bs-field-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bs-card {
+    padding: 16px;
+  }
+}

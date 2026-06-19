@@ -1,8 +1,10 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { post } from "../../config/api";
 import "./Register.css";
 
 const Register = () => {
+  const navigate = useNavigate();
   const [name, setName] = useState("");
   const [lastname, setLastname] = useState("");
   const [ci, setCi] = useState("");
@@ -13,6 +15,7 @@ const Register = () => {
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errorMensaje, setErrorMensaje] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,35 +28,24 @@ const Register = () => {
       return;
     }
 
+    setLoading(true);
+
     try {
-      const response = await fetch(
-        "http://localhost/Proyectos_2025/Proyecto_Lunaaaa/Backend/API/index.php?url=register",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            nombres: name,
-            apellidos: lastname,
-            cedula: ci,
-            telefono: phone,
-            direccion: address,
-            email,
-            password,
-          }),
-        },
-      );
+      await post("register", {
+        nombres: name,
+        apellidos: lastname,
+        cedula: ci,
+        telefono: phone,
+        direccion: address,
+        email,
+        password,
+      });
 
-      const data = await response.json();
-
-      if (data.status === "success") {
-        alert("Registro exitoso. Ahora puedes iniciar sesión.");
-        window.location.href = "/login";
-      } else {
-        setErrorMensaje(data.message);
-      }
+      navigate("/login", { replace: true });
     } catch (error) {
-      console.error("Error al registrarse:", error);
       setErrorMensaje("Error de conexión con el servidor.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -108,6 +100,7 @@ const Register = () => {
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  disabled={loading}
                 />
               </div>
             </div>
@@ -130,6 +123,7 @@ const Register = () => {
                   type="text"
                   value={lastname}
                   onChange={(e) => setLastname(e.target.value)}
+                  disabled={loading}
                 />
               </div>
             </div>
@@ -154,6 +148,7 @@ const Register = () => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={loading}
               />
             </div>
           </div>
@@ -177,6 +172,7 @@ const Register = () => {
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
+                  disabled={loading}
                 />
               </div>
             </div>
@@ -198,6 +194,7 @@ const Register = () => {
                   type="text"
                   value={ci}
                   onChange={(e) => setCi(e.target.value)}
+                  disabled={loading}
                 />
               </div>
             </div>
@@ -221,6 +218,7 @@ const Register = () => {
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
+                disabled={loading}
               />
             </div>
           </div>
@@ -246,6 +244,7 @@ const Register = () => {
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
               />
               <span
                 className="material-symbols-outlined password-toggle"
@@ -269,6 +268,7 @@ const Register = () => {
               type="checkbox"
               checked={agreeTerms}
               onChange={(e) => setAgreeTerms(e.target.checked)}
+              disabled={loading}
             />
             <label className="checkbox-label" htmlFor="reg-terms">
               Estoy de acuerdo con los{" "}
@@ -283,8 +283,15 @@ const Register = () => {
             </label>
           </div>
 
-          <button className="submit-btn" type="submit">
-            Crear Cuenta
+          <button className="submit-btn" type="submit" disabled={loading}>
+            {loading ? (
+              <>
+                <span className="material-symbols-outlined submit-spinner">sync</span>
+                Creando cuenta...
+              </>
+            ) : (
+              "Crear Cuenta"
+            )}
           </button>
         </form>
 
