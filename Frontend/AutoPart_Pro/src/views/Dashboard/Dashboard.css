@@ -26,22 +26,23 @@ body {
   .ds-sidebar {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: calc(100vh - 64px);
     width: 256px;
     border-right: 1px solid #e2e8f0;
     background: #ffffff;
-    position: fixed;
-    left: 0;
-    top: 0;
+    position: sticky;
+    top: 64px;
+    align-self: flex-start;
     z-index: 40;
-    padding: 24px 0;
+    overflow: hidden;
+    padding: 16px 0;
   }
 }
 
 .ds-sidebar-header {
-  padding: 0 24px 24px;
+  padding: 0 24px 20px;
   border-bottom: 1px solid #e2e8f0;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .ds-sidebar-brand {
@@ -87,7 +88,6 @@ body {
 .ds-sidebar-nav {
   flex: 1;
   padding: 0 12px;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -130,13 +130,13 @@ body {
 }
 
 .ds-sidebar-footer {
-  padding: 16px 24px 0;
+  display: flex;
+  justify-content: center;
+  padding: 16px 0;
   border-top: 1px solid #e2e8f0;
-  margin-top: auto;
 }
 
 .ds-sidebar-btn {
-  width: 100%;
   background: #a73a00;
   color: #ffffff;
   font-weight: 600;
@@ -151,30 +151,13 @@ body {
   gap: 8px;
   transition: background 150ms;
   font-family: inherit;
+  text-decoration: none;
+  width: auto;
+  margin: 0 12px;
 }
 
 .ds-sidebar-btn:hover {
   background: #fd651e;
-}
-
-.ds-sidebar-footer-links {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0 0;
-}
-
-.ds-sidebar-footer-links a {
-  font-size: 12px;
-  color: #45464d;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  text-decoration: none;
-  transition: color 150ms;
-}
-
-.ds-sidebar-footer-links a:hover {
-  color: #000000;
 }
 
 /* ---- Main wrapper ---- */
@@ -182,13 +165,13 @@ body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: calc(100vh - 64px);
   overflow: hidden;
   background: #f8f9ff;
 }
 @media (min-width: 1024px) {
   .ds-main {
-    margin-left: 256px;
+    min-width: 0;
   }
 }
 
@@ -276,14 +259,14 @@ body {
 }
 @media (min-width: 1024px) {
   .ds-stats-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
 .ds-stat-card {
   background: #ffffff;
   border-radius: 8px;
-  padding: 24px;
+  padding: 16px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.03);
   border: 1px solid #e5eeff;
   transition: box-shadow 200ms;
@@ -297,11 +280,11 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 
 .ds-stat-icon {
-  padding: 8px;
+  padding: 6px;
   background: #dce9ff;
   border-radius: 8px;
   color: #000000;
@@ -339,11 +322,12 @@ body {
   font-size: 14px;
   font-weight: 400;
   color: #45464d;
+  font-size: 13px;
   margin-bottom: 4px;
 }
 
 .ds-stat-value {
-  font-size: 36px;
+  font-size: 28px;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -388,6 +372,8 @@ body {
   border: 1px solid #e5eeff;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .ds-panel-header {
@@ -424,15 +410,15 @@ body {
 .ds-chart-area {
   flex: 1;
   position: relative;
-  min-height: 300px;
+  min-height: 200px;
   width: 100%;
   background: #eff4ff;
   border-radius: 8px;
   overflow: hidden;
   display: flex;
   align-items: flex-end;
+  justify-content: center;
   padding: 32px 16px 16px;
-  gap: 4px;
   border: 1px solid #e5eeff;
 }
 
@@ -447,12 +433,13 @@ body {
   font-size: 10px;
   color: #45464d;
   font-weight: 600;
+  z-index: 20;
 }
 
 .ds-chart-grid {
   position: absolute;
   left: 40px;
-  right: 16px;
+  right: 48px;
   top: 16px;
   bottom: 32px;
   display: flex;
@@ -472,17 +459,17 @@ body {
   flex: 1;
   display: flex;
   align-items: flex-end;
-  justify-content: space-around;
+  justify-content: center;
   height: 80%;
-  margin-left: 32px;
+  padding: 0 16px;
   position: relative;
   z-index: 10;
-  gap: 4px;
+  gap: 8px;
 }
 
 .ds-chart-bar {
-  width: 100%;
-  max-width: 40px;
+  flex-shrink: 0;
+  width: 32px;
   background: #bec6e0;
   border-radius: 2px 2px 0 0;
   position: relative;
@@ -526,12 +513,28 @@ body {
   position: absolute;
   bottom: 4px;
   left: 48px;
-  right: 16px;
+  right: 48px;
   display: flex;
   justify-content: space-around;
   font-size: 10px;
   color: #45464d;
   font-weight: 600;
+}
+
+.ds-panel-date-input {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  background: #ffffff;
+  outline: none;
+  cursor: pointer;
+}
+
+.ds-panel-date-input:focus {
+  box-shadow: 0 0 0 2px rgba(253,101,30,0.2);
+  border-color: #fd651e;
 }
 
 /* ---- Reviews ---- */
@@ -542,6 +545,7 @@ body {
   flex-direction: column;
   gap: 16px;
   padding-right: 8px;
+  max-height: 300px;
 }
 
 .ds-review-item {

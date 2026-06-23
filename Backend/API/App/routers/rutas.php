@@ -9,6 +9,8 @@ require_once __DIR__ . '/../controllers/Buyer/buyerSettingsController.php';
 require_once __DIR__ . '/../controllers/Dashboard/buyerDashboardController.php';
 require_once __DIR__ . '/../controllers/Dashboard/businessmanDashboardController.php';
 require_once __DIR__ . '/../controllers/Dashboard/adminDashboardController.php';
+require_once __DIR__ . '/../controllers/Dashboard/businessmanCatalogController.php';
+require_once __DIR__ . '/../controllers/Dashboard/businessmanSettingsController.php';
 
 use App\Controllers\UserController;
 use App\Controllers\RegisterController;
@@ -20,6 +22,8 @@ use App\Controllers\BuyerSettingsController;
 use App\Controllers\BuyerDashboardController;
 use App\Controllers\BusinessmanDashboardController;
 use App\Controllers\AdminDashboardController;
+use App\Controllers\BusinessmanCatalogController;
+use App\Controllers\BusinessmanSettingsController;
 
 $requestMethod = $_SERVER['REQUEST_METHOD'];
 $route = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -66,8 +70,16 @@ switch (true) {
         (new BuyerSettingsController($pdo))->handle();
         break;
 
-    case $action === 'dashboard_businessman' && $requestMethod === 'GET':
-        (new BusinessmanDashboardController($pdo))->index();
+    case $action === 'dashboard_businessman':
+        (new BusinessmanDashboardController($pdo))->handle();
+        break;
+
+    case $action === 'businessman_catalog':
+        (new BusinessmanCatalogController($pdo))->handle();
+        break;
+
+    case $action === 'businessman_settings':
+        (new BusinessmanSettingsController($pdo))->handle();
         break;
 
     case $action === 'dashboard_admin' && $requestMethod === 'GET':

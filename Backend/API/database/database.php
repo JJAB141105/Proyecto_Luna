@@ -122,6 +122,16 @@ $queries = [
         FOREIGN KEY (id_buyer) REFERENCES buyer(id) ON DELETE CASCADE,
         FOREIGN KEY (id_catalog) REFERENCES catalog(id) ON DELETE CASCADE
     ) ENGINE=InnoDB;",
+
+    "CREATE TABLE IF NOT EXISTS sale (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        quantity INT NOT NULL DEFAULT 1,
+        sale_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+        id_buyer INT,
+        id_catalog INT,
+        FOREIGN KEY (id_buyer) REFERENCES buyer(id) ON DELETE CASCADE,
+        FOREIGN KEY (id_catalog) REFERENCES catalog(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB;",
 ];
 
 foreach ($queries as $query) {

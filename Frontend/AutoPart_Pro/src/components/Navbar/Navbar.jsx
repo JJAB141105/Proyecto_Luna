@@ -64,10 +64,17 @@ const Navbar = () => {
                   Home
                 </Link>
               )}
-              <Link to="/ajustes/comprador" className="navbar-btn navbar-btn-outline">
-                <span className="material-symbols-outlined">settings</span>
-                {ROLE_LABELS[userType] || userType}
-              </Link>
+              {userType === "businessman" ? (
+                <Link to="/dashboard/vendedor/configuracion" className="navbar-btn navbar-btn-outline">
+                  <span className="material-symbols-outlined">settings</span>
+                  {ROLE_LABELS[userType] || userType}
+                </Link>
+              ) : (
+                <Link to="/ajustes/comprador" className="navbar-btn navbar-btn-outline">
+                  <span className="material-symbols-outlined">settings</span>
+                  {ROLE_LABELS[userType] || userType}
+                </Link>
+              )}
               <button className="navbar-btn navbar-btn-logout" onClick={handleLogout}>
                 Cerrar Sesión
               </button>
@@ -120,10 +127,17 @@ const Navbar = () => {
                   Mi Panel
                 </Link>
               )}
-              <Link to="/ajustes/comprador" className="navbar-mobile-btn" onClick={() => setMobileOpen(false)}>
-                <span className="material-symbols-outlined">settings</span>
-                {ROLE_LABELS[userType] || userType}
-              </Link>
+{userType === "businessman" ? (
+                <Link to="/dashboard/vendedor/configuracion" className="navbar-mobile-btn" onClick={() => setMobileOpen(false)}>
+                  <span className="material-symbols-outlined">settings</span>
+                  {ROLE_LABELS[userType] || userType}
+                </Link>
+              ) : (
+                <Link to="/ajustes/comprador" className="navbar-mobile-btn" onClick={() => setMobileOpen(false)}>
+                  <span className="material-symbols-outlined">settings</span>
+                  {ROLE_LABELS[userType] || userType}
+                </Link>
+              )}
               <button className="navbar-mobile-btn" onClick={handleLogout}>
                 Cerrar Sesión
               </button>
