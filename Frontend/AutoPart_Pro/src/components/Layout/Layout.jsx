@@ -8,7 +8,8 @@ const Layout = ({ children }) => {
   const { pathname } = useLocation();
   const isAuthPage = HIDE_NAV_PATHS.includes(pathname);
   const isDashboard = pathname.startsWith("/dashboard/");
-  const hideNav = isAuthPage || isDashboard;
+  const hideNav = isAuthPage;
+  const hideFooter = isAuthPage;
 
   return (
     <div className="layout">
@@ -16,7 +17,7 @@ const Layout = ({ children }) => {
       <main className={`layout-content ${isAuthPage ? "layout-content--auth" : ""} ${isDashboard ? "layout-content--dashboard" : ""}`}>
         {children}
       </main>
-      {!hideNav && (
+      {!hideFooter && (
         <footer className="layout-footer">
           <div className="layout-footer-inner">
             <div className="layout-footer-brand">

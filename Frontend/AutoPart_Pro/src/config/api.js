@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost/Proyectos_2025/Proyecto_Lunaaaa/Backend/API/index.php'
+const API_BASE = 'http://localhost/Proyecto_Luna_Avion/Backend/API/index.php'
 
 async function request(method, urlParams, body) {
   const queryString = urlParams
