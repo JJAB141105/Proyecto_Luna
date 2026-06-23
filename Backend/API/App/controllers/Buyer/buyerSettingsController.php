@@ -13,26 +13,23 @@ class BuyerSettingsController {
     public function handle(): void {
         $method = $_SERVER['REQUEST_METHOD'];
         $action = $_GET['action'] ?? '';
-        $userId = (int) ($_GET['user_id'] ?? 0);
-
-        if ($userId <= 0) {
-            http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'ID de comprador requerido']);
-            exit();
-        }
 
         switch (true) {
             case $method === 'GET' && $action === 'get_settings':
-                $this->getSettings($userId);
+                $this->requireUserId();
+                $this->getSettings((int) ($_GET['user_id'] ?? 0));
                 break;
             case $method === 'POST' && $action === 'update_profile':
-                $this->updateProfile($userId);
+                $this->requireUserId();
+                $this->updateProfile((int) ($_GET['user_id'] ?? 0));
                 break;
             case $method === 'POST' && $action === 'change_password':
-                $this->changePassword($userId);
+                $this->requireUserId();
+                $this->changePassword((int) ($_GET['user_id'] ?? 0));
                 break;
             case $method === 'POST' && $action === 'add_vehicle':
-                $this->addVehicle($userId);
+                $this->requireUserId();
+                $this->addVehicle((int) ($_GET['user_id'] ?? 0));
                 break;
             case $method === 'POST' && $action === 'delete_vehicle':
                 $this->deleteVehicle();
@@ -47,6 +44,15 @@ class BuyerSettingsController {
                 http_response_code(404);
                 echo json_encode(['status' => 'error', 'message' => 'Acción no válida']);
                 break;
+        }
+    }
+
+    private function requireUserId(): void {
+        $userId = (int) ($_GET['user_id'] ?? 0);
+        if ($userId <= 0) {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'ID de comprador requerido']);
+            exit();
         }
     }
 

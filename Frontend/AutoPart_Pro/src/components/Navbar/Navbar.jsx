@@ -64,10 +64,10 @@ const Navbar = () => {
                   Home
                 </Link>
               )}
-              <span className="navbar-user-badge">
-                <span className="material-symbols-outlined">person</span>
+              <Link to="/ajustes/comprador" className="navbar-btn navbar-btn-outline">
+                <span className="material-symbols-outlined">settings</span>
                 {ROLE_LABELS[userType] || userType}
-              </span>
+              </Link>
               <button className="navbar-btn navbar-btn-logout" onClick={handleLogout}>
                 Cerrar Sesión
               </button>
@@ -120,10 +120,10 @@ const Navbar = () => {
                   Mi Panel
                 </Link>
               )}
-              <span className="navbar-mobile-user">
-                <span className="material-symbols-outlined">person</span>
+              <Link to="/ajustes/comprador" className="navbar-mobile-btn" onClick={() => setMobileOpen(false)}>
+                <span className="material-symbols-outlined">settings</span>
                 {ROLE_LABELS[userType] || userType}
-              </span>
+              </Link>
               <button className="navbar-mobile-btn" onClick={handleLogout}>
                 Cerrar Sesión
               </button>
