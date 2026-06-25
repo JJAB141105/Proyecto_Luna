@@ -15,7 +15,7 @@ const panelHeader = {
   display: "flex",
   alignItems: "center",
   gap: 8,
-  marginBottom: 8,
+  marginBottom: 0,
 };
 const panelTitle = {
   fontSize: 22,
@@ -26,7 +26,7 @@ const panelTitle = {
 const form = {
   display: "flex",
   flexDirection: "column",
-  gap: 2,
+  gap: 10,
 };
 const fieldRow = {
   display: "flex",
@@ -35,6 +35,11 @@ const fieldRow = {
 };
 const fieldCol = {
   flex: "1 1 200px",
+  display: "flex",
+  flexDirection: "column",
+  gap: 1,
+};
+const fieldVert = {
   display: "flex",
   flexDirection: "column",
   gap: 1,
@@ -221,23 +226,25 @@ const BusinessmanSettings = () => {
                 <input style={input} value={profileForm.lastname} onChange={(e) => setProfileForm((p) => ({ ...p, lastname: e.target.value }))} />
               </div>
             </div>
-            <div style={fieldCol}>
-              <label style={label}>Correo Electrónico</label>
-              <input style={input} type="email" value={profileForm.email} onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))} />
-            </div>
             <div style={fieldRow}>
+              <div style={fieldCol}>
+                <label style={label}>Correo Electrónico</label>
+                <input style={input} type="email" value={profileForm.email} onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))} />
+              </div>
               <div style={fieldCol}>
                 <label style={label}>Teléfono</label>
                 <input style={input} value={profileForm.phone} onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))} />
+              </div>
+            </div>
+            <div style={fieldRow}>
+              <div style={fieldCol}>
+                <label style={label}>Dirección</label>
+                <textarea style={textarea} value={profileForm.address} onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))} />
               </div>
               <div style={fieldCol}>
                 <label style={label}>Cédula / RIF</label>
                 <input style={input} value={profile?.ci || ""} disabled />
               </div>
-            </div>
-            <div style={fieldCol}>
-              <label style={label}>Dirección</label>
-              <textarea style={textarea} value={profileForm.address} onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))} />
             </div>
             <div style={{ marginTop: 4 }}>
               <button type="submit" style={btn} disabled={saving}>
@@ -254,17 +261,19 @@ const BusinessmanSettings = () => {
             <h3 style={panelTitle}>Comercio</h3>
           </div>
           <form onSubmit={handleTradeSubmit} style={form}>
-            <div style={fieldCol}>
-              <label style={label}>Nombre del Comercio</label>
-              <input style={input} value={tradeForm.trade_name} onChange={(e) => setTradeForm((t) => ({ ...t, trade_name: e.target.value }))} />
+            <div style={fieldRow}>
+              <div style={fieldCol}>
+                <label style={label}>Nombre del Comercio</label>
+                <input style={input} value={tradeForm.trade_name} onChange={(e) => setTradeForm((t) => ({ ...t, trade_name: e.target.value }))} />
+              </div>
+              <div style={fieldCol}>
+                <label style={label}>RIF / J</label>
+                <input style={input} value={tradeForm.id_fiscal} onChange={(e) => setTradeForm((t) => ({ ...t, id_fiscal: e.target.value }))} />
+              </div>
             </div>
-            <div style={fieldCol}>
+            <div style={fieldVert}>
               <label style={label}>Dirección del Comercio</label>
               <input style={input} value={tradeForm.trade_address} onChange={(e) => setTradeForm((t) => ({ ...t, trade_address: e.target.value }))} />
-            </div>
-            <div style={fieldCol}>
-              <label style={label}>RIF / J</label>
-              <input style={input} value={tradeForm.id_fiscal} onChange={(e) => setTradeForm((t) => ({ ...t, id_fiscal: e.target.value }))} />
             </div>
             <div style={{ marginTop: 4 }}>
               <button type="submit" style={btn} disabled={saving}>
@@ -281,19 +290,19 @@ const BusinessmanSettings = () => {
             <h3 style={panelTitle}>Cambiar Contraseña</h3>
           </div>
           <form onSubmit={handlePasswordSubmit} style={form}>
-            <div style={fieldCol}>
-              <label style={label}>Contraseña Actual</label>
-              <input style={input} type="password" value={pwForm.current_password} onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))} />
-            </div>
             <div style={fieldRow}>
+              <div style={fieldCol}>
+                <label style={label}>Contraseña Actual</label>
+                <input style={input} type="password" value={pwForm.current_password} onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))} />
+              </div>
               <div style={fieldCol}>
                 <label style={label}>Nueva Contraseña</label>
                 <input style={input} type="password" value={pwForm.new_password} onChange={(e) => setPwForm((p) => ({ ...p, new_password: e.target.value }))} />
               </div>
-              <div style={fieldCol}>
-                <label style={label}>Confirmar</label>
-                <input style={input} type="password" value={pwForm.confirm_password} onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))} />
-              </div>
+            </div>
+            <div style={fieldVert}>
+              <label style={label}>Confirmar</label>
+              <input style={input} type="password" value={pwForm.confirm_password} onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))} />
             </div>
             <div style={{ marginTop: 4 }}>
               <button type="submit" style={btn} disabled={saving}>
