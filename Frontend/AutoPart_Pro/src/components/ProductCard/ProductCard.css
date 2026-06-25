@@ -79,9 +79,12 @@
 .product-card-rating {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   margin-top: auto;
-  padding: 6px 0;
+  padding: 8px 0;
+  background: #fffbee;
+  margin: 8px -14px 0;
+  padding: 6px 14px;
 }
 
 .product-card-stars {
@@ -90,7 +93,7 @@
 }
 
 .product-card-star {
-  font-size: 15px !important;
+  font-size: 16px !important;
 }
 
 .product-card-star.filled {
@@ -105,6 +108,12 @@
 
 .product-card-star.empty {
   color: #d1d5db;
+}
+
+.product-card-rating-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: #a73a00;
 }
 
 .product-card-reviews {

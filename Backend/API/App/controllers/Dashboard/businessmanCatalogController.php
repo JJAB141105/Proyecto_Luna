@@ -64,6 +64,22 @@ class BusinessmanCatalogController {
     private function listCatalog(): void {
         $businessmanId = $this->getBusinessmanId();
 
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $limit = max(1, min(100, (int) ($_GET['limit'] ?? 10)));
+        $offset = ($page - 1) * $limit;
+
+        $countStmt = $this->pdo->prepare(
+            "SELECT COUNT(*) FROM (
+                SELECT c.id
+                FROM catalog c
+                WHERE c.id_businessman = ?
+                GROUP BY c.id
+            ) AS sub"
+        );
+        $countStmt->bindValue(1, $businessmanId, PDO::PARAM_INT);
+        $countStmt->execute();
+        $total = (int) $countStmt->fetchColumn();
+
         $stmt = $this->pdo->prepare(
             "SELECT c.id, c.price, c.last_update,
                     r.id AS replacement_id, r.name AS replacement_name,
@@ -77,9 +93,13 @@ class BusinessmanCatalogController {
              LEFT JOIN qualification q ON q.id_catalog = c.id
              WHERE c.id_businessman = ?
              GROUP BY c.id, c.price, c.last_update, r.id, r.name, b.name, ft.name
-             ORDER BY c.last_update DESC"
+             ORDER BY c.last_update DESC
+             LIMIT ? OFFSET ?"
         );
-        $stmt->execute([$businessmanId]);
+        $stmt->bindValue(1, $businessmanId, PDO::PARAM_INT);
+        $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+        $stmt->bindValue(3, $offset, PDO::PARAM_INT);
+        $stmt->execute();
         $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         echo json_encode([
@@ -95,6 +115,11 @@ class BusinessmanCatalogController {
                 'reviews'          => (int) $item['review_count'],
                 'last_update'      => $item['last_update'],
             ], $items),
+            'meta' => [
+                'total' => $total,
+                'page' => $page,
+                'limit' => $limit,
+            ],
         ]);
         exit();
     }

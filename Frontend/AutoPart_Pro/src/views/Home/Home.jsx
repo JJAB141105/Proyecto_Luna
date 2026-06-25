@@ -9,13 +9,13 @@ import "./Home.css";
 const features = [
   {
     icon: "verified",
-    title: "Garantía de Calidad OEM",
+    title: "Calidad Garantizada",
     text: "Provenimos directamente de fabricantes de confianza para asegurar que cada pieza cumple o supera las especificaciones del equipo original.",
   },
   {
-    icon: "local_shipping",
-    title: "Envío Rápido y Gratuito",
-    text: "Vuelve a la carretera más rápido. Envío estándar gratuito en pedidos superiores a $50, con opciones exprés disponibles.",
+    icon: "star",
+    title: "Opiniones de Compradores",
+    text: "Cada pieza cuenta con calificaciones y reseñas de otros compradores para que puedas elegir con confianza.",
   },
   {
     icon: "support_agent",
@@ -131,12 +131,12 @@ const Home = () => {
       <section className="home-section">
         <div className="home-section-inner">
           <div className="home-deals-header">
-            <h2 className="home-section-title">Ofertas del Día</h2>
+            <h2 className="home-section-title">Los Mejor Valorados</h2>
             <button
               className="home-deals-view-all"
-              onClick={() => navigate("/search?query=repuestos")}
+              onClick={() => navigate("/search?query=repuestos&sort=rating_desc")}
             >
-              Ver Todo
+              Ver Todos
             </button>
           </div>
 

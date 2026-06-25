@@ -1,8 +1,76 @@
-  import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { get, post } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
-import "../Settings/BuyerSettings.css";
+import "./Dashboard.css";
+
+const panel = {
+  background: "#ffffff",
+  borderRadius: 8,
+  border: "1px solid #e5eeff",
+  padding: 16,
+  boxShadow: "0 4px 20px rgba(0,0,0,0.03)",
+};
+const panelHeader = {
+  display: "flex",
+  alignItems: "center",
+  gap: 8,
+  marginBottom: 8,
+};
+const panelTitle = {
+  fontSize: 22,
+  fontWeight: 600,
+  color: "#0b1c30",
+  lineHeight: 1.3,
+};
+const form = {
+  display: "flex",
+  flexDirection: "column",
+  gap: 2,
+};
+const fieldRow = {
+  display: "flex",
+  gap: 8,
+  flexWrap: "wrap",
+};
+const fieldCol = {
+  flex: "1 1 200px",
+  display: "flex",
+  flexDirection: "column",
+  gap: 1,
+};
+const label = {
+  display: "block",
+  fontSize: 14,
+  fontWeight: 500,
+  marginBottom: 2,
+  color: "#45464d",
+};
+const input = {
+  width: "100%",
+  padding: "6px 10px",
+  border: "1px solid #d1d5db",
+  borderRadius: 6,
+  fontSize: 14,
+  fontFamily: "inherit",
+  outline: "none",
+  boxSizing: "border-box",
+};
+const textarea = { ...input, minHeight: 56, resize: "vertical" };
+const btn = {
+  display: "inline-flex",
+  alignItems: "center",
+  gap: 6,
+  padding: "8px 16px",
+  background: "#fd651e",
+  border: "none",
+  borderRadius: 6,
+  color: "#ffffff",
+  fontSize: 14,
+  fontWeight: 600,
+  cursor: "pointer",
+  fontFamily: "inherit",
+};
 
 const BusinessmanSettings = () => {
   const userId = localStorage.getItem("user_id");
@@ -119,158 +187,125 @@ const BusinessmanSettings = () => {
   if (error) return <ErrorState message={error} onRetry={loadData} />;
 
   return (
-    <div className="bs-page">
-      <h2 className="bs-title" style={{ marginTop: -12 }}>Account Settings</h2>
-
+    <>
       {msg && (
-        <div className={`bs-toast bs-toast--${msg.type}`} style={{ marginTop: 0 }}>
-          <span className="material-symbols-outlined">
+        <div style={{
+          display: "flex", alignItems: "center", gap: 8,
+          padding: "12px 16px", borderRadius: 6, marginBottom: 16, fontWeight: 500,
+          background: msg.type === "success" ? "#f0fdf4" : "#fef2f2",
+          color: msg.type === "success" ? "#166534" : "#991b1b",
+          border: `1px solid ${msg.type === "success" ? "#bbf7d0" : "#fecaca"}`,
+        }}>
+          <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
             {msg.type === "success" ? "check_circle" : "error"}
           </span>
           {msg.text}
         </div>
       )}
 
-      <div className="bs-grid">
-        <div className="bs-card">
-          <h2 className="bs-card-title">
-            <span className="material-symbols-outlined">person</span>
-            Personal Information
-          </h2>
-          <form className="bs-form" onSubmit={handleProfileSubmit}>
-            <div className="bs-field-row">
-              <div className="bs-field">
-                <label className="bs-label">Name</label>
-                <input
-                  className="bs-input"
-                  value={profileForm.name}
-                  onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
-                />
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+
+        <div style={panel}>
+          <div style={panelHeader}>
+            <span className="material-symbols-outlined" style={{ fontSize: 22, color: "#a73a00" }}>person</span>
+            <h3 style={panelTitle}>Perfil</h3>
+          </div>
+          <form onSubmit={handleProfileSubmit} style={form}>
+            <div style={fieldRow}>
+              <div style={fieldCol}>
+                <label style={label}>Nombre</label>
+                <input style={input} value={profileForm.name} onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))} />
               </div>
-              <div className="bs-field">
-                <label className="bs-label">Lastname</label>
-                <input
-                  className="bs-input"
-                  value={profileForm.lastname}
-                  onChange={(e) => setProfileForm((p) => ({ ...p, lastname: e.target.value }))}
-                />
+              <div style={fieldCol}>
+                <label style={label}>Apellido</label>
+                <input style={input} value={profileForm.lastname} onChange={(e) => setProfileForm((p) => ({ ...p, lastname: e.target.value }))} />
               </div>
             </div>
-            <div className="bs-field">
-              <label className="bs-label">Email</label>
-              <input
-                className="bs-input"
-                type="email"
-                value={profileForm.email}
-                onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))}
-              />
+            <div style={fieldCol}>
+              <label style={label}>Correo Electrónico</label>
+              <input style={input} type="email" value={profileForm.email} onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))} />
             </div>
-            <div className="bs-field-row">
-              <div className="bs-field">
-                <label className="bs-label">Phone</label>
-                <input
-                  className="bs-input"
-                  value={profileForm.phone}
-                  onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
-                />
+            <div style={fieldRow}>
+              <div style={fieldCol}>
+                <label style={label}>Teléfono</label>
+                <input style={input} value={profileForm.phone} onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))} />
               </div>
-              <div className="bs-field">
-                <label className="bs-label">CI</label>
-                <input className="bs-input" value={profile?.ci || ""} disabled />
+              <div style={fieldCol}>
+                <label style={label}>Cédula / RIF</label>
+                <input style={input} value={profile?.ci || ""} disabled />
               </div>
             </div>
-            <div className="bs-field">
-              <label className="bs-label">Address</label>
-              <textarea
-                className="bs-input bs-textarea"
-                value={profileForm.address}
-                onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))}
-              />
+            <div style={fieldCol}>
+              <label style={label}>Dirección</label>
+              <textarea style={textarea} value={profileForm.address} onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))} />
             </div>
-            <button className="bs-btn bs-btn-primary" disabled={saving}>
-              {saving ? "Saving..." : "Save Changes"}
-            </button>
+            <div style={{ marginTop: 4 }}>
+              <button type="submit" style={btn} disabled={saving}>
+                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>save</span>
+                {saving ? "Guardando..." : "Guardar Cambios"}
+              </button>
+            </div>
           </form>
         </div>
 
-        <div className="bs-card">
-          <h2 className="bs-card-title">
-            <span className="material-symbols-outlined">store</span>
-            Business / Trade Information
-          </h2>
-          <form className="bs-form" onSubmit={handleTradeSubmit}>
-            <div className="bs-field">
-              <label className="bs-label">Business Name</label>
-              <input
-                className="bs-input"
-                value={tradeForm.trade_name}
-                onChange={(e) => setTradeForm((t) => ({ ...t, trade_name: e.target.value }))}
-              />
+        <div style={panel}>
+          <div style={panelHeader}>
+            <span className="material-symbols-outlined" style={{ fontSize: 22, color: "#a73a00" }}>store</span>
+            <h3 style={panelTitle}>Comercio</h3>
+          </div>
+          <form onSubmit={handleTradeSubmit} style={form}>
+            <div style={fieldCol}>
+              <label style={label}>Nombre del Comercio</label>
+              <input style={input} value={tradeForm.trade_name} onChange={(e) => setTradeForm((t) => ({ ...t, trade_name: e.target.value }))} />
             </div>
-            <div className="bs-field">
-              <label className="bs-label">Business Address</label>
-              <input
-                className="bs-input"
-                value={tradeForm.trade_address}
-                onChange={(e) => setTradeForm((t) => ({ ...t, trade_address: e.target.value }))}
-              />
+            <div style={fieldCol}>
+              <label style={label}>Dirección del Comercio</label>
+              <input style={input} value={tradeForm.trade_address} onChange={(e) => setTradeForm((t) => ({ ...t, trade_address: e.target.value }))} />
             </div>
-            <div className="bs-field">
-              <label className="bs-label">Tax ID (RIF/J)</label>
-              <input
-                className="bs-input"
-                value={tradeForm.id_fiscal}
-                onChange={(e) => setTradeForm((t) => ({ ...t, id_fiscal: e.target.value }))}
-              />
+            <div style={fieldCol}>
+              <label style={label}>RIF / J</label>
+              <input style={input} value={tradeForm.id_fiscal} onChange={(e) => setTradeForm((t) => ({ ...t, id_fiscal: e.target.value }))} />
             </div>
-            <button className="bs-btn bs-btn-primary" disabled={saving}>
-              {saving ? "Saving..." : "Update Business Info"}
-            </button>
+            <div style={{ marginTop: 4 }}>
+              <button type="submit" style={btn} disabled={saving}>
+                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>save</span>
+                {saving ? "Guardando..." : "Actualizar Comercio"}
+              </button>
+            </div>
           </form>
         </div>
 
-        <div className="bs-card">
-          <h2 className="bs-card-title">
-            <span className="material-symbols-outlined">lock</span>
-            Change Password
-          </h2>
-          <form className="bs-form" onSubmit={handlePasswordSubmit}>
-            <div className="bs-field">
-              <label className="bs-label">Current Password</label>
-              <input
-                className="bs-input"
-                type="password"
-                value={pwForm.current_password}
-                onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))}
-              />
+        <div style={panel}>
+          <div style={panelHeader}>
+            <span className="material-symbols-outlined" style={{ fontSize: 22, color: "#a73a00" }}>lock</span>
+            <h3 style={panelTitle}>Cambiar Contraseña</h3>
+          </div>
+          <form onSubmit={handlePasswordSubmit} style={form}>
+            <div style={fieldCol}>
+              <label style={label}>Contraseña Actual</label>
+              <input style={input} type="password" value={pwForm.current_password} onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))} />
             </div>
-            <div className="bs-field-row">
-              <div className="bs-field">
-                <label className="bs-label">New Password</label>
-                <input
-                  className="bs-input"
-                  type="password"
-                  value={pwForm.new_password}
-                  onChange={(e) => setPwForm((p) => ({ ...p, new_password: e.target.value }))}
-                />
+            <div style={fieldRow}>
+              <div style={fieldCol}>
+                <label style={label}>Nueva Contraseña</label>
+                <input style={input} type="password" value={pwForm.new_password} onChange={(e) => setPwForm((p) => ({ ...p, new_password: e.target.value }))} />
               </div>
-              <div className="bs-field">
-                <label className="bs-label">Confirm</label>
-                <input
-                  className="bs-input"
-                  type="password"
-                  value={pwForm.confirm_password}
-                  onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))}
-                />
+              <div style={fieldCol}>
+                <label style={label}>Confirmar</label>
+                <input style={input} type="password" value={pwForm.confirm_password} onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))} />
               </div>
             </div>
-            <button className="bs-btn bs-btn-primary" disabled={saving}>
-              {saving ? "Saving..." : "Update Password"}
-            </button>
+            <div style={{ marginTop: 4 }}>
+              <button type="submit" style={btn} disabled={saving}>
+                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>lock_reset</span>
+                {saving ? "Guardando..." : "Actualizar Contraseña"}
+              </button>
+            </div>
           </form>
         </div>
+
       </div>
-    </div>
+    </>
   );
 };
 

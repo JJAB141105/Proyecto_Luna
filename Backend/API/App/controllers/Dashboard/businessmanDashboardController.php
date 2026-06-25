@@ -21,9 +21,6 @@ class BusinessmanDashboardController {
             case $method === 'GET' && $action === 'reviews':
                 $this->reviews();
                 break;
-            case $method === 'GET' && $action === 'sales':
-                $this->sales();
-                break;
             default:
                 http_response_code(404);
                 echo json_encode(['status' => 'error', 'message' => 'Acción no válida']);
@@ -43,8 +40,6 @@ class BusinessmanDashboardController {
 
     private function overview(): void {
         $businessmanId = $this->getBusinessmanId();
-        $dateFrom = $_GET['from'] ?? null;
-        $dateTo = $_GET['to'] ?? null;
 
         $profileStmt = $this->pdo->prepare(
             "SELECT bm.id, b.name, b.lastname, b.email, b.phone,
@@ -76,15 +71,6 @@ class BusinessmanDashboardController {
              WHERE c.id_businessman = ?";
         $catalogParams = [$businessmanId];
 
-        if ($dateFrom) {
-            $catalogSql .= " AND c.last_update >= ?";
-            $catalogParams[] = $dateFrom;
-        }
-        if ($dateTo) {
-            $catalogSql .= " AND c.last_update <= ?";
-            $catalogParams[] = $dateTo . ' 23:59:59';
-        }
-
         $catalogSql .= " GROUP BY c.id, c.price, c.last_update, r.id, r.name, br.name, ft.name
                          ORDER BY c.last_update DESC";
 
@@ -92,17 +78,16 @@ class BusinessmanDashboardController {
         $catalogStmt->execute($catalogParams);
         $catalog = $catalogStmt->fetchAll(PDO::FETCH_ASSOC);
 
-        $salesStmt = $this->pdo->prepare(
-            "SELECT COALESCE(SUM(s.quantity), 0) as total_orders,
-                    COALESCE(SUM(s.quantity * c.price), 0) as total_revenue
-             FROM sale s
-             JOIN catalog c ON s.id_catalog = c.id
+        $ratingsStmt = $this->pdo->prepare(
+            "SELECT COUNT(DISTINCT q.id) AS total_ratings,
+                    COUNT(DISTINCT cm.id) AS total_comments
+             FROM catalog c
+             LEFT JOIN qualification q ON q.id_catalog = c.id
+             LEFT JOIN comment cm ON cm.id_catalog = c.id
              WHERE c.id_businessman = ?"
         );
-        $salesStmt->execute([$businessmanId]);
-        $salesRow = $salesStmt->fetch(PDO::FETCH_ASSOC);
-        $totalOrders = (int) $salesRow['total_orders'];
-        $totalRevenue = round((float) $salesRow['total_revenue'], 2);
+        $ratingsStmt->execute([$businessmanId]);
+        $ratingsRow = $ratingsStmt->fetch(PDO::FETCH_ASSOC);
 
         echo json_encode([
             'status' => 'success',
@@ -117,10 +102,10 @@ class BusinessmanDashboardController {
                     'id_fiscal'     => $profile['id_fiscal'],
                 ],
                 'stats' => [
-                    'catalog_items' => count($catalog),
-                    'total_value'   => round($totalRevenue, 2),
-                    'total_orders'  => $totalOrders,
-                    'avg_rating'    => count($catalog)
+                    'catalog_items'  => count($catalog),
+                    'total_ratings'  => (int) $ratingsRow['total_ratings'],
+                    'total_comments' => (int) $ratingsRow['total_comments'],
+                    'avg_rating'     => count($catalog)
                         ? round(array_sum(array_column($catalog, 'avg_rating')) / count($catalog), 1)
                         : 0,
                 ],
@@ -136,43 +121,6 @@ class BusinessmanDashboardController {
                     'last_update'      => $item['last_update'],
                 ], $catalog),
             ],
-        ]);
-        exit();
-    }
-
-    private function sales(): void {
-        $businessmanId = $this->getBusinessmanId();
-        $dateFrom = $_GET['from'] ?? null;
-        $dateTo = $_GET['to'] ?? null;
-
-        $sql = "SELECT DATE(s.sale_date) as sale_date, SUM(s.quantity) as count, SUM(s.quantity * c.price) as revenue
-                FROM sale s
-                JOIN catalog c ON s.id_catalog = c.id
-                WHERE c.id_businessman = ?";
-        $params = [$businessmanId];
-
-        if ($dateFrom) {
-            $sql .= " AND s.sale_date >= ?";
-            $params[] = $dateFrom;
-        }
-        if ($dateTo) {
-            $sql .= " AND s.sale_date <= ?";
-            $params[] = $dateTo . ' 23:59:59';
-        }
-
-        $sql .= " GROUP BY DATE(s.sale_date) ORDER BY sale_date ASC LIMIT 31";
-
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
-        $daily = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        echo json_encode([
-            'status' => 'success',
-            'data' => array_map(fn($d) => [
-                'date'    => $d['sale_date'],
-                'count'   => (int) $d['count'],
-                'revenue' => round((float) $d['revenue'], 2),
-            ], $daily),
         ]);
         exit();
     }

@@ -2,14 +2,31 @@ import { useState, useEffect } from "react";
 import { get } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
+import Pagination from "../../components/Pagination/Pagination";
 import "./Dashboard.css";
+
+const ITEMS_PER_PAGE = 5;
 
 const CustomerReviews = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [ratings, setRatings] = useState([]);
   const [comments, setComments] = useState([]);
+  const [ratingsPage, setRatingsPage] = useState(1);
+  const [commentsPage, setCommentsPage] = useState(1);
   const userId = localStorage.getItem("user_id");
+
+  const ratingsTotalPages = Math.ceil(ratings.length / ITEMS_PER_PAGE) || 1;
+  const commentsTotalPages = Math.ceil(comments.length / ITEMS_PER_PAGE) || 1;
+
+  const paginatedRatings = ratings.slice(
+    (ratingsPage - 1) * ITEMS_PER_PAGE,
+    ratingsPage * ITEMS_PER_PAGE
+  );
+  const paginatedComments = comments.slice(
+    (commentsPage - 1) * ITEMS_PER_PAGE,
+    commentsPage * ITEMS_PER_PAGE
+  );
 
   const fetchReviews = async () => {
     setLoading(true);
@@ -33,11 +50,11 @@ const CustomerReviews = () => {
     const date = new Date(dateStr);
     const diffMs = now - date;
     const diffDays = Math.floor(diffMs / 86400000);
-    if (diffDays === 0) return "Today";
-    if (diffDays === 1) return "Yesterday";
-    if (diffDays < 7) return `${diffDays} days ago`;
-    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-    return `${Math.floor(diffDays / 30)} months ago`;
+    if (diffDays === 0) return "Hoy";
+    if (diffDays === 1) return "Ayer";
+    if (diffDays < 7) return `hace ${diffDays} días`;
+    if (diffDays < 30) return `hace ${Math.floor(diffDays / 7)} semanas`;
+    return `hace ${Math.floor(diffDays / 30)} meses`;
   };
 
   const renderStars = (value) => {
@@ -60,78 +77,89 @@ const CustomerReviews = () => {
 
   return (
     <>
-      <h2 style={{ fontSize: 24, fontWeight: 600, color: "#0b1c30", marginBottom: 24 }}>
-        Customer Reviews
-      </h2>
-
-      <div className="ds-panel" style={{ marginBottom: 32 }}>
-        <div className="ds-panel-header">
-          <h3 className="ds-panel-title">Ratings ({ratings.length})</h3>
-        </div>
-        <div className="ds-table-scroll">
-          <table className="ds-table">
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Buyer</th>
-                <th>Rating</th>
-                <th style={{ textAlign: "right" }}>Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ratings.length > 0 ? (
-                ratings.map((r) => (
-                  <tr key={r.id}>
-                    <td>
-                      <p className="ds-table-product-name" style={{ fontSize: 14 }}>{r.replacement_name}</p>
-                    </td>
-                    <td style={{ color: "#45464d" }}>{r.buyer_name}</td>
-                    <td>{renderStars(r.value)}</td>
-                    <td style={{ textAlign: "right", color: "#45464d", fontSize: 13 }}>{timeAgo(r.last_update)}</td>
-                  </tr>
-                ))
-              ) : (
+      <div>
+        <div className="ds-panel" style={{ height: "auto", marginBottom: 32 }}>
+          <div className="ds-panel-header">
+            <h3 className="ds-panel-title">
+              <span className="material-symbols-outlined" style={{ fontSize: 22, verticalAlign: "middle", marginRight: 8, color: "#a73a00" }}>star</span>
+              Calificaciones ({ratings.length})
+            </h3>
+          </div>
+          <div className="ds-table-scroll" style={{ flex: "none" }}>
+            <table className="ds-table">
+              <thead>
                 <tr>
-                  <td colSpan={4} style={{ textAlign: "center", padding: "40px 0", color: "#45464d" }}>
-                    No ratings yet.
-                  </td>
+                  <th>Producto</th>
+                  <th>Comprador</th>
+                  <th>Calificación</th>
+                  <th style={{ textAlign: "right" }}>Fecha</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {ratings.length > 0 ? (
+                  paginatedRatings.map((r) => (
+                    <tr key={r.id}>
+                      <td>
+                        <p className="ds-table-product-name" style={{ fontSize: 14 }}>{r.replacement_name}</p>
+                      </td>
+                      <td style={{ color: "#45464d" }}>{r.buyer_name}</td>
+                      <td>{renderStars(r.value)}</td>
+                      <td style={{ textAlign: "right", color: "#45464d", fontSize: 13 }}>{timeAgo(r.last_update)}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={4} style={{ textAlign: "center", padding: "40px 0", color: "#45464d" }}>
+                      Sin calificaciones aún.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <Pagination page={ratingsPage} totalPages={ratingsTotalPages} onPageChange={setRatingsPage} />
         </div>
-      </div>
 
-      <div className="ds-panel">
-        <div className="ds-panel-header">
-          <h3 className="ds-panel-title">Comments ({comments.length})</h3>
-        </div>
-        <div className="ds-reviews-list" style={{ maxHeight: "none" }}>
-          {comments.length > 0 ? (
-            comments.map((c) => (
-              <div key={c.id} className="ds-review-item">
-                <div className="ds-review-top">
-                  <div className="ds-review-author">
-                    <div className="ds-review-avatar-placeholder">
-                      {c.buyer_name?.charAt(0)?.toUpperCase() || "?"}
-                    </div>
-                    <div>
-                      <p className="ds-review-name">{c.buyer_name || "Anonymous"}</p>
-                      <p className="ds-review-date">{timeAgo(c.last_update)}</p>
-                    </div>
-                  </div>
-                </div>
-                <p className="ds-review-text" style={{ fontSize: 12, color: "#45464d", marginBottom: 4 }}>
-                  on <strong>{c.replacement_name}</strong>
-                </p>
-                <p className="ds-review-text">&quot;{c.message}&quot;</p>
-              </div>
-            ))
-          ) : (
-            <p style={{ textAlign: "center", padding: 24, color: "#45464d" }}>
-              No comments yet.
-            </p>
-          )}
+        <div className="ds-panel" style={{ height: "auto" }}>
+          <div className="ds-panel-header">
+            <h3 className="ds-panel-title">
+              <span className="material-symbols-outlined" style={{ fontSize: 22, verticalAlign: "middle", marginRight: 8, color: "#a73a00" }}>reviews</span>
+              Comentarios ({comments.length})
+            </h3>
+          </div>
+          <div className="ds-table-scroll" style={{ flex: "none" }}>
+            <table className="ds-table">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Comprador</th>
+                  <th>Comentario</th>
+                  <th style={{ textAlign: "right" }}>Fecha</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comments.length > 0 ? (
+                  paginatedComments.map((c) => (
+                    <tr key={c.id}>
+                      <td>
+                        <p className="ds-table-product-name" style={{ fontSize: 14 }}>{c.replacement_name}</p>
+                      </td>
+                      <td style={{ color: "#45464d" }}>{c.buyer_name || "Anónimo"}</td>
+                      <td style={{ color: "#45464d", fontSize: 13 }}>{c.message}</td>
+                      <td style={{ textAlign: "right", color: "#45464d", fontSize: 13 }}>{timeAgo(c.last_update)}</td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={4} style={{ textAlign: "center", padding: "40px 0", color: "#45464d" }}>
+                      Sin comentarios aún.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <Pagination page={commentsPage} totalPages={commentsTotalPages} onPageChange={setCommentsPage} />
         </div>
       </div>
     </>

@@ -43,6 +43,7 @@ const ProductCard = ({ product }) => {
 
         <div className="product-card-rating">
           <div className="product-card-stars">{renderStars(product.rating)}</div>
+          <span className="product-card-rating-value">{product.rating.toFixed(1)}</span>
           <span className="product-card-reviews">({product.reviews})</span>
         </div>
 

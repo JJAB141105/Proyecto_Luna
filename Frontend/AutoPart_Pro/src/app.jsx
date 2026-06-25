@@ -9,7 +9,6 @@ import ProductDetail from "./views/ProductDetail/ProductDetail.jsx";
 import Home from "./views/Home/Home.jsx";
 import BuyerSettings from "./views/Settings/BuyerSettings.jsx";
 import BusinessmanDashboard from "./views/Dashboard/BusinessmanDashboard.jsx";
-import Sales from "./views/Dashboard/Sales.jsx";
 import CustomerReviews from "./views/Dashboard/CustomerReviews.jsx";
 import Inventory from "./views/Dashboard/Inventory.jsx";
 import BusinessmanSettings from "./views/Dashboard/BusinessmanSettings.jsx";
@@ -45,14 +44,6 @@ const App = () => {
           element={
             <ProtectedRoute allowedRole="businessman">
               <BusinessmanLayout><BusinessmanDashboard /></BusinessmanLayout>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/vendedor/ventas"
-          element={
-            <ProtectedRoute allowedRole="businessman">
-              <BusinessmanLayout><Sales /></BusinessmanLayout>
             </ProtectedRoute>
           }
         />

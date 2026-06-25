@@ -5,7 +5,6 @@ import "../../views/Dashboard/Dashboard.css";
 
 const SIDEBAR_LINKS = [
   { to: "/dashboard/vendedor", icon: "dashboard", label: "Dashboard" },
-  { to: "/dashboard/vendedor/ventas", icon: "bar_chart", label: "Sales" },
   { to: "/dashboard/vendedor/inventario", icon: "minor_crash", label: "Inventory" },
   { to: "/dashboard/vendedor/reviews", icon: "grade", label: "Customer Reviews" },
   { to: "/dashboard/vendedor/configuracion", icon: "settings", label: "Account Settings" },

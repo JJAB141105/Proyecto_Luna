@@ -2,7 +2,10 @@ import { useState, useEffect, useCallback } from "react";
 import { get, post } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
+import Pagination from "../../components/Pagination/Pagination";
 import "./Dashboard.css";
+
+const PAGE_SIZE = 3;
 
 const Inventory = () => {
   const userId = localStorage.getItem("user_id");
@@ -15,16 +18,22 @@ const Inventory = () => {
   const [addForm, setAddForm] = useState({ id_replacement: "", price: "" });
   const [editId, setEditId] = useState(null);
   const [editPrice, setEditPrice] = useState("");
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState({ total: 0, page: 1, limit: PAGE_SIZE });
 
-  const loadData = useCallback(async () => {
+  const totalPages = Math.ceil(meta.total / meta.limit) || 1;
+
+  const fetchPage = useCallback(async (p) => {
     setLoading(true);
     setError(null);
     try {
+      const catalogParams = { action: "list", user_id: userId, page: p, limit: PAGE_SIZE };
       const [catalogRes, availRes] = await Promise.all([
-        get("businessman_catalog", { action: "list", user_id: userId }),
+        get("businessman_catalog", catalogParams),
         get("businessman_catalog", { action: "available_replacements", user_id: userId }),
       ]);
       setCatalog(catalogRes.data || []);
+      setMeta(catalogRes.meta || { total: 0, page: 1, limit: PAGE_SIZE });
       setAvailable(availRes.data || []);
     } catch (err) {
       setError(err.message);
@@ -32,6 +41,8 @@ const Inventory = () => {
       setLoading(false);
     }
   }, [userId]);
+
+  const loadData = useCallback(() => fetchPage(page), [fetchPage, page]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -52,7 +63,8 @@ const Inventory = () => {
       setMsg({ type: "success", text: "Repuesto agregado al catálogo." });
       setShowAdd(false);
       setAddForm({ id_replacement: "", price: "" });
-      loadData();
+      setPage(1);
+      fetchPage(1);
     } catch (err) {
       setMsg({ type: "error", text: err.message });
     }
@@ -71,7 +83,7 @@ const Inventory = () => {
       setMsg({ type: "success", text: "Precio actualizado." });
       setEditId(null);
       setEditPrice("");
-      loadData();
+      fetchPage(page);
     } catch (err) {
       setMsg({ type: "error", text: err.message });
     }
@@ -83,7 +95,8 @@ const Inventory = () => {
     try {
       await post("businessman_catalog", { action: "delete", id, user_id: userId });
       setMsg({ type: "success", text: "Repuesto eliminado del catálogo." });
-      loadData();
+      setPage(1);
+      fetchPage(1);
     } catch (err) {
       setMsg({ type: "error", text: err.message });
     }
@@ -94,18 +107,6 @@ const Inventory = () => {
 
   return (
     <>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-        <h2 style={{ fontSize: 24, fontWeight: 600, color: "#0b1c30" }}>Inventory</h2>
-        <button
-          className="ds-sidebar-btn"
-          style={{ width: "auto", padding: "10px 24px" }}
-          onClick={() => setShowAdd(!showAdd)}
-        >
-          <span className="material-symbols-outlined" style={{ fontSize: 18 }}>add</span>
-          {showAdd ? "Cancel" : "List New Part"}
-        </button>
-      </div>
-
       {msg && (
         <div style={{
           padding: "12px 16px", borderRadius: 6, marginBottom: 16, fontWeight: 500,
@@ -121,25 +122,28 @@ const Inventory = () => {
       )}
 
       {showAdd && (
-        <div className="ds-panel" style={{ marginBottom: 24 }}>
-          <h3 className="ds-panel-title" style={{ fontSize: 18, marginBottom: 16 }}>Add New Part to Catalog</h3>
+        <div className="ds-panel" style={{ marginBottom: 24, height: "auto" }}>
+          <h3 className="ds-panel-title" style={{ fontSize: 18, marginBottom: 16 }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 22, verticalAlign: "middle", marginRight: 8, color: "#a73a00" }}>add_circle</span>
+            Agregar Pieza al Catálogo
+          </h3>
           <form onSubmit={handleAdd} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
             <div>
-              <label style={{ display: "block", fontSize: 14, fontWeight: 500, marginBottom: 6, color: "#45464d" }}>Replacement Part</label>
+              <label style={{ display: "block", fontSize: 14, fontWeight: 500, marginBottom: 6, color: "#45464d" }}>Repuesto</label>
               <select
                 className="bs-input"
                 value={addForm.id_replacement}
                 onChange={(e) => setAddForm((f) => ({ ...f, id_replacement: e.target.value }))}
                 style={{ width: "100%", padding: "10px 12px", border: "1px solid #d1d5db", borderRadius: 6, fontSize: 14, fontFamily: "inherit" }}
               >
-                <option value="">Select a replacement part...</option>
+                <option value="">Selecciona un repuesto...</option>
                 {available.map((r) => (
                   <option key={r.id} value={r.id}>{r.name} ({r.brand || "—"} - {r.category || "—"})</option>
                 ))}
               </select>
             </div>
             <div style={{ maxWidth: 200 }}>
-              <label style={{ display: "block", fontSize: 14, fontWeight: 500, marginBottom: 6, color: "#45464d" }}>Price ($)</label>
+              <label style={{ display: "block", fontSize: 14, fontWeight: 500, marginBottom: 6, color: "#45464d" }}>Precio ($)</label>
               <input
                 type="number"
                 step="0.01"
@@ -153,31 +157,40 @@ const Inventory = () => {
             <div>
               <button
                 type="submit"
-                className="ds-sidebar-btn"
-                style={{ width: "auto", padding: "10px 24px" }}
+                className="ds-action-btn"
               >
                 <span className="material-symbols-outlined" style={{ fontSize: 18 }}>check</span>
-                Add to Catalog
+                Agregar al Catálogo
               </button>
             </div>
           </form>
         </div>
       )}
 
-      <div className="ds-table-wrap">
-        <div className="ds-table-header">
-          <h3 className="ds-table-title">Your Catalog ({catalog.length} items)</h3>
+      <div className="ds-panel" style={{ height: "auto" }}>
+        <div className="ds-panel-header">
+          <h3 className="ds-panel-title">
+            <span className="material-symbols-outlined" style={{ fontSize: 22, verticalAlign: "middle", marginRight: 8, color: "#a73a00" }}>inventory_2</span>
+            Tu Catálogo ({meta.total} piezas)
+          </h3>
+          <button
+            className="ds-action-btn"
+            onClick={() => setShowAdd(!showAdd)}
+          >
+            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>add</span>
+            {showAdd ? "Cancelar" : "Agregar Pieza"}
+          </button>
         </div>
-        <div className="ds-table-scroll">
+        <div className="ds-table-scroll" style={{ flex: "none" }}>
           <table className="ds-table">
             <thead>
               <tr>
-                <th>Product</th>
-                <th>Brand</th>
-                <th>Category</th>
-                <th>Price</th>
-                <th>Rating</th>
-                <th style={{ textAlign: "center" }}>Actions</th>
+                <th>Producto</th>
+                <th>Marca</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th>Calificación</th>
+                <th style={{ textAlign: "center" }}>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -229,14 +242,14 @@ const Inventory = () => {
                         <button
                           onClick={() => { setEditId(item.id); setEditPrice(String(item.price)); }}
                           style={{ background: "none", border: "none", cursor: "pointer", color: "#45464d", padding: 4 }}
-                          title="Edit price"
+                          title="Editar precio"
                         >
                           <span className="material-symbols-outlined" style={{ fontSize: 18 }}>edit</span>
                         </button>
                         <button
                           onClick={() => handleDelete(item.id)}
                           style={{ background: "none", border: "none", cursor: "pointer", color: "#991b1b", padding: 4 }}
-                          title="Delete"
+                          title="Eliminar"
                         >
                           <span className="material-symbols-outlined" style={{ fontSize: 18 }}>delete</span>
                         </button>
@@ -254,6 +267,10 @@ const Inventory = () => {
             </tbody>
           </table>
         </div>
+
+        {catalog.length > 0 && (
+          <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+        )}
       </div>
     </>
   );

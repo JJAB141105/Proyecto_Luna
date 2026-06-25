@@ -34,6 +34,8 @@ const ProductDetail = () => {
   const [comments, setComments] = useState([]);
   const [compatibility, setCompatibility] = useState([]);
   const [offers, setOffers] = useState([]);
+  const [commentPage, setCommentPage] = useState(1);
+  const COMMENTS_PER_PAGE = 5;
 
   const fetchDetail = async () => {
     setLoading(true);
@@ -70,6 +72,12 @@ const ProductDetail = () => {
   const ratingPercent = product.reviews > 0
     ? Math.round((product.rating / 5) * 100)
     : 0;
+
+  const commentTotalPages = Math.ceil(comments.length / COMMENTS_PER_PAGE) || 1;
+  const paginatedComments = comments.slice(
+    (commentPage - 1) * COMMENTS_PER_PAGE,
+    commentPage * COMMENTS_PER_PAGE
+  );
 
   return (
     <div className="pd-page">
@@ -120,6 +128,95 @@ const ProductDetail = () => {
         </div>
       </div>
 
+      <section className="pd-section">
+        <h2 className="pd-section-title">
+          <span className="material-symbols-outlined" style={{ color: "#fd651e", fontVariationSettings: "'FILL' 1" }}>star</span>
+          Calificaciones y Reseñas
+        </h2>
+
+        <div className="pd-reviews-layout">
+          <div className="pd-reviews-summary">
+            <div className="pd-reviews-average">
+              <span className="pd-reviews-big-number">{product.rating.toFixed(1)}</span>
+              <div className="pd-reviews-big-stars">{renderStars(product.rating)}</div>
+              <span className="pd-reviews-total">{product.reviews} reseñas</span>
+            </div>
+
+            <div className="pd-rating-bar-container">
+              <div className="pd-rating-bar-track">
+                <div
+                  className="pd-rating-bar-fill"
+                  style={{ width: ratingPercent + "%" }}
+                />
+              </div>
+              <span className="pd-rating-bar-label">{ratingPercent}% de satisfacción</span>
+            </div>
+          </div>
+
+          <div className="pd-comments-list">
+            {comments.length > 0 ? (
+              paginatedComments.map((c) => (
+                <div key={c.id} className="pd-comment">
+                  <div className="pd-comment-header">
+                    <div className="pd-comment-avatar">
+                      <span className="material-symbols-outlined">person</span>
+                    </div>
+                    <div className="pd-comment-meta">
+                      <strong className="pd-comment-author">{c.buyer_name}</strong>
+                      <span className="pd-comment-date">
+                        {new Date(c.created_at).toLocaleDateString("es-ES", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="pd-comment-text">{c.message}</p>
+                </div>
+              ))
+            ) : (
+              <p className="pd-no-comments">
+                No hay reseñas todavía para esta pieza. Sé el primero en calificarla.
+              </p>
+            )}
+            <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 6, marginTop: 16 }}>
+              <button
+                disabled={commentPage <= 1}
+                onClick={() => setCommentPage((p) => p - 1)}
+                style={{
+                  padding: "6px 12px", border: "1px solid #d1d5db", borderRadius: 6,
+                  background: commentPage <= 1 ? "#f8f9ff" : "#ffffff",
+                  color: commentPage <= 1 ? "#c6c6cd" : "#0b1c30",
+                  cursor: commentPage <= 1 ? "default" : "pointer",
+                  fontWeight: 600, fontSize: 13, fontFamily: "inherit",
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: 16, verticalAlign: "middle" }}>chevron_left</span>
+                Anterior
+              </button>
+              <span style={{ fontSize: 14, color: "#45464d" }}>
+                Página {commentPage} de {commentTotalPages}
+              </span>
+              <button
+                disabled={commentPage >= commentTotalPages}
+                onClick={() => setCommentPage((p) => p + 1)}
+                style={{
+                  padding: "6px 12px", border: "1px solid #d1d5db", borderRadius: 6,
+                  background: commentPage >= commentTotalPages ? "#f8f9ff" : "#ffffff",
+                  color: commentPage >= commentTotalPages ? "#c6c6cd" : "#0b1c30",
+                  cursor: commentPage >= commentTotalPages ? "default" : "pointer",
+                  fontWeight: 600, fontSize: 13, fontFamily: "inherit",
+                }}
+              >
+                Siguiente
+                <span className="material-symbols-outlined" style={{ fontSize: 16, verticalAlign: "middle" }}>chevron_right</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {offers.length > 0 && (
         <section className="pd-section">
           <h2 className="pd-section-title">
@@ -167,62 +264,6 @@ const ProductDetail = () => {
           </div>
         </section>
       )}
-
-      <section className="pd-section">
-        <h2 className="pd-section-title">
-          <span className="material-symbols-outlined">reviews</span>
-          Calificaciones y Reseñas
-        </h2>
-
-        <div className="pd-reviews-layout">
-          <div className="pd-reviews-summary">
-            <div className="pd-reviews-average">
-              <span className="pd-reviews-big-number">{product.rating.toFixed(1)}</span>
-              <div className="pd-reviews-big-stars">{renderStars(product.rating)}</div>
-              <span className="pd-reviews-total">{product.reviews} reseñas</span>
-            </div>
-
-            <div className="pd-rating-bar-container">
-              <div className="pd-rating-bar-track">
-                <div
-                  className="pd-rating-bar-fill"
-                  style={{ width: ratingPercent + "%" }}
-                />
-              </div>
-              <span className="pd-rating-bar-label">{ratingPercent}% de satisfacción</span>
-            </div>
-          </div>
-
-          <div className="pd-comments-list">
-            {comments.length > 0 ? (
-              comments.map((c) => (
-                <div key={c.id} className="pd-comment">
-                  <div className="pd-comment-header">
-                    <div className="pd-comment-avatar">
-                      <span className="material-symbols-outlined">person</span>
-                    </div>
-                    <div className="pd-comment-meta">
-                      <strong className="pd-comment-author">{c.buyer_name}</strong>
-                      <span className="pd-comment-date">
-                        {new Date(c.created_at).toLocaleDateString("es-ES", {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}
-                      </span>
-                    </div>
-                  </div>
-                  <p className="pd-comment-text">{c.message}</p>
-                </div>
-              ))
-            ) : (
-              <p className="pd-no-comments">
-                No hay reseñas todavía para esta pieza. Sé el primero en calificarla.
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
 
       <div className="pd-actions">
         <button className="pd-back-btn" onClick={() => navigate(-1)}>

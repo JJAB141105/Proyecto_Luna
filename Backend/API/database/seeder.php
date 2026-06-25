@@ -209,30 +209,7 @@ try {
     $stmtAdmin->execute([$idMaria]);
 
 
-    // 14. TABLA: sale (Ventas realizadas)
-    echo "Insertando ventas realizadas...\n";
-    $catFoco = $pdo->query("SELECT id FROM catalog WHERE id_replacement = $rFoco")->fetchColumn();
-    $catFiltro = $pdo->query("SELECT id FROM catalog WHERE id_replacement = $rFiltro")->fetchColumn();
-
-    $salesData = [
-        [$idJuan, $catFrenos, 1, '2026-06-15 10:30:00'],
-        [$idMaria, $catFrenos, 1, '2026-06-16 14:00:00'],
-        [$idJuan, $catBujia, 2, '2026-06-17 09:15:00'],
-        [$idMaria, $catBujia, 1, '2026-06-18 16:45:00'],
-        [$idJuan, $catFrenos, 1, '2026-06-19 11:20:00'],
-    ];
-    if ($catFoco) {
-        $salesData[] = [$idMaria, $catFoco, 1, '2026-06-20 08:00:00'];
-        $salesData[] = [$idMaria, $catFoco, 1, '2026-06-22 15:10:00'];
-    }
-    if ($catFiltro) {
-        $salesData[] = [$idJuan, $catFiltro, 2, '2026-06-23 12:00:00'];
-    }
-    $salesData[] = [$idJuan, $catBujia, 3, '2026-06-21 13:30:00'];
-    $stmtSale = $pdo->prepare("INSERT IGNORE INTO sale (id_buyer, id_catalog, quantity, sale_date) VALUES (?, ?, ?, ?)");
-    foreach ($salesData as $sd) { $stmtSale->execute($sd); }
-
-    // 15. TABLA: comment (Comentarios / Reseñas de los compradores)
+    // 14. TABLA: comment (Comentarios / Reseñas de los compradores)
     echo "Agregando reseñas escritas...\n";
     $comments = [
         ['Excelente frenado. Cero ruidos molestos en mi Corolla.', $idJuan, $catFrenos],

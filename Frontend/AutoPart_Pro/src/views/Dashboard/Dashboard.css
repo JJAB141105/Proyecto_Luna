@@ -351,6 +351,12 @@ body {
   font-variation-settings: 'FILL' 1;
 }
 
+.ds-stat-micro-stars {
+  display: flex;
+  gap: 1px;
+  margin-top: 4px;
+}
+
 /* ---- Charts & Reviews grid ---- */
 .ds-panel-grid {
   display: grid;
@@ -360,7 +366,7 @@ body {
 }
 @media (min-width: 1024px) {
   .ds-panel-grid {
-    grid-template-columns: 2fr 1fr;
+    grid-template-columns: 1fr 1fr;
   }
 }
 
@@ -373,7 +379,8 @@ body {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  overflow: hidden;
+  height: 100%;
+  box-sizing: border-box;
 }
 
 .ds-panel-header {
@@ -545,7 +552,6 @@ body {
   flex-direction: column;
   gap: 16px;
   padding-right: 8px;
-  max-height: 300px;
 }
 
 .ds-review-item {
@@ -639,6 +645,87 @@ body {
 
 .ds-panel-link:hover {
   text-decoration: underline;
+}
+
+.ds-panel-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid #e5eeff;
+}
+
+.ds-top-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.ds-top-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #f8f9ff;
+  border-radius: 6px;
+  border: 1px solid #e5eeff;
+  transition: border-color 150ms;
+}
+
+.ds-top-item:hover {
+  border-color: #fd651e;
+}
+
+.ds-top-rank {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #a73a00;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ds-top-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ds-top-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0b1c30;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.ds-top-meta {
+  font-size: 11px;
+  color: #45464d;
+  margin: 0;
+}
+
+.ds-top-rating {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ds-top-score {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fd651e;
+}
+
+.ds-top-reviews {
+  font-size: 11px;
+  color: #45464d;
 }
 
 /* ---- Table ---- */
@@ -856,6 +943,7 @@ body {
   cursor: pointer;
   transition: border-color 150ms;
   font-family: inherit;
+  box-sizing: border-box;
 }
 
 .ds-action-btn:hover {

@@ -205,7 +205,7 @@ const SearchResults = () => {
   const minPriceParam = searchParams.get("min_price") || "";
   const maxPriceParam = searchParams.get("max_price") || "";
   const minRatingParam = searchParams.get("min_rating") || "";
-  const sortParam = searchParams.get("sort") || "";
+  const sortParam = searchParams.get("sort") || "rating_desc";
 
   const [loading, setLoading] = useState(false);
   const [products, setProducts] = useState([]);
@@ -268,9 +268,10 @@ const SearchResults = () => {
   const handleFilterChange = (key, value) => {
     const newFilters = { ...filters };
     if (key === "clear") {
-      const reset = { category: "", brand: "", min_price: "", max_price: "", min_rating: "", sort: "" };
+      const reset = { category: "", brand: "", min_price: "", max_price: "", min_rating: "", sort: "rating_desc" };
       setFilters(reset);
       const params = new URLSearchParams({ query });
+      params.set("sort", "rating_desc");
       setSearchParams(params);
       return;
     }
@@ -287,10 +288,10 @@ const SearchResults = () => {
 
   const handleSortChange = (e) => {
     const sortMap = {
-      "Recomendados": "",
+      "Mejor Valorados": "rating_desc",
       "Precio: Menor a Mayor": "price_asc",
       "Precio: Mayor a Menor": "price_desc",
-      "Mejor Valorados": "rating_desc",
+      "Recomendados": "",
     };
     const sortVal = sortMap[e.target.value] || "";
     handleFilterChange("sort", sortVal);
@@ -302,7 +303,7 @@ const SearchResults = () => {
     setSearchParams(params);
   };
 
-  const sortLabels = ["Recomendados", "Precio: Menor a Mayor", "Precio: Mayor a Menor", "Mejor Valorados"];
+  const sortLabels = ["Mejor Valorados", "Precio: Menor a Mayor", "Precio: Mayor a Menor", "Recomendados"];
 
   const renderContent = () => {
     if (error) {
@@ -345,13 +346,13 @@ const SearchResults = () => {
           <div className="sort-selector">
             <span>Ordenar por:</span>
             <select
-              value={sortLabels[["", "price_asc", "price_desc", "rating_desc"].indexOf(filters.sort)] || "Recomendados"}
+              value={sortLabels[["rating_desc", "price_asc", "price_desc", ""].indexOf(filters.sort)] || "Mejor Valorados"}
               onChange={handleSortChange}
             >
-              <option>Recomendados</option>
+              <option>Mejor Valorados</option>
               <option>Precio: Menor a Mayor</option>
               <option>Precio: Mayor a Menor</option>
-              <option>Mejor Valorados</option>
+              <option>Recomendados</option>
             </select>
           </div>
         </div>
