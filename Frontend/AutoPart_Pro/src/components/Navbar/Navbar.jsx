@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { DASHBOARD_PATHS } from "../ProtectedRoute/ProtectedRoute";
 import "./Navbar.css";
 
 const ROLE_LABELS = {
@@ -16,7 +15,6 @@ const Navbar = () => {
 
   const userType = localStorage.getItem("user_type");
   const isLoggedIn = !!userType;
-  const dashboardPath = DASHBOARD_PATHS[userType];
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -58,8 +56,8 @@ const Navbar = () => {
         <div className="navbar-links">
           {isLoggedIn ? (
             <>
-              {dashboardPath && (
-                <Link to={dashboardPath} className="navbar-btn navbar-btn-outline">
+              {isLoggedIn && (
+                <Link to="/" className="navbar-btn navbar-btn-outline">
                   <span className="material-symbols-outlined">dashboard</span>
                   Home
                 </Link>
@@ -118,13 +116,13 @@ const Navbar = () => {
 
           {isLoggedIn ? (
             <>
-              {dashboardPath && (
+              {isLoggedIn && (
                 <Link
-                  to={dashboardPath}
+                  to="/"
                   className="navbar-mobile-btn"
                   onClick={() => setMobileOpen(false)}
                 >
-                  Mi Panel
+                  Home
                 </Link>
               )}
 {userType === "businessman" ? (

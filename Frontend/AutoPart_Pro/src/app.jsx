@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/Layout/Layout";
 import BusinessmanLayout from "./components/Layout/BusinessmanLayout";
-import ProtectedRoute, { DASHBOARD_PATHS } from "./components/ProtectedRoute/ProtectedRoute";
+import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 import Login from "./views/Login/Login.jsx";
 import Register from "./views/Register/Register.jsx";
 import SearchResults from "./views/SearchResults/SearchResults.jsx";
@@ -15,19 +15,11 @@ import Inventory from "./views/Dashboard/Inventory.jsx";
 import BusinessmanSettings from "./views/Dashboard/BusinessmanSettings.jsx";
 import AdminDashboard from "./views/Dashboard/AdminDashboard.jsx";
 
-const RootRedirect = () => {
-  const userType = localStorage.getItem("user_type");
-  if (userType && DASHBOARD_PATHS[userType]) {
-    return <Navigate to={DASHBOARD_PATHS[userType]} replace />;
-  }
-  return <Navigate to="/login" replace />;
-};
-
 const App = () => {
   return (
     <Layout>
       <Routes>
-        <Route path="/" element={<RootRedirect />} />
+        <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/search" element={<SearchResults />} />
