@@ -1,0 +1,298 @@
+.adu-page {
+  width: 100%;
+}
+
+.adu-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.adu-toast--success {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.adu-toast--error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.adu-toast .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.adu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.adu-header-left {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.adu-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0b1c30;
+  margin: 0;
+}
+
+.adu-count {
+  font-size: 14px;
+  color: #76777d;
+  margin: 0;
+}
+
+.adu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: opacity 0.15s;
+}
+
+.adu-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.adu-btn-primary {
+  background: #fd651e;
+  color: #ffffff;
+}
+
+.adu-btn-primary:hover:not(:disabled) {
+  background: #e55a18;
+}
+
+.adu-btn-secondary {
+  background: #f8f9ff;
+  color: #45464d;
+  border: 1px solid #d3e4fe;
+}
+
+.adu-btn-secondary:hover {
+  background: #eff4ff;
+}
+
+.adu-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.adu-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.adu-modal {
+  background: #ffffff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.adu-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 0;
+}
+
+.adu-modal-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0b1c30;
+  margin: 0;
+}
+
+.adu-modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #76777d;
+  padding: 4px;
+}
+
+.adu-modal-close:hover {
+  color: #0b1c30;
+}
+
+.adu-form {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.adu-row {
+  display: flex;
+  gap: 12px;
+}
+
+.adu-row .adu-field {
+  flex: 1;
+}
+
+.adu-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.adu-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #45464d;
+}
+
+.adu-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.adu-input:focus {
+  border-color: #fd651e;
+  box-shadow: 0 0 0 2px rgba(253, 101, 30, 0.15);
+}
+
+.adu-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.adu-table-wrap {
+  background: #ffffff;
+  border: 1px solid #e5eeff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.adu-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.adu-table th {
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #76777d;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #e5eeff;
+  white-space: nowrap;
+}
+
+.adu-table td {
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: #0b1c30;
+  border-bottom: 1px solid #f0f4ff;
+}
+
+.adu-table tr:last-child td {
+  border-bottom: none;
+}
+
+.adu-cell-id {
+  color: #76777d;
+  font-size: 13px;
+}
+
+.adu-role-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 9999px;
+}
+
+.adu-role-badge--admin {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.adu-role-badge--businessman {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.adu-role-badge--buyer {
+  background: #eff4ff;
+  color: #1e40af;
+}
+
+.adu-actions {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.adu-icon-btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px;
+  cursor: pointer;
+  color: #565e74;
+  display: inline-flex;
+  align-items: center;
+}
+
+.adu-icon-btn:hover {
+  background: #f8f9ff;
+  border-color: #d3e4fe;
+}
+
+.adu-icon-btn--danger:hover {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.adu-icon-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.adu-empty-cell {
+  text-align: center;
+  padding: 40px 0;
+  color: #76777d;
+}

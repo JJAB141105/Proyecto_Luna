@@ -1,0 +1,49 @@
+.adc-page {
+  width: 100%;
+}
+
+.adc-header {
+  margin-bottom: 20px;
+}
+
+.adc-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0b1c30;
+  margin: 0;
+}
+
+.adc-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e5eeff;
+}
+
+.adc-tab {
+  padding: 10px 20px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: #76777d;
+  cursor: pointer;
+  font-family: inherit;
+  transition: color 0.15s, border-color 0.15s;
+  margin-bottom: -1px;
+}
+
+.adc-tab:hover {
+  color: #0b1c30;
+}
+
+.adc-tab.active {
+  color: #a73a00;
+  border-bottom-color: #fd651e;
+  font-weight: 600;
+}
+
+.adc-tab-content {
+  min-height: 300px;
+}

@@ -12,7 +12,7 @@ import BusinessmanDashboard from "./views/Dashboard/BusinessmanDashboard.jsx";
 import CustomerReviews from "./views/Dashboard/CustomerReviews.jsx";
 import Inventory from "./views/Dashboard/Inventory.jsx";
 import BusinessmanSettings from "./views/Dashboard/BusinessmanSettings.jsx";
-import AdminDashboard from "./views/Dashboard/AdminDashboard.jsx";
+import AdminDashboard from "./views/Admin/AdminDashboard.jsx";
 
 const App = () => {
   return (

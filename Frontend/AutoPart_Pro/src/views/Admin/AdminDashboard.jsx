@@ -1,0 +1,305 @@
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { get } from "../../config/api";
+import LoadingState from "../../components/LoadingState/LoadingState";
+import ErrorState from "../../components/ErrorState/ErrorState";
+import AdminUsers from "./AdminUsers";
+import AdminTrades from "./AdminTrades";
+import AdminCatalog from "./AdminCatalog";
+import "./AdminDashboard.css";
+
+const SECTIONS = [
+  { key: "dashboard", icon: "dashboard", label: "Dashboard" },
+  { key: "users", icon: "group", label: "Usuarios" },
+  { key: "trades", icon: "store", label: "Comercios" },
+  { key: "catalog", icon: "build", label: "Repuestos" },
+];
+
+const AdminDashboard = () => {
+  const navigate = useNavigate();
+  const [section, setSection] = useState("dashboard");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [data, setData] = useState(null);
+  const userId = localStorage.getItem("user_id");
+
+  const fetchDashboard = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await get("dashboard_admin", { user_id: userId });
+      setData(result.data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboard();
+  }, [userId]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("user_type");
+    localStorage.removeItem("user_id");
+    navigate("/");
+  };
+
+  const renderContent = () => {
+    switch (section) {
+      case "users":
+        return <AdminUsers />;
+      case "trades":
+        return <AdminTrades />;
+      case "catalog":
+        return <AdminCatalog />;
+      default:
+        return renderDashboard();
+    }
+  };
+
+  const renderDashboard = () => {
+    if (loading) return <LoadingState message="Cargando panel de administración..." />;
+    if (error) return <ErrorState message={error} onRetry={fetchDashboard} />;
+    if (!data) return null;
+
+    const { stats, recent_buyers, recent_trades, top_rated } = data;
+
+    return (
+      <>
+        <div className="ad-stats-grid">
+          <div className="ad-stat-card">
+            <div className="ad-stat-header">
+              <div className="ad-stat-icon">
+                <span className="material-symbols-outlined">group</span>
+              </div>
+              <span className="ad-stat-badge ad-stat-badge--green">
+                Activos
+              </span>
+            </div>
+            <p className="ad-stat-label">Compradores</p>
+            <h3 className="ad-stat-value">{stats.buyers || 0}</h3>
+          </div>
+
+          <div className="ad-stat-card">
+            <div className="ad-stat-header">
+              <div className="ad-stat-icon">
+                <span className="material-symbols-outlined">store</span>
+              </div>
+              <span className="ad-stat-badge ad-stat-badge--muted">Registrados</span>
+            </div>
+            <p className="ad-stat-label">Vendedores</p>
+            <h3 className="ad-stat-value">{stats.businessmen || 0}</h3>
+          </div>
+
+          <div className="ad-stat-card">
+            <div className="ad-stat-header">
+              <div className="ad-stat-icon">
+                <span className="material-symbols-outlined">build</span>
+              </div>
+              <span className="ad-stat-badge ad-stat-badge--muted">Totales</span>
+            </div>
+            <p className="ad-stat-label">Repuestos</p>
+            <h3 className="ad-stat-value">{stats.replacements || 0}</h3>
+          </div>
+
+          <div className="ad-stat-card">
+            <div className="ad-stat-header">
+              <div className="ad-stat-icon">
+                <span className="material-symbols-outlined">inventory_2</span>
+              </div>
+              <span className="ad-stat-badge ad-stat-badge--muted">Publicados</span>
+            </div>
+            <p className="ad-stat-label">En catálogo</p>
+            <h3 className="ad-stat-value">{stats.catalog_items || 0}</h3>
+          </div>
+
+          <div className="ad-stat-card">
+            <div className="ad-stat-header">
+              <div className="ad-stat-icon">
+                <span className="material-symbols-outlined">rate_review</span>
+              </div>
+              <span className="ad-stat-badge ad-stat-badge--green">
+                Nuevas
+              </span>
+            </div>
+            <p className="ad-stat-label">Reseñas</p>
+            <h3 className="ad-stat-value">{stats.comments || 0}</h3>
+          </div>
+
+          <div className="ad-stat-card">
+            <div className="ad-stat-header">
+              <div className="ad-stat-icon" style={{ background: "#ffdbce", color: "#a73a00" }}>
+                <span className="material-symbols-outlined">star</span>
+              </div>
+              <span className="ad-stat-badge ad-stat-badge--muted">Totales</span>
+            </div>
+            <p className="ad-stat-label">Calificaciones</p>
+            <h3 className="ad-stat-value">{stats.qualifications || 0}</h3>
+          </div>
+        </div>
+
+        <div className="ad-panel-grid">
+          <div className="ad-panel">
+            <div className="ad-panel-header">
+              <h3 className="ad-panel-title">
+                Compradores Recientes
+              </h3>
+            </div>
+            <div className="ad-list">
+              {recent_buyers && recent_buyers.length > 0 ? (
+                recent_buyers.slice(0, 5).map((b) => (
+                  <div key={b.id} className="ad-list-item">
+                    <div>
+                      <p className="ad-list-name">{b.name}</p>
+                      <p className="ad-list-meta">{b.email}</p>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="ad-empty">No hay compradores registrados aún.</p>
+              )}
+            </div>
+          </div>
+
+          <div className="ad-panel">
+            <div className="ad-panel-header">
+              <h3 className="ad-panel-title">
+                Comercios Registrados
+              </h3>
+            </div>
+            <div className="ad-list">
+              {recent_trades && recent_trades.length > 0 ? (
+                recent_trades.slice(0, 5).map((t) => (
+                  <div key={t.id} className="ad-list-item">
+                    <div>
+                      <p className="ad-list-name">{t.name}</p>
+                      <p className="ad-list-meta">{t.address || "Sin dirección"}</p>
+                    </div>
+                    {t.id_fiscal && (
+                      <span className="ad-fiscal-badge">{t.id_fiscal}</span>
+                    )}
+                  </div>
+                ))
+              ) : (
+                <p className="ad-empty">No hay comercios registrados aún.</p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="ad-table-wrap">
+          <div className="ad-table-header">
+            <h3 className="ad-table-title">
+              Piezas Mejor Calificadas
+            </h3>
+          </div>
+          <div className="ad-table-scroll">
+            <table className="ad-table">
+              <thead>
+                <tr>
+                  <th>Pieza</th>
+                  <th>Marca</th>
+                  <th>Calificación</th>
+                  <th>Reseñas</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                {top_rated && top_rated.length > 0 ? (
+                  top_rated.slice(0, 5).map((item) => (
+                    <tr key={item.id}>
+                      <td>
+                        <div className="ad-table-product">
+                          <span className="material-symbols-outlined ad-table-product-icon">build</span>
+                          <p className="ad-table-product-name">{item.name}</p>
+                        </div>
+                      </td>
+                      <td>{item.brand || "—"}</td>
+                      <td>{item.rating}/5</td>
+                      <td>{item.reviews}</td>
+                      <td>
+                        <Link to={`/pieza/${item.id}`} className="ad-link-btn">Ver</Link>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={5} className="ad-empty-cell">Sin calificaciones aún.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </>
+    );
+  };
+
+  return (
+    <div className="ad-layout">
+      <aside className="ad-sidebar">
+        <div className="ad-sidebar-header">
+          <div className="ad-sidebar-brand">AutoParts Pro</div>
+          <div className="ad-sidebar-user">
+            <div className="ad-sidebar-avatar">A</div>
+            <div className="ad-sidebar-user-text">
+              <span className="ad-sidebar-user-name">Admin Hub</span>
+              <span className="ad-sidebar-user-role">Super Admin</span>
+            </div>
+          </div>
+        </div>
+
+        <nav className="ad-sidebar-nav">
+          {SECTIONS.map((s) => (
+            <button
+              key={s.key}
+              className={`ad-sidebar-link ${section === s.key ? "active" : ""}`}
+              onClick={() => setSection(s.key)}
+            >
+              <span className="material-symbols-outlined">{s.icon}</span>
+              {s.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="ad-sidebar-footer">
+          <div className="ad-sidebar-footer-links">
+            <a href="#">
+              <span className="material-symbols-outlined">shield_lock</span>
+              Seguridad
+            </a>
+            <a href="#">
+              <span className="material-symbols-outlined">contact_support</span>
+              Soporte
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <div className="ad-main">
+        <header className="ad-topbar">
+          <div className="ad-topbar-left">
+            <h2 className="ad-topbar-title">
+              {SECTIONS.find((s) => s.key === section)?.label || "Admin"}
+            </h2>
+          </div>
+
+          <div className="ad-actions">
+            <Link to="/search?query=repuestos" className="ad-action-btn">
+              <span className="material-symbols-outlined">search</span>
+              Ver catálogo
+            </Link>
+          </div>
+        </header>
+
+        <div className="ad-content">
+          {renderContent()}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdminDashboard;
