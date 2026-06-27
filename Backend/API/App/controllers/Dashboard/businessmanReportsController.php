@@ -37,10 +37,7 @@ class BusinessmanReportsController {
     }
 
     private function getBusinessmanId(int $userId): int {
-        $stmt = $this->pdo->prepare("SELECT id FROM businessman WHERE id_buyer = ?");
-        $stmt->execute([$userId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $row ? (int) $row['id'] : 0;
+        return $userId;
     }
 
     private function overview(int $userId): void {
