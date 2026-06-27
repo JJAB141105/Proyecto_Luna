@@ -7,6 +7,7 @@ import AdminUsers from "./AdminUsers";
 import AdminTrades from "./AdminTrades";
 import AdminCatalog from "./AdminCatalog";
 import AdminSettings from "./AdminSettings";
+import AdminReports from "./AdminReports";
 import "./AdminDashboard.css";
 
 const SECTIONS = [
@@ -14,6 +15,7 @@ const SECTIONS = [
   { key: "users", icon: "group", label: "Usuarios" },
   { key: "trades", icon: "store", label: "Comercios" },
   { key: "catalog", icon: "build", label: "Repuestos" },
+  { key: "reportes", icon: "bar_chart", label: "Reportes" },
   { key: "settings", icon: "settings", label: "Configuración" },
 ];
 
@@ -49,6 +51,8 @@ const AdminDashboard = () => {
         return <AdminTrades />;
       case "catalog":
         return <AdminCatalog />;
+      case "reportes":
+        return <AdminReports />;
       case "settings":
         return <AdminSettings />;
       default:

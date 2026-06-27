@@ -12,6 +12,8 @@ require_once __DIR__ . '/../controllers/Dashboard/adminDashboardController.php';
 require_once __DIR__ . '/../controllers/Dashboard/businessmanCatalogController.php';
 require_once __DIR__ . '/../controllers/Dashboard/businessmanSettingsController.php';
 require_once __DIR__ . '/../controllers/Dashboard/adminSettingsController.php';
+require_once __DIR__ . '/../controllers/Dashboard/businessmanReportsController.php';
+require_once __DIR__ . '/../controllers/Dashboard/adminReportsController.php';
 
 use App\Controllers\UserController;
 use App\Controllers\RegisterController;
@@ -26,6 +28,8 @@ use App\Controllers\AdminDashboardController;
 use App\Controllers\BusinessmanCatalogController;
 use App\Controllers\BusinessmanSettingsController;
 use App\Controllers\AdminSettingsController;
+use App\Controllers\BusinessmanReportsController;
+use App\Controllers\AdminReportsController;
 
 $requestMethod = $_SERVER['REQUEST_METHOD'];
 $route = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -90,6 +94,14 @@ switch (true) {
 
     case $action === 'admin_settings':
         (new AdminSettingsController($pdo))->handle();
+        break;
+
+    case $action === 'businessman_reports':
+        (new BusinessmanReportsController($pdo))->handle();
+        break;
+
+    case $action === 'admin_reports' && $requestMethod === 'GET':
+        (new AdminReportsController($pdo))->index();
         break;
 
     default:
