@@ -5,7 +5,6 @@ import ErrorState from "../../components/ErrorState/ErrorState";
 import "./AdminSettings.css";
 
 const AdminSettings = () => {
-  const userId = localStorage.getItem("user_id");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -22,7 +21,7 @@ const AdminSettings = () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await get("admin_settings", { action: "get_settings", user_id: userId });
+      const res = await get("admin_settings", { action: "get_settings" });
       const p = res.data;
       setProfile(p);
       setProfileForm({
@@ -37,7 +36,7 @@ const AdminSettings = () => {
     } finally {
       setLoading(false);
     }
-  }, [userId]);
+  }, []);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -48,7 +47,6 @@ const AdminSettings = () => {
     try {
       await post("admin_settings", {
         action: "update_profile",
-        user_id: userId,
         ...profileForm,
       });
       setMsg({ type: "success", text: "Perfil actualizado correctamente." });
@@ -75,7 +73,6 @@ const AdminSettings = () => {
     try {
       await post("admin_settings", {
         action: "change_password",
-        user_id: userId,
         current_password: pwForm.current_password,
         new_password: pwForm.new_password,
       });

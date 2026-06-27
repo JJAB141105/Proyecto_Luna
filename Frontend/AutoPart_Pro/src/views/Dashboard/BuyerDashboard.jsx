@@ -9,13 +9,12 @@ const BuyerDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [data, setData] = useState(null);
-  const userId = localStorage.getItem("user_id");
 
   const fetchDashboard = async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await get("buyer_settings", { action: "get_settings", user_id: userId });
+      const res = await get("buyer_settings", { action: "get_settings" });
       setData(res.data);
     } catch (err) {
       setError(err.message);
@@ -26,7 +25,7 @@ const BuyerDashboard = () => {
 
   useEffect(() => {
     fetchDashboard();
-  }, [userId]);
+  }, []);
 
   if (loading) return <LoadingState message="Cargando panel..." />;
   if (error) return <ErrorState message={error} onRetry={fetchDashboard} />;

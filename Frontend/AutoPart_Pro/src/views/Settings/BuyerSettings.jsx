@@ -5,8 +5,6 @@ import ErrorState from "../../components/ErrorState/ErrorState";
 import "./BuyerSettings.css";
 
 const BuyerSettings = () => {
-  const userId = localStorage.getItem("user_id");
-
   const [profile, setProfile] = useState(null);
   const [vehicles, setVehicles] = useState([]);
   const [brands, setBrands] = useState([]);
@@ -31,7 +29,7 @@ const BuyerSettings = () => {
     setError(null);
     try {
       const [settingsRes, brandsRes] = await Promise.all([
-        get("buyer_settings", { action: "get_settings", user_id: userId }),
+        get("buyer_settings", { action: "get_settings" }),
         get("buyer_settings", { action: "get_brands" }),
       ]);
       const p = settingsRes.data.profile;
@@ -50,7 +48,7 @@ const BuyerSettings = () => {
     } finally {
       setLoading(false);
     }
-  }, [userId]);
+  }, []);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -61,7 +59,6 @@ const BuyerSettings = () => {
     try {
       await post("buyer_settings", {
         action: "update_profile",
-        user_id: userId,
         ...profileForm,
       });
       setMsg({ type: "success", text: "Perfil actualizado correctamente." });
@@ -88,7 +85,6 @@ const BuyerSettings = () => {
     try {
       await post("buyer_settings", {
         action: "change_password",
-        user_id: userId,
         current_password: pwForm.current_password,
         new_password: pwForm.new_password,
       });
@@ -128,7 +124,6 @@ const BuyerSettings = () => {
     try {
       await post("buyer_settings", {
         action: "add_vehicle",
-        user_id: userId,
         plate: vehicleForm.plate,
         year: parseInt(vehicleForm.year, 10),
         id_model: parseInt(vehicleForm.id_model, 10),
@@ -150,7 +145,6 @@ const BuyerSettings = () => {
     try {
       await post("buyer_settings", {
         action: "delete_vehicle",
-        user_id: userId,
         id,
       });
       setMsg({ type: "success", text: "Vehículo eliminado." });

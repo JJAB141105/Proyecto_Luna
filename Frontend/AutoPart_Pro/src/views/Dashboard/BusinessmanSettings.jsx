@@ -5,7 +5,6 @@ import ErrorState from "../../components/ErrorState/ErrorState";
 import "./Dashboard.css";
 
 const BusinessmanSettings = () => {
-  const userId = localStorage.getItem("user_id");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -25,7 +24,7 @@ const BusinessmanSettings = () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await get("businessman_settings", { action: "get_settings", user_id: userId });
+      const res = await get("businessman_settings", { action: "get_settings" });
       const p = res.data;
       setProfile(p);
       setProfileForm({
@@ -45,7 +44,7 @@ const BusinessmanSettings = () => {
     } finally {
       setLoading(false);
     }
-  }, [userId]);
+  }, []);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -56,7 +55,6 @@ const BusinessmanSettings = () => {
     try {
       await post("businessman_settings", {
         action: "update_profile",
-        user_id: userId,
         ...profileForm,
       });
       setMsg({ type: "success", text: "Perfil actualizado correctamente." });
@@ -75,7 +73,6 @@ const BusinessmanSettings = () => {
     try {
       await post("businessman_settings", {
         action: "update_trade",
-        user_id: userId,
         ...tradeForm,
       });
       setMsg({ type: "success", text: "Información del comercio actualizada correctamente." });
@@ -102,7 +99,6 @@ const BusinessmanSettings = () => {
     try {
       await post("businessman_settings", {
         action: "change_password",
-        user_id: userId,
         current_password: pwForm.current_password,
         new_password: pwForm.new_password,
       });

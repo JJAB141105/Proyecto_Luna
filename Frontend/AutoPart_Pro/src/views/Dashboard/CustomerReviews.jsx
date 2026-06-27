@@ -42,7 +42,6 @@ const CustomerReviews = () => {
   const [comments, setComments] = useState([]);
   const [ratingsPage, setRatingsPage] = useState(1);
   const [commentsPage, setCommentsPage] = useState(1);
-  const userId = localStorage.getItem("user_id");
 
   const ratingsTotalPages = Math.ceil(ratings.length / ITEMS_PER_PAGE) || 1;
   const commentsTotalPages = Math.ceil(comments.length / ITEMS_PER_PAGE) || 1;
@@ -60,7 +59,7 @@ const CustomerReviews = () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await get("dashboard_businessman", { action: "reviews", user_id: userId });
+      const res = await get("dashboard_businessman", { action: "reviews" });
       setRatings(res.data?.ratings || []);
       setComments(res.data?.comments || []);
     } catch (err) {

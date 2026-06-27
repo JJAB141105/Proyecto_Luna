@@ -13,15 +13,13 @@ const SIDEBAR_LINKS = [
 
 const BusinessmanLayout = ({ children }) => {
   const { pathname } = useLocation();
-  const userId = localStorage.getItem("user_id");
   const [profile, setProfile] = useState(null);
 
   useEffect(() => {
-    if (!userId) return;
-    get("businessman_settings", { action: "get_settings", user_id: userId })
+    get("businessman_settings", { action: "get_settings" })
       .then((res) => setProfile(res.data))
       .catch(() => {});
-  }, [userId]);
+  }, []);
 
   return (
     <div style={{ display: "flex", width: "100%", minHeight: 0 }}>

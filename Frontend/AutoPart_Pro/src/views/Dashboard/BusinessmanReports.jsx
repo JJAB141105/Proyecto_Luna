@@ -23,7 +23,6 @@ const renderStars = (rating) => {
 };
 
 const BusinessmanReports = () => {
-  const userId = localStorage.getItem("user_id");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [overview, setOverview] = useState(null);
@@ -36,10 +35,10 @@ const BusinessmanReports = () => {
     setError(null);
     try {
       const [overviewRes, topRes, activityRes, catRes] = await Promise.all([
-        get("businessman_reports", { action: "overview", user_id: userId }),
-        get("businessman_reports", { action: "top_rated", user_id: userId }),
-        get("businessman_reports", { action: "recent_activity", user_id: userId }),
-        get("businessman_reports", { action: "catalog_stats", user_id: userId }),
+        get("businessman_reports", { action: "overview" }),
+        get("businessman_reports", { action: "top_rated" }),
+        get("businessman_reports", { action: "recent_activity" }),
+        get("businessman_reports", { action: "catalog_stats" }),
       ]);
       setOverview(overviewRes.data);
       setTopRated(topRes.data || []);

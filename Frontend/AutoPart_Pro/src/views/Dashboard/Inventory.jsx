@@ -8,7 +8,6 @@ import "./Dashboard.css";
 const PAGE_SIZE = 3;
 
 const Inventory = () => {
-  const userId = localStorage.getItem("user_id");
   const [catalog, setCatalog] = useState([]);
   const [available, setAvailable] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -27,10 +26,10 @@ const Inventory = () => {
     setLoading(true);
     setError(null);
     try {
-      const catalogParams = { action: "list", user_id: userId, page: p, limit: PAGE_SIZE };
+      const catalogParams = { action: "list", page: p, limit: PAGE_SIZE };
       const [catalogRes, availRes] = await Promise.all([
         get("businessman_catalog", catalogParams),
-        get("businessman_catalog", { action: "available_replacements", user_id: userId }),
+        get("businessman_catalog", { action: "available_replacements" }),
       ]);
       setCatalog(catalogRes.data || []);
       setMeta(catalogRes.meta || { total: 0, page: 1, limit: PAGE_SIZE });
@@ -40,7 +39,7 @@ const Inventory = () => {
     } finally {
       setLoading(false);
     }
-  }, [userId]);
+  }, []);
 
   const loadData = useCallback(() => fetchPage(page), [fetchPage, page]);
 
@@ -56,7 +55,6 @@ const Inventory = () => {
     try {
       await post("businessman_catalog", {
         action: "create",
-        user_id: userId,
         id_replacement: parseInt(addForm.id_replacement, 10),
         price: parseFloat(addForm.price),
       });
@@ -78,7 +76,6 @@ const Inventory = () => {
         action: "update",
         id,
         price: parseFloat(editPrice),
-        user_id: userId,
       });
       setMsg({ type: "success", text: "Precio actualizado." });
       setEditId(null);
@@ -93,7 +90,7 @@ const Inventory = () => {
     if (!window.confirm("¿Eliminar este repuesto del catálogo?")) return;
     setMsg(null);
     try {
-      await post("businessman_catalog", { action: "delete", id, user_id: userId });
+      await post("businessman_catalog", { action: "delete", id });
       setMsg({ type: "success", text: "Repuesto eliminado del catálogo." });
       setPage(1);
       fetchPage(1);

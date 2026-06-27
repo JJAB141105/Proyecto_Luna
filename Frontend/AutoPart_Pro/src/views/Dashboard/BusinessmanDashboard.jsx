@@ -41,15 +41,14 @@ const BusinessmanDashboard = () => {
   const [error, setError] = useState(null);
   const [data, setData] = useState(null);
   const [reviews, setReviews] = useState([]);
-  const userId = localStorage.getItem("user_id");
 
   const fetchDashboard = async () => {
     setLoading(true);
     setError(null);
     try {
       const [overviewRes, reviewsRes] = await Promise.all([
-        get("dashboard_businessman", { action: "overview", user_id: userId }),
-        get("dashboard_businessman", { action: "reviews", user_id: userId }),
+        get("dashboard_businessman", { action: "overview" }),
+        get("dashboard_businessman", { action: "reviews" }),
       ]);
       setData(overviewRes.data);
       setReviews(reviewsRes.data?.comments || []);

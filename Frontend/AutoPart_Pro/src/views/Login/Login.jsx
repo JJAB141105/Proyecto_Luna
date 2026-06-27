@@ -20,6 +20,7 @@ const Login = () => {
     try {
       const data = await post("login", { email, password });
 
+      localStorage.setItem("token", data.token);
       localStorage.setItem("user_type", data.user_type);
       localStorage.setItem("user_id", String(data.user_id));
       const destination = DASHBOARD_PATHS[data.user_type] || "/";

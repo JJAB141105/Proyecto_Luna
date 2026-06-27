@@ -24,13 +24,12 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [data, setData] = useState(null);
-  const userId = localStorage.getItem("user_id");
 
   const fetchDashboard = async () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await get("dashboard_admin", { user_id: userId });
+      const result = await get("dashboard_admin");
       setData(result.data);
     } catch (err) {
       setError(err.message);

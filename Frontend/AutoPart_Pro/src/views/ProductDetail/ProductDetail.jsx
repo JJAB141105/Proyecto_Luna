@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { get } from "../../config/api";
+import { get, post } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import "./ProductDetail.css";
@@ -37,6 +37,13 @@ const ProductDetail = () => {
   const [commentPage, setCommentPage] = useState(1);
   const COMMENTS_PER_PAGE = 5;
 
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewHover, setReviewHover] = useState(0);
+  const [reviewComment, setReviewComment] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+
   const fetchDetail = async () => {
     setLoading(true);
     setError(null);
@@ -56,6 +63,35 @@ const ProductDetail = () => {
   useEffect(() => {
     fetchDetail();
   }, [id]);
+
+  const userId = localStorage.getItem("user_id");
+  const userType = localStorage.getItem("user_type");
+  const isBuyer = userType === "buyer" && userId;
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    if (reviewRating === 0) return;
+
+    setIsSubmitting(true);
+    setSubmitError(null);
+    setSubmitSuccess(false);
+
+    try {
+      await post("add-review", {
+        id_replacement: Number(id),
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+      });
+      setSubmitSuccess(true);
+      setReviewRating(0);
+      setReviewComment("");
+      fetchDetail();
+    } catch (err) {
+      setSubmitError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   if (loading) return <LoadingState message="Cargando detalle del repuesto..." />;
 
@@ -133,6 +169,45 @@ const ProductDetail = () => {
           <span className="material-symbols-outlined" style={{ color: "#fd651e", fontVariationSettings: "'FILL' 1" }}>star</span>
           Calificaciones y Reseñas
         </h2>
+
+        {isBuyer && (
+          <form className="pd-review-form" onSubmit={handleReviewSubmit}>
+            <h3 className="pd-review-form-title">Tu Reseña</h3>
+
+            <div className="pd-review-stars">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <span
+                  key={star}
+                  className={`material-symbols-outlined pd-review-star ${star <= (reviewHover || reviewRating) ? "pd-review-star-active" : ""}`}
+                  onClick={() => setReviewRating(star)}
+                  onMouseEnter={() => setReviewHover(star)}
+                  onMouseLeave={() => setReviewHover(0)}
+                >
+                  star
+                </span>
+              ))}
+            </div>
+
+            <textarea
+              className="pd-review-textarea"
+              placeholder="Comparte tu experiencia con esta pieza (opcional)..."
+              value={reviewComment}
+              onChange={(e) => setReviewComment(e.target.value)}
+              rows={4}
+            />
+
+            <button
+              type="submit"
+              className="pd-review-submit"
+              disabled={isSubmitting || reviewRating === 0}
+            >
+              {isSubmitting ? "Publicando..." : "Publicar Reseña"}
+            </button>
+
+            {submitError && <p className="pd-review-error">{submitError}</p>}
+            {submitSuccess && <p className="pd-review-success">¡Reseña publicada correctamente!</p>}
+          </form>
+        )}
 
         <div className="pd-reviews-layout">
           <div className="pd-reviews-summary">

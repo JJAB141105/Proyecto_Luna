@@ -70,6 +70,7 @@
   flex: 1;
   padding: 12px 8px;
   display: flex;
+  align-items: center;
   flex-direction: column;
   gap: 2px;
 }
@@ -102,6 +103,7 @@
   background: #ffdbce;
   color: #a73a00;
   font-weight: 600;
+  width: 100%;
 }
 
 .ad-sidebar-link .material-symbols-outlined {

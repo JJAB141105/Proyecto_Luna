@@ -7,9 +7,13 @@ async function request(method, urlParams, body) {
       ).toString()
     : ''
 
+  const headers = { 'Content-Type': 'application/json' }
+  const token = localStorage.getItem('token')
+  if (token) headers['Authorization'] = `Bearer ${token}`
+
   const options = {
     method,
-    headers: { 'Content-Type': 'application/json' },
+    headers,
   }
   if (body) options.body = JSON.stringify(body)
 
