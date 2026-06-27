@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Helpers\Auth;
 use PDO;
 
 class AdminReportsController {
@@ -11,6 +12,7 @@ class AdminReportsController {
     }
 
     public function index(): void {
+        Auth::requireAdmin();
         $action = $_GET['action'] ?? 'overview';
 
         switch ($action) {

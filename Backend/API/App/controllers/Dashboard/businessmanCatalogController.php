@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Helpers\Auth;
 use App\Models\Catalog;
 use App\Models\Replacement;
 use PDO;
@@ -24,25 +25,28 @@ class BusinessmanCatalogController {
     }
 
     public function handle(): void {
+        $session = Auth::requireAuth();
+        $businessmanId = (int) $session['user_id'];
+
         $method = $_SERVER['REQUEST_METHOD'];
         $input = $this->getInput();
         $action = $_GET['action'] ?? $input['action'] ?? '';
 
         switch (true) {
             case $method === 'GET' && $action === 'list':
-                $this->listCatalog();
+                $this->listCatalog($businessmanId);
                 break;
             case $method === 'POST' && $action === 'create':
-                $this->createCatalogItem();
+                $this->createCatalogItem($businessmanId);
                 break;
             case $method === 'POST' && $action === 'update':
-                $this->updateCatalogItem();
+                $this->updateCatalogItem($businessmanId);
                 break;
             case $method === 'POST' && $action === 'delete':
-                $this->deleteCatalogItem();
+                $this->deleteCatalogItem($businessmanId);
                 break;
             case $method === 'GET' && $action === 'available_replacements':
-                $this->availableReplacements();
+                $this->availableReplacements($businessmanId);
                 break;
             default:
                 http_response_code(404);
@@ -51,18 +55,7 @@ class BusinessmanCatalogController {
         }
     }
 
-    private function getBusinessmanId(): int {
-        $id = (int) ($_GET['user_id'] ?? 0);
-        if ($id <= 0) {
-            http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'ID de comerciante requerido']);
-            exit();
-        }
-        return $id;
-    }
-
-    private function listCatalog(): void {
-        $businessmanId = $this->getBusinessmanId();
+    private function listCatalog(int $businessmanId): void {
 
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $limit = max(1, min(100, (int) ($_GET['limit'] ?? 10)));
@@ -124,15 +117,14 @@ class BusinessmanCatalogController {
         exit();
     }
 
-    private function createCatalogItem(): void {
+    private function createCatalogItem(int $businessmanId): void {
         $input = $this->getInput();
-        $businessmanId = (int) ($input['user_id'] ?? 0);
         $replacementId = (int) ($input['id_replacement'] ?? 0);
         $price = (float) ($input['price'] ?? 0);
 
-        if ($businessmanId <= 0 || $replacementId <= 0 || $price <= 0) {
+        if ($replacementId <= 0 || $price <= 0) {
             http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'Datos inválidos: user_id, id_replacement y price requeridos']);
+            echo json_encode(['status' => 'error', 'message' => 'Datos inválidos: id_replacement y price requeridos']);
             exit();
         }
 
@@ -155,15 +147,14 @@ class BusinessmanCatalogController {
         exit();
     }
 
-    private function updateCatalogItem(): void {
+    private function updateCatalogItem(int $businessmanId): void {
         $input = $this->getInput();
         $id = (int) ($input['id'] ?? 0);
         $price = (float) ($input['price'] ?? 0);
-        $businessmanId = (int) ($input['user_id'] ?? 0);
 
-        if ($id <= 0 || $price <= 0 || $businessmanId <= 0) {
+        if ($id <= 0 || $price <= 0) {
             http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'ID, precio y comerciante requeridos']);
+            echo json_encode(['status' => 'error', 'message' => 'ID y precio requeridos']);
             exit();
         }
 
@@ -174,14 +165,13 @@ class BusinessmanCatalogController {
         exit();
     }
 
-    private function deleteCatalogItem(): void {
+    private function deleteCatalogItem(int $businessmanId): void {
         $input = $this->getInput();
         $id = (int) ($input['id'] ?? 0);
-        $businessmanId = (int) ($input['user_id'] ?? 0);
 
-        if ($id <= 0 || $businessmanId <= 0) {
+        if ($id <= 0) {
             http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'ID de catálogo y comerciante requeridos']);
+            echo json_encode(['status' => 'error', 'message' => 'ID de catálogo requerido']);
             exit();
         }
 
@@ -192,8 +182,7 @@ class BusinessmanCatalogController {
         exit();
     }
 
-    private function availableReplacements(): void {
-        $businessmanId = $this->getBusinessmanId();
+    private function availableReplacements(int $businessmanId): void {
 
         $stmt = $this->pdo->prepare(
             "SELECT r.id, r.name, b.name AS brand, ft.name AS category

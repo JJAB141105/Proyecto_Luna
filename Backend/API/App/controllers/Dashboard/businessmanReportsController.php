@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Helpers\Auth;
 use PDO;
 
 class BusinessmanReportsController {
@@ -11,14 +12,11 @@ class BusinessmanReportsController {
     }
 
     public function handle(): void {
+        $session = Auth::requireAuth();
+        $userId  = (int) $session['user_id'];
+
         $method = $_SERVER['REQUEST_METHOD'];
         $action = $_GET['action'] ?? '';
-        $userId = (int) ($_GET['user_id'] ?? 0);
-
-        if ($userId <= 0) {
-            echo json_encode(['status' => 'error', 'message' => 'Usuario inválido']);
-            exit();
-        }
 
         switch (true) {
             case $method === 'GET' && $action === 'top_rated':
@@ -36,12 +34,8 @@ class BusinessmanReportsController {
         }
     }
 
-    private function getBusinessmanId(int $userId): int {
-        return $userId;
-    }
-
     private function overview(int $userId): void {
-        $businessmanId = $this->getBusinessmanId($userId);
+        $businessmanId = $userId;
         if ($businessmanId <= 0) {
             echo json_encode(['status' => 'error', 'message' => 'Vendedor no encontrado']);
             exit();
@@ -79,7 +73,7 @@ class BusinessmanReportsController {
     }
 
     private function topRated(int $userId): void {
-        $businessmanId = $this->getBusinessmanId($userId);
+        $businessmanId = $userId;
         if ($businessmanId <= 0) {
             echo json_encode(['status' => 'error', 'message' => 'Vendedor no encontrado']);
             exit();
@@ -107,7 +101,7 @@ class BusinessmanReportsController {
     }
 
     private function recentActivity(int $userId): void {
-        $businessmanId = $this->getBusinessmanId($userId);
+        $businessmanId = $userId;
         if ($businessmanId <= 0) {
             echo json_encode(['status' => 'error', 'message' => 'Vendedor no encontrado']);
             exit();
@@ -133,7 +127,7 @@ class BusinessmanReportsController {
     }
 
     private function catalogStats(int $userId): void {
-        $businessmanId = $this->getBusinessmanId($userId);
+        $businessmanId = $userId;
         if ($businessmanId <= 0) {
             echo json_encode(['status' => 'error', 'message' => 'Vendedor no encontrado']);
             exit();

@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Helpers\Auth;
 use PDO;
 
 class BusinessmanDashboardController {
@@ -11,15 +12,18 @@ class BusinessmanDashboardController {
     }
 
     public function handle(): void {
+        $session = Auth::requireAuth();
+        $businessmanId = (int) $session['user_id'];
+
         $method = $_SERVER['REQUEST_METHOD'];
         $action = $_GET['action'] ?? '';
 
         switch (true) {
             case $method === 'GET' && $action === 'overview':
-                $this->overview();
+                $this->overview($businessmanId);
                 break;
             case $method === 'GET' && $action === 'reviews':
-                $this->reviews();
+                $this->reviews($businessmanId);
                 break;
             default:
                 http_response_code(404);
@@ -28,18 +32,7 @@ class BusinessmanDashboardController {
         }
     }
 
-    private function getBusinessmanId(): int {
-        $id = (int) ($_GET['user_id'] ?? 0);
-        if ($id <= 0) {
-            http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'ID de comerciante requerido']);
-            exit();
-        }
-        return $id;
-    }
-
-    private function overview(): void {
-        $businessmanId = $this->getBusinessmanId();
+    private function overview(int $businessmanId): void {
 
         $profileStmt = $this->pdo->prepare(
             "SELECT bm.id, b.name, b.lastname, b.email, b.phone,
@@ -125,8 +118,7 @@ class BusinessmanDashboardController {
         exit();
     }
 
-    private function reviews(): void {
-        $businessmanId = $this->getBusinessmanId();
+    private function reviews(int $businessmanId): void {
 
         $stmt = $this->pdo->prepare(
             "SELECT q.id, q.value, q.last_update,

@@ -38,7 +38,6 @@ class Trade {
         $query = "UPDATE trade SET name = ?, address = ?, id_fiscal = ? WHERE id = ?";
         $stmt = $this->conn->prepare($query);
         return $stmt->execute([$name, $address, $id_fiscal, $id]);
-        return $stmt->execute();
     }
 
     // Método para eliminar un comercio

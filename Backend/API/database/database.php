@@ -123,6 +123,15 @@ $queries = [
         FOREIGN KEY (id_catalog) REFERENCES catalog(id) ON DELETE CASCADE
     ) ENGINE=InnoDB;",
 
+    "CREATE TABLE IF NOT EXISTS sessions (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        user_type VARCHAR(20) NOT NULL,
+        token VARCHAR(128) NOT NULL UNIQUE,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        expires_at DATETIME NOT NULL,
+        INDEX idx_token (token)
+    ) ENGINE=InnoDB;",
 
 ];
 

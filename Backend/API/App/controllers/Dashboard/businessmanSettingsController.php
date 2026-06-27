@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Helpers\Auth;
 use PDO;
 
 class BusinessmanSettingsController {
@@ -19,16 +20,12 @@ class BusinessmanSettingsController {
     }
 
     public function handle(): void {
+        $session = Auth::requireAuth();
+        $userId  = (int) $session['user_id'];
+
         $method = $_SERVER['REQUEST_METHOD'];
         $input = $this->getInput();
         $action = $_GET['action'] ?? $input['action'] ?? '';
-        $userId = (int) ($_GET['user_id'] ?? $input['user_id'] ?? 0);
-
-        if ($userId <= 0) {
-            http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'ID de comerciante requerido']);
-            exit();
-        }
 
         switch (true) {
             case $method === 'GET' && $action === 'get_settings':

@@ -44,7 +44,7 @@ class Qualification {
     // Metodo para eliminar una calificacion
     public function deleteQualification(int $id) {
         $query = "DELETE FROM qualification WHERE id = ?";
-        $stmt = $$this->conn->prepare($query);
+        $stmt = $this->conn->prepare($query);
         return $stmt->execute([$id]);
     }
 }

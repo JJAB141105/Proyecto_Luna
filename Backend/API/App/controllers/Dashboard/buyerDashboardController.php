@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Helpers\Auth;
 use PDO;
 
 class BuyerDashboardController {
@@ -11,13 +12,8 @@ class BuyerDashboardController {
     }
 
     public function index(): void {
-        $buyerId = (int) ($_GET['user_id'] ?? 0);
-
-        if ($buyerId <= 0) {
-            http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'ID de comprador requerido']);
-            exit();
-        }
+        $session = Auth::requireAuth();
+        $buyerId = (int) $session['user_id'];
 
         $profileStmt = $this->pdo->prepare(
             "SELECT id, name, lastname, email, phone, address FROM buyer WHERE id = ?"

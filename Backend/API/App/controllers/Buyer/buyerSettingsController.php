@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Helpers\Auth;
 use PDO;
 
 class BuyerSettingsController {
@@ -11,25 +12,24 @@ class BuyerSettingsController {
     }
 
     public function handle(): void {
+        $session = Auth::requireAuth();
+        $userId  = (int) $session['user_id'];
+
         $method = $_SERVER['REQUEST_METHOD'];
         $action = $_GET['action'] ?? '';
 
         switch (true) {
             case $method === 'GET' && $action === 'get_settings':
-                $this->requireUserId();
-                $this->getSettings((int) ($_GET['user_id'] ?? 0));
+                $this->getSettings($userId);
                 break;
             case $method === 'POST' && $action === 'update_profile':
-                $this->requireUserId();
-                $this->updateProfile((int) ($_GET['user_id'] ?? 0));
+                $this->updateProfile($userId);
                 break;
             case $method === 'POST' && $action === 'change_password':
-                $this->requireUserId();
-                $this->changePassword((int) ($_GET['user_id'] ?? 0));
+                $this->changePassword($userId);
                 break;
             case $method === 'POST' && $action === 'add_vehicle':
-                $this->requireUserId();
-                $this->addVehicle((int) ($_GET['user_id'] ?? 0));
+                $this->addVehicle($userId);
                 break;
             case $method === 'POST' && $action === 'delete_vehicle':
                 $this->deleteVehicle();
@@ -44,15 +44,6 @@ class BuyerSettingsController {
                 http_response_code(404);
                 echo json_encode(['status' => 'error', 'message' => 'Acción no válida']);
                 break;
-        }
-    }
-
-    private function requireUserId(): void {
-        $userId = (int) ($_GET['user_id'] ?? 0);
-        if ($userId <= 0) {
-            http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'ID de comprador requerido']);
-            exit();
         }
     }
 

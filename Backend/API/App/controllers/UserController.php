@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Helpers\Auth;
 use PDO;
 
 class UserController {
@@ -40,11 +41,13 @@ class UserController {
         $admin = $stmtAdmin->fetch(PDO::FETCH_ASSOC);
 
         if ($admin) {
+            $token = Auth::generateToken((int) $admin['id'], 'admin');
             echo json_encode([
                 'status'       => 'success',
                 'message'      => 'Login exitoso',
                 'user_type'    => 'admin',
                 'user_id'      => (int) $admin['id'],
+                'token'        => $token,
                 'redirect_url' => 'admin_dashboard.jsx',
             ]);
             exit();
@@ -55,21 +58,25 @@ class UserController {
         $businessman = $stmtBusiness->fetch(PDO::FETCH_ASSOC);
 
         if ($businessman) {
+            $token = Auth::generateToken((int) $businessman['id'], 'businessman');
             echo json_encode([
                 'status'       => 'success',
                 'message'      => 'Login exitoso',
                 'user_type'    => 'businessman',
                 'user_id'      => (int) $businessman['id'],
+                'token'        => $token,
                 'redirect_url' => 'businessman_dashboard.jsx',
             ]);
             exit();
         }
 
+        $token = Auth::generateToken((int) $buyer['id'], 'buyer');
         echo json_encode([
             'status'       => 'success',
             'message'      => 'Login exitoso',
             'user_type'    => 'buyer',
             'user_id'      => (int) $buyer['id'],
+            'token'        => $token,
             'redirect_url' => 'buyer_dashboard.jsx',
         ]);
         exit();

@@ -1,6 +1,7 @@
 <?php
 namespace App\Controllers;
 
+use App\Helpers\Auth;
 use PDO;
 
 class AdminDashboardController {
@@ -11,13 +12,8 @@ class AdminDashboardController {
     }
 
     public function index(): void {
-        $adminId = (int) ($_GET['user_id'] ?? 0);
-
-        if ($adminId <= 0) {
-            http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'ID de administrador requerido']);
-            exit();
-        }
+        $session = Auth::requireAdmin();
+        $adminId = (int) $session['user_id'];
 
         $adminStmt = $this->pdo->prepare(
             "SELECT a.id, b.name, b.lastname, b.email
