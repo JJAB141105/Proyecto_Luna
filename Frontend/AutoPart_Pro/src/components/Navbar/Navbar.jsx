@@ -5,7 +5,13 @@ import "./Navbar.css";
 const ROLE_LABELS = {
   buyer: "Comprador",
   businessman: "Vendedor",
-  admin: "Administrador",
+  admin: "Admin",
+};
+
+const ROLE_PATHS = {
+  buyer: "/ajustes/comprador",
+  businessman: "/dashboard/vendedor",
+  admin: "/dashboard/admin",
 };
 
 const Navbar = () => {
@@ -56,24 +62,16 @@ const Navbar = () => {
         <div className="navbar-links">
           {isLoggedIn ? (
             <>
-              {isLoggedIn && (
-                <Link to="/" className="navbar-btn navbar-btn-outline">
-                  <span className="material-symbols-outlined">dashboard</span>
-                  Home
-                </Link>
-              )}
-              {userType === "businessman" ? (
-                <Link to="/dashboard/vendedor/configuracion" className="navbar-btn navbar-btn-outline">
-                  <span className="material-symbols-outlined">settings</span>
-                  {ROLE_LABELS[userType] || userType}
-                </Link>
-              ) : (
-                <Link to="/ajustes/comprador" className="navbar-btn navbar-btn-outline">
-                  <span className="material-symbols-outlined">settings</span>
-                  {ROLE_LABELS[userType] || userType}
-                </Link>
-              )}
-              <button className="navbar-btn navbar-btn-logout" onClick={handleLogout}>
+              <Link to="/" className="navbar-btn navbar-btn-outline">
+                <span className="material-symbols-outlined">home</span>
+                Home
+              </Link>
+              <Link to={ROLE_PATHS[userType] || "/"} className="navbar-btn navbar-btn-outline">
+                <span className="material-symbols-outlined">person</span>
+                {ROLE_LABELS[userType] || userType}
+              </Link>
+              <button className="navbar-btn navbar-btn-primary" onClick={handleLogout}>
+                <span className="material-symbols-outlined">logout</span>
                 Cerrar Sesión
               </button>
             </>
@@ -116,27 +114,16 @@ const Navbar = () => {
 
           {isLoggedIn ? (
             <>
-              {isLoggedIn && (
-                <Link
-                  to="/"
-                  className="navbar-mobile-btn"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  Home
-                </Link>
-              )}
-{userType === "businessman" ? (
-                <Link to="/dashboard/vendedor/configuracion" className="navbar-mobile-btn" onClick={() => setMobileOpen(false)}>
-                  <span className="material-symbols-outlined">settings</span>
-                  {ROLE_LABELS[userType] || userType}
-                </Link>
-              ) : (
-                <Link to="/ajustes/comprador" className="navbar-mobile-btn" onClick={() => setMobileOpen(false)}>
-                  <span className="material-symbols-outlined">settings</span>
-                  {ROLE_LABELS[userType] || userType}
-                </Link>
-              )}
+              <Link to="/" className="navbar-mobile-btn" onClick={() => setMobileOpen(false)}>
+                <span className="material-symbols-outlined">home</span>
+                Home
+              </Link>
+              <Link to={ROLE_PATHS[userType] || "/"} className="navbar-mobile-btn" onClick={() => setMobileOpen(false)}>
+                <span className="material-symbols-outlined">person</span>
+                {ROLE_LABELS[userType] || userType}
+              </Link>
               <button className="navbar-mobile-btn" onClick={handleLogout}>
+                <span className="material-symbols-outlined">logout</span>
                 Cerrar Sesión
               </button>
             </>

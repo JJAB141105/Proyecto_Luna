@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { get } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import AdminUsers from "./AdminUsers";
 import AdminTrades from "./AdminTrades";
 import AdminCatalog from "./AdminCatalog";
+import AdminSettings from "./AdminSettings";
 import "./AdminDashboard.css";
 
 const SECTIONS = [
@@ -13,10 +14,10 @@ const SECTIONS = [
   { key: "users", icon: "group", label: "Usuarios" },
   { key: "trades", icon: "store", label: "Comercios" },
   { key: "catalog", icon: "build", label: "Repuestos" },
+  { key: "settings", icon: "settings", label: "Configuración" },
 ];
 
 const AdminDashboard = () => {
-  const navigate = useNavigate();
   const [section, setSection] = useState("dashboard");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -40,12 +41,6 @@ const AdminDashboard = () => {
     fetchDashboard();
   }, [userId]);
 
-  const handleLogout = () => {
-    localStorage.removeItem("user_type");
-    localStorage.removeItem("user_id");
-    navigate("/");
-  };
-
   const renderContent = () => {
     switch (section) {
       case "users":
@@ -54,6 +49,8 @@ const AdminDashboard = () => {
         return <AdminTrades />;
       case "catalog":
         return <AdminCatalog />;
+      case "settings":
+        return <AdminSettings />;
       default:
         return renderDashboard();
     }
@@ -263,19 +260,6 @@ const AdminDashboard = () => {
             </button>
           ))}
         </nav>
-
-        <div className="ad-sidebar-footer">
-          <div className="ad-sidebar-footer-links">
-            <a href="#">
-              <span className="material-symbols-outlined">shield_lock</span>
-              Seguridad
-            </a>
-            <a href="#">
-              <span className="material-symbols-outlined">contact_support</span>
-              Soporte
-            </a>
-          </div>
-        </div>
       </aside>
 
       <div className="ad-main">

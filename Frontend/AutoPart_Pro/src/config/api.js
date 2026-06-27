@@ -19,7 +19,12 @@ async function request(method, urlParams, body) {
     throw new Error(`Error del servidor (${res.status})`)
   }
 
-  const data = await res.json()
+  let data
+  try {
+    data = await res.json()
+  } catch {
+    throw new Error('El servidor respondió con un formato inválido')
+  }
 
   if (data?.status === 'success') {
     return data

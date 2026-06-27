@@ -1,12 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import { get, post } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import "./BuyerSettings.css";
 
 const BuyerSettings = () => {
-  const navigate = useNavigate();
   const userId = localStorage.getItem("user_id");
 
   const [profile, setProfile] = useState(null);
@@ -166,14 +164,7 @@ const BuyerSettings = () => {
   if (error) return <ErrorState message={error} onRetry={loadData} />;
 
   return (
-    <div className="bs-page">
-      <div className="bs-header">
-        <button className="bs-back-btn" onClick={() => navigate(-1)}>
-          <span className="material-symbols-outlined">arrow_back</span>
-        </button>
-        <h1 className="bs-title">Configuración</h1>
-      </div>
-
+    <div className="bs-container">
       {msg && (
         <div className={`bs-toast bs-toast--${msg.type}`}>
           <span className="material-symbols-outlined">
@@ -183,192 +174,141 @@ const BuyerSettings = () => {
         </div>
       )}
 
-      <div className="bs-grid">
-        <div className="bs-card">
-          <h2 className="bs-card-title">
+      <div className="bs-panels">
+        <div className="bs-panel">
+          <div className="bs-panel-header">
             <span className="material-symbols-outlined">person</span>
-            Información Personal
-          </h2>
+            <h3>Información Personal</h3>
+          </div>
           <form className="bs-form" onSubmit={handleProfileSubmit}>
             <div className="bs-field-row">
-              <div className="bs-field">
+              <div className="bs-field-col">
                 <label className="bs-label">Nombre</label>
-                <input
-                  className="bs-input"
-                  value={profileForm.name}
-                  onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
-                />
+                <input className="bs-input" value={profileForm.name} onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))} />
               </div>
-              <div className="bs-field">
+              <div className="bs-field-col">
                 <label className="bs-label">Apellido</label>
-                <input
-                  className="bs-input"
-                  value={profileForm.lastname}
-                  onChange={(e) => setProfileForm((p) => ({ ...p, lastname: e.target.value }))}
-                />
+                <input className="bs-input" value={profileForm.lastname} onChange={(e) => setProfileForm((p) => ({ ...p, lastname: e.target.value }))} />
               </div>
             </div>
-            <div className="bs-field">
+            <div className="bs-field-col">
               <label className="bs-label">Email</label>
-              <input
-                className="bs-input"
-                type="email"
-                value={profileForm.email}
-                onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))}
-              />
+              <input className="bs-input" type="email" value={profileForm.email} onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))} />
             </div>
             <div className="bs-field-row">
-              <div className="bs-field">
+              <div className="bs-field-col">
                 <label className="bs-label">Teléfono</label>
-                <input
-                  className="bs-input"
-                  value={profileForm.phone}
-                  onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
-                />
+                <input className="bs-input" value={profileForm.phone} onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))} />
               </div>
-              <div className="bs-field">
+              <div className="bs-field-col">
                 <label className="bs-label">CI</label>
                 <input className="bs-input" value={profile?.ci || ""} disabled />
               </div>
             </div>
-            <div className="bs-field">
+            <div className="bs-field-col">
               <label className="bs-label">Dirección</label>
-              <textarea
-                className="bs-input bs-textarea"
-                value={profileForm.address}
-                onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))}
-              />
+              <textarea className="bs-input bs-textarea" value={profileForm.address} onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))} />
             </div>
-            <button className="bs-btn bs-btn-primary" disabled={saving}>
-              {saving ? "Guardando..." : "Guardar Cambios"}
-            </button>
+            <div className="bs-submit-row">
+              <button className="bs-btn bs-btn-primary" disabled={saving}>
+                <span className="material-symbols-outlined">save</span>
+                {saving ? "Guardando..." : "Guardar Cambios"}
+              </button>
+            </div>
           </form>
         </div>
 
-        <div className="bs-card">
-          <h2 className="bs-card-title">
+        <div className="bs-panel">
+          <div className="bs-panel-header">
             <span className="material-symbols-outlined">lock</span>
-            Cambiar Contraseña
-          </h2>
+            <h3>Cambiar Contraseña</h3>
+          </div>
           <form className="bs-form" onSubmit={handlePasswordSubmit}>
-            <div className="bs-field">
-              <label className="bs-label">Contraseña Actual</label>
-              <input
-                className="bs-input"
-                type="password"
-                value={pwForm.current_password}
-                onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))}
-              />
-            </div>
             <div className="bs-field-row">
-              <div className="bs-field">
-                <label className="bs-label">Nueva Contraseña</label>
-                <input
-                  className="bs-input"
-                  type="password"
-                  value={pwForm.new_password}
-                  onChange={(e) => setPwForm((p) => ({ ...p, new_password: e.target.value }))}
-                />
+              <div className="bs-field-col">
+                <label className="bs-label">Contraseña Actual</label>
+                <input className="bs-input" type="password" value={pwForm.current_password} onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))} />
               </div>
-              <div className="bs-field">
-                <label className="bs-label">Confirmar</label>
-                <input
-                  className="bs-input"
-                  type="password"
-                  value={pwForm.confirm_password}
-                  onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))}
-                />
+              <div className="bs-field-col">
+                <label className="bs-label">Nueva Contraseña</label>
+                <input className="bs-input" type="password" value={pwForm.new_password} onChange={(e) => setPwForm((p) => ({ ...p, new_password: e.target.value }))} />
               </div>
             </div>
-            <button className="bs-btn bs-btn-primary" disabled={saving}>
-              {saving ? "Guardando..." : "Actualizar Contraseña"}
-            </button>
+            <div className="bs-field-col">
+              <label className="bs-label">Confirmar</label>
+              <input className="bs-input" type="password" value={pwForm.confirm_password} onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))} />
+            </div>
+            <div className="bs-submit-row">
+              <button className="bs-btn bs-btn-primary" disabled={saving}>
+                <span className="material-symbols-outlined">lock_reset</span>
+                {saving ? "Guardando..." : "Actualizar Contraseña"}
+              </button>
+            </div>
           </form>
         </div>
 
-        <div className="bs-card">
-          <h2 className="bs-card-title">
+        <div className="bs-panel">
+          <div className="bs-panel-header">
             <span className="material-symbols-outlined">directions_car</span>
-            Mis Vehículos
-          </h2>
-
-          {vehicles.length > 0 ? (
-            <div className="bs-vehicle-list">
-              {vehicles.map((v) => (
-                <div key={v.id} className="bs-vehicle-item">
-                  <div className="bs-vehicle-info">
-                    <strong>{v.brand} {v.model}</strong>
-                    <span>Placa: {v.plate} · Año: {v.year}</span>
+            <h3>Mis Vehículos</h3>
+          </div>
+          <div className="bs-form">
+            {vehicles.length > 0 ? (
+              <div className="bs-vehicle-list">
+                {vehicles.map((v) => (
+                  <div key={v.id} className="bs-vehicle-item">
+                    <div className="bs-vehicle-info">
+                      <strong>{v.brand} {v.model}</strong>
+                      <span>Placa: {v.plate} · Año: {v.year}</span>
+                    </div>
+                    <button className="bs-btn bs-btn-danger-sm" onClick={() => handleDeleteVehicle(v.id)}>
+                      <span className="material-symbols-outlined">delete</span>
+                    </button>
                   </div>
-                  <button
-                    className="bs-btn bs-btn-danger-sm"
-                    onClick={() => handleDeleteVehicle(v.id)}
-                  >
-                    <span className="material-symbols-outlined">delete</span>
-                  </button>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="bs-empty">No tienes vehículos registrados.</p>
-          )}
-
-          <h3 className="bs-subtitle">Agregar Vehículo</h3>
-          <form className="bs-form" onSubmit={handleVehicleSubmit}>
-            <div className="bs-field">
-              <label className="bs-label">Placa</label>
-              <input
-                className="bs-input"
-                placeholder="ABC1234"
-                value={vehicleForm.plate}
-                onChange={(e) => setVehicleForm((p) => ({ ...p, plate: e.target.value }))}
-              />
-            </div>
-            <div className="bs-field-row">
-              <div className="bs-field">
-                <label className="bs-label">Año</label>
-                <input
-                  className="bs-input"
-                  type="number"
-                  min="1990"
-                  max="2030"
-                  placeholder="2024"
-                  value={vehicleForm.year}
-                  onChange={(e) => setVehicleForm((p) => ({ ...p, year: e.target.value }))}
-                />
+                ))}
               </div>
-              <div className="bs-field">
-                <label className="bs-label">Marca</label>
-                <select
-                  className="bs-input"
-                  value={vehicleForm.id_brand}
-                  onChange={handleBrandChange}
-                >
+            ) : (
+              <p className="bs-empty">No tienes vehículos registrados.</p>
+            )}
+
+            <h4 className="bs-subtitle">Agregar Vehículo</h4>
+            <form onSubmit={handleVehicleSubmit} className="bs-form-inner">
+              <div className="bs-field-col">
+                <label className="bs-label">Placa</label>
+                <input className="bs-input" placeholder="ABC1234" value={vehicleForm.plate} onChange={(e) => setVehicleForm((p) => ({ ...p, plate: e.target.value }))} />
+              </div>
+              <div className="bs-field-row">
+                <div className="bs-field-col">
+                  <label className="bs-label">Año</label>
+                  <input className="bs-input" type="number" min="1990" max="2030" placeholder="2024" value={vehicleForm.year} onChange={(e) => setVehicleForm((p) => ({ ...p, year: e.target.value }))} />
+                </div>
+                <div className="bs-field-col">
+                  <label className="bs-label">Marca</label>
+                  <select className="bs-input" value={vehicleForm.id_brand} onChange={handleBrandChange}>
+                    <option value="">Seleccionar</option>
+                    {brands.map((b) => (
+                      <option key={b.id} value={b.id}>{b.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="bs-field-col">
+                <label className="bs-label">Modelo</label>
+                <select className="bs-input" value={vehicleForm.id_model} onChange={(e) => setVehicleForm((p) => ({ ...p, id_model: e.target.value }))} disabled={!vehicleForm.id_brand}>
                   <option value="">Seleccionar</option>
-                  {brands.map((b) => (
-                    <option key={b.id} value={b.id}>{b.name}</option>
+                  {models.map((m) => (
+                    <option key={m.id} value={m.id}>{m.name}</option>
                   ))}
                 </select>
               </div>
-            </div>
-            <div className="bs-field">
-              <label className="bs-label">Modelo</label>
-              <select
-                className="bs-input"
-                value={vehicleForm.id_model}
-                onChange={(e) => setVehicleForm((p) => ({ ...p, id_model: e.target.value }))}
-                disabled={!vehicleForm.id_brand}
-              >
-                <option value="">Seleccionar</option>
-                {models.map((m) => (
-                  <option key={m.id} value={m.id}>{m.name}</option>
-                ))}
-              </select>
-            </div>
-            <button className="bs-btn bs-btn-primary" disabled={saving}>
-              {saving ? "Guardando..." : "Agregar Vehículo"}
-            </button>
-          </form>
+              <div className="bs-submit-row">
+                <button className="bs-btn bs-btn-primary" disabled={saving}>
+                  <span className="material-symbols-outlined">add</span>
+                  {saving ? "Guardando..." : "Agregar Vehículo"}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
     </div>

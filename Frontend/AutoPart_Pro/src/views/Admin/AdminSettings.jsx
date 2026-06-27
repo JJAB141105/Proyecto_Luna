@@ -1,0 +1,220 @@
+import { useState, useEffect, useCallback } from "react";
+import { get, post } from "../../config/api";
+import LoadingState from "../../components/LoadingState/LoadingState";
+import ErrorState from "../../components/ErrorState/ErrorState";
+import "./AdminSettings.css";
+
+const AdminSettings = () => {
+  const userId = localStorage.getItem("user_id");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [profileForm, setProfileForm] = useState({
+    name: "", lastname: "", email: "", phone: "", address: "",
+  });
+  const [pwForm, setPwForm] = useState({
+    current_password: "", new_password: "", confirm_password: "",
+  });
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await get("admin_settings", { action: "get_settings", user_id: userId });
+      const p = res.data;
+      setProfile(p);
+      setProfileForm({
+        name: p.name || "",
+        lastname: p.lastname || "",
+        email: p.email || "",
+        phone: p.phone || "",
+        address: p.address || "",
+      });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [userId]);
+
+  useEffect(() => { loadData(); }, [loadData]);
+
+  const handleProfileSubmit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setMsg(null);
+    try {
+      await post("admin_settings", {
+        action: "update_profile",
+        user_id: userId,
+        ...profileForm,
+      });
+      setMsg({ type: "success", text: "Perfil actualizado correctamente." });
+      loadData();
+    } catch (err) {
+      setMsg({ type: "error", text: err.message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handlePasswordSubmit = async (e) => {
+    e.preventDefault();
+    setMsg(null);
+    if (pwForm.new_password !== pwForm.confirm_password) {
+      setMsg({ type: "error", text: "Las contraseñas nuevas no coinciden." });
+      return;
+    }
+    if (pwForm.new_password.length < 6) {
+      setMsg({ type: "error", text: "La contraseña debe tener al menos 6 caracteres." });
+      return;
+    }
+    setSaving(true);
+    try {
+      await post("admin_settings", {
+        action: "change_password",
+        user_id: userId,
+        current_password: pwForm.current_password,
+        new_password: pwForm.new_password,
+      });
+      setMsg({ type: "success", text: "Contraseña actualizada correctamente." });
+      setPwForm({ current_password: "", new_password: "", confirm_password: "" });
+    } catch (err) {
+      setMsg({ type: "error", text: err.message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <LoadingState message="Cargando configuración..." />;
+  if (error) return <ErrorState message={error} onRetry={loadData} />;
+
+  return (
+    <div className="as-container">
+      {msg && (
+        <div className={`as-toast as-toast--${msg.type}`}>
+          <span className="material-symbols-outlined">
+            {msg.type === "success" ? "check_circle" : "error"}
+          </span>
+          {msg.text}
+        </div>
+      )}
+
+      <div className="as-panels">
+        <div className="as-panel">
+          <div className="as-panel-header">
+            <span className="material-symbols-outlined">person</span>
+            <h3>Perfil</h3>
+          </div>
+          <form onSubmit={handleProfileSubmit} className="as-form">
+            <div className="as-field-row">
+              <div className="as-field-col">
+                <label className="as-label">Nombre</label>
+                <input
+                  className="as-input"
+                  value={profileForm.name}
+                  onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
+                />
+              </div>
+              <div className="as-field-col">
+                <label className="as-label">Apellido</label>
+                <input
+                  className="as-input"
+                  value={profileForm.lastname}
+                  onChange={(e) => setProfileForm((p) => ({ ...p, lastname: e.target.value }))}
+                />
+              </div>
+            </div>
+            <div className="as-field-row">
+              <div className="as-field-col">
+                <label className="as-label">Correo Electrónico</label>
+                <input
+                  className="as-input"
+                  type="email"
+                  value={profileForm.email}
+                  onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))}
+                />
+              </div>
+              <div className="as-field-col">
+                <label className="as-label">Teléfono</label>
+                <input
+                  className="as-input"
+                  value={profileForm.phone}
+                  onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
+                />
+              </div>
+            </div>
+            <div className="as-field-row">
+              <div className="as-field-col">
+                <label className="as-label">Dirección</label>
+                <textarea
+                  className="as-textarea"
+                  value={profileForm.address}
+                  onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))}
+                />
+              </div>
+              <div className="as-field-col">
+                <label className="as-label">Cédula / RIF</label>
+                <input className="as-input" value={profile?.ci || ""} disabled />
+              </div>
+            </div>
+            <div className="as-submit-row">
+              <button type="submit" className="as-btn" disabled={saving}>
+                <span className="material-symbols-outlined">save</span>
+                {saving ? "Guardando..." : "Guardar Cambios"}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div className="as-panel">
+          <div className="as-panel-header">
+            <span className="material-symbols-outlined">lock</span>
+            <h3>Cambiar Contraseña</h3>
+          </div>
+          <form onSubmit={handlePasswordSubmit} className="as-form">
+            <div className="as-field-row">
+              <div className="as-field-col">
+                <label className="as-label">Contraseña Actual</label>
+                <input
+                  className="as-input"
+                  type="password"
+                  value={pwForm.current_password}
+                  onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))}
+                />
+              </div>
+              <div className="as-field-col">
+                <label className="as-label">Nueva Contraseña</label>
+                <input
+                  className="as-input"
+                  type="password"
+                  value={pwForm.new_password}
+                  onChange={(e) => setPwForm((p) => ({ ...p, new_password: e.target.value }))}
+                />
+              </div>
+            </div>
+            <div className="as-field-vert">
+              <label className="as-label">Confirmar</label>
+              <input
+                className="as-input"
+                type="password"
+                value={pwForm.confirm_password}
+                onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))}
+              />
+            </div>
+            <div className="as-submit-row">
+              <button type="submit" className="as-btn" disabled={saving}>
+                <span className="material-symbols-outlined">lock_reset</span>
+                {saving ? "Guardando..." : "Actualizar Contraseña"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdminSettings;

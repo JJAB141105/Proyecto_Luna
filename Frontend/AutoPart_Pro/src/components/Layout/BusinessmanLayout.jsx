@@ -28,11 +28,7 @@ const BusinessmanLayout = ({ children }) => {
         <div className="ds-sidebar-header">
           <div className="ds-sidebar-brand">AutoParts Pro</div>
           <div className="ds-sidebar-user">
-            <div className="ds-sidebar-avatar" style={{
-              width: 40, height: 40, borderRadius: "9999px", background: "#fd651e",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              color: "#fff", fontWeight: 700, fontSize: 16, flexShrink: 0,
-            }}>
+            <div className="ds-sidebar-avatar">
               {profile?.name?.charAt(0)?.toUpperCase() || "S"}
             </div>
             <div className="ds-sidebar-user-text">
@@ -65,9 +61,10 @@ const BusinessmanLayout = ({ children }) => {
             )
           )}
         </nav>
+
       </aside>
 
-      <div className="ds-main" style={{ overflow: "auto" }}>
+      <div className="ds-main">
         <div className="ds-content">
           {children}
         </div>

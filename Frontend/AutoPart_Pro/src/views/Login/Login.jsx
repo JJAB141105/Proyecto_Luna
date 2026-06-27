@@ -25,7 +25,7 @@ const Login = () => {
       const destination = DASHBOARD_PATHS[data.user_type] || "/";
       navigate(destination, { replace: true });
     } catch (error) {
-      setErrorMensaje("Error de conexión con el servidor.");
+      setErrorMensaje(error.message || "Error de conexión con el servidor.");
     } finally {
       setLoading(false);
     }

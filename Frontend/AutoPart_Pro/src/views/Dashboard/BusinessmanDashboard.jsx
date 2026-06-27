@@ -5,6 +5,37 @@ import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import "./Dashboard.css";
 
+const renderStars = (rating) => {
+  const num = parseFloat(rating) || 0;
+  const full = Math.floor(num);
+  const half = num % 1 >= 0.5 ? 1 : 0;
+  const empty = 5 - full - half;
+  return (
+    <>
+      {Array.from({ length: full }, (_, i) => (
+        <span key={`f${i}`} className="material-symbols-outlined ds-star-filled">star</span>
+      ))}
+      {half === 1 && <span className="material-symbols-outlined ds-star-filled">star_half</span>}
+      {Array.from({ length: empty }, (_, i) => (
+        <span key={`e${i}`} className="material-symbols-outlined ds-star-empty">star</span>
+      ))}
+    </>
+  );
+};
+
+const timeAgo = (dateStr) => {
+  if (!dateStr) return "";
+  const now = new Date();
+  const date = new Date(dateStr);
+  const diffMs = now - date;
+  const diffDays = Math.floor(diffMs / 86400000);
+  if (diffDays === 0) return "Hoy";
+  if (diffDays === 1) return "Ayer";
+  if (diffDays < 7) return `hace ${diffDays} días`;
+  if (diffDays < 30) return `hace ${Math.floor(diffDays / 7)} semanas`;
+  return `hace ${Math.floor(diffDays / 30)} meses`;
+};
+
 const BusinessmanDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -32,37 +63,6 @@ const BusinessmanDashboard = () => {
   useEffect(() => {
     fetchDashboard();
   }, [userId]);
-
-  const timeAgo = (dateStr) => {
-    if (!dateStr) return "";
-    const now = new Date();
-    const date = new Date(dateStr);
-    const diffMs = now - date;
-    const diffDays = Math.floor(diffMs / 86400000);
-    if (diffDays === 0) return "Hoy";
-    if (diffDays === 1) return "Ayer";
-    if (diffDays < 7) return `hace ${diffDays} días`;
-    if (diffDays < 30) return `hace ${Math.floor(diffDays / 7)} semanas`;
-    return `hace ${Math.floor(diffDays / 30)} meses`;
-  };
-
-  const renderStars = (rating) => {
-    const num = parseFloat(rating) || 0;
-    const full = Math.floor(num);
-    const half = num % 1 >= 0.5 ? 1 : 0;
-    const empty = 5 - full - half;
-    return (
-      <>
-        {Array.from({ length: full }, (_, i) => (
-          <span key={`f${i}`} className="material-symbols-outlined" style={{ fontSize: 18, color: "#fd651e", fontVariationSettings: "'FILL' 1" }}>star</span>
-        ))}
-        {half === 1 && <span className="material-symbols-outlined" style={{ fontSize: 18, color: "#fd651e", fontVariationSettings: "'FILL' 1" }}>star_half</span>}
-        {Array.from({ length: empty }, (_, i) => (
-          <span key={`e${i}`} className="material-symbols-outlined" style={{ fontSize: 18 }}>star</span>
-        ))}
-      </>
-    );
-  };
 
   if (loading) return <LoadingState message="Cargando panel del vendedor..." />;
   if (error) return <ErrorState message={error} onRetry={fetchDashboard} />;
@@ -124,7 +124,7 @@ const BusinessmanDashboard = () => {
         <div className="ds-panel">
           <div className="ds-panel-header">
             <h3 className="ds-panel-title">
-              <span className="material-symbols-outlined" style={{ fontSize: 22, verticalAlign: "middle", marginRight: 8, color: "#a73a00" }}>reviews</span>
+              <span className="material-symbols-outlined">reviews</span>
               Reseñas Recientes
             </h3>
           </div>
@@ -143,21 +143,19 @@ const BusinessmanDashboard = () => {
                       </div>
                     </div>
                   </div>
-                  <p className="ds-review-text" style={{ fontSize: 12, color: "#45464d", marginBottom: 4 }}>
+                  <p className="ds-review-text">
                     en <strong>{review.replacement_name}</strong>
                   </p>
                   <p className="ds-review-text">&quot;{review.message}&quot;</p>
                 </div>
               ))
             ) : (
-              <p style={{ textAlign: "center", padding: 24, color: "#45464d" }}>
-                No hay reseñas todavía.
-              </p>
+              <p className="ds-empty-cell">No hay reseñas todavía.</p>
             )}
           </div>
           <div className="ds-panel-footer">
             <Link to="/dashboard/vendedor/reviews" className="ds-action-btn" style={{ width: "100%", justifyContent: "center" }}>
-              <span className="material-symbols-outlined" style={{ fontSize: 18 }}>grade</span>
+              <span className="material-symbols-outlined">grade</span>
               Ver todas las reseñas
             </Link>
           </div>
@@ -166,7 +164,7 @@ const BusinessmanDashboard = () => {
         <div className="ds-panel">
           <div className="ds-panel-header">
             <h3 className="ds-panel-title">
-              <span className="material-symbols-outlined" style={{ fontSize: 22, verticalAlign: "middle", marginRight: 8, color: "#a73a00" }}>emoji_events</span>
+              <span className="material-symbols-outlined">emoji_events</span>
               Piezas Mejor Calificadas
             </h3>
           </div>
@@ -187,14 +185,12 @@ const BusinessmanDashboard = () => {
                 </div>
               ))
             ) : (
-              <p style={{ textAlign: "center", padding: 24, color: "#45464d" }}>
-                Sin calificaciones todavía.
-              </p>
+              <p className="ds-empty-cell">Sin calificaciones todavía.</p>
             )}
           </div>
           <div className="ds-panel-footer">
             <Link to="/dashboard/vendedor/inventario" className="ds-action-btn" style={{ width: "100%", justifyContent: "center" }}>
-              <span className="material-symbols-outlined" style={{ fontSize: 18 }}>inventory_2</span>
+              <span className="material-symbols-outlined">inventory_2</span>
               Ir a Inventario
             </Link>
           </div>

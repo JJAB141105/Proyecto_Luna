@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/Layout/Layout";
 import BusinessmanLayout from "./components/Layout/BusinessmanLayout";
+import BuyerLayout from "./components/Layout/BuyerLayout";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 import Login from "./views/Login/Login.jsx";
 import Register from "./views/Register/Register.jsx";
@@ -13,6 +14,7 @@ import CustomerReviews from "./views/Dashboard/CustomerReviews.jsx";
 import Inventory from "./views/Dashboard/Inventory.jsx";
 import BusinessmanSettings from "./views/Dashboard/BusinessmanSettings.jsx";
 import AdminDashboard from "./views/Admin/AdminDashboard.jsx";
+import AdminSettings from "./views/Admin/AdminSettings.jsx";
 
 const App = () => {
   return (
@@ -24,18 +26,10 @@ const App = () => {
         <Route path="/search" element={<SearchResults />} />
         <Route path="/pieza/:id" element={<ProductDetail />} />
         <Route
-          path="/dashboard/comprador"
-          element={
-            <ProtectedRoute allowedRole="buyer">
-              <Home />
-            </ProtectedRoute>
-          }
-        />
-        <Route
           path="/ajustes/comprador"
           element={
             <ProtectedRoute allowedRole="buyer">
-              <BuyerSettings />
+              <BuyerLayout><BuyerSettings /></BuyerLayout>
             </ProtectedRoute>
           }
         />
@@ -76,6 +70,14 @@ const App = () => {
           element={
             <ProtectedRoute allowedRole="admin">
               <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/admin/configuracion"
+          element={
+            <ProtectedRoute allowedRole="admin">
+              <AdminSettings />
             </ProtectedRoute>
           }
         />

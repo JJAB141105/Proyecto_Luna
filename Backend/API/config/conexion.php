@@ -13,5 +13,8 @@ try {
     // echo "conectado";
     
 } catch (PDOException $e) {
-    die("Error en la conexión: " . $e->getMessage());
+    header("Content-Type: application/json; charset=UTF-8");
+    http_response_code(500);
+    echo json_encode(['status' => 'error', 'message' => 'Error de conexión con la base de datos: ' . $e->getMessage()]);
+    exit();
 }

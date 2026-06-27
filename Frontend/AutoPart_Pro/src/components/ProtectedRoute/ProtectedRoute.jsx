@@ -1,7 +1,7 @@
 import { Navigate } from "react-router-dom";
 
 const DASHBOARD_PATHS = {
-  buyer: "/dashboard/comprador",
+  buyer: "/",
   businessman: "/dashboard/vendedor",
   admin: "/dashboard/admin",
 };

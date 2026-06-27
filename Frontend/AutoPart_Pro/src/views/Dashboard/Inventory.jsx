@@ -108,13 +108,8 @@ const Inventory = () => {
   return (
     <>
       {msg && (
-        <div style={{
-          padding: "12px 16px", borderRadius: 6, marginBottom: 16, fontWeight: 500,
-          background: msg.type === "success" ? "#f0fdf4" : "#fef2f2",
-          color: msg.type === "success" ? "#166534" : "#991b1b",
-          border: `1px solid ${msg.type === "success" ? "#bbf7d0" : "#fecaca"}`,
-        }}>
-          <span className="material-symbols-outlined" style={{ fontSize: 18, verticalAlign: "middle", marginRight: 8 }}>
+        <div className={`ds-toast ds-toast--${msg.type}`}>
+          <span className="material-symbols-outlined">
             {msg.type === "success" ? "check_circle" : "error"}
           </span>
           {msg.text}
@@ -122,20 +117,17 @@ const Inventory = () => {
       )}
 
       {showAdd && (
-        <div className="ds-panel" style={{ marginBottom: 24, height: "auto" }}>
-          <h3 className="ds-panel-title" style={{ fontSize: 18, marginBottom: 16 }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 22, verticalAlign: "middle", marginRight: 8, color: "#a73a00" }}>add_circle</span>
-            Agregar Pieza al Catálogo
-          </h3>
-          <form onSubmit={handleAdd} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            <div>
-              <label style={{ display: "block", fontSize: 14, fontWeight: 500, marginBottom: 6, color: "#45464d" }}>Repuesto</label>
-              <select
-                className="bs-input"
-                value={addForm.id_replacement}
-                onChange={(e) => setAddForm((f) => ({ ...f, id_replacement: e.target.value }))}
-                style={{ width: "100%", padding: "10px 12px", border: "1px solid #d1d5db", borderRadius: 6, fontSize: 14, fontFamily: "inherit" }}
-              >
+        <div className="ds-panel" style={{ marginBottom: 24 }}>
+          <div className="ds-panel-header">
+            <h3 className="ds-panel-title">
+              <span className="material-symbols-outlined">add_circle</span>
+              Agregar Pieza al Catálogo
+            </h3>
+          </div>
+          <form onSubmit={handleAdd} className="bms-form">
+            <div className="bms-field-vert">
+              <label className="bms-label">Repuesto</label>
+              <select className="bms-input" value={addForm.id_replacement} onChange={(e) => setAddForm((f) => ({ ...f, id_replacement: e.target.value }))}>
                 <option value="">Selecciona un repuesto...</option>
                 {available.map((r) => (
                   <option key={r.id} value={r.id}>{r.name} ({r.brand || "—"} - {r.category || "—"})</option>
@@ -143,23 +135,12 @@ const Inventory = () => {
               </select>
             </div>
             <div style={{ maxWidth: 200 }}>
-              <label style={{ display: "block", fontSize: 14, fontWeight: 500, marginBottom: 6, color: "#45464d" }}>Precio ($)</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0.01"
-                placeholder="0.00"
-                value={addForm.price}
-                onChange={(e) => setAddForm((f) => ({ ...f, price: e.target.value }))}
-                style={{ width: "100%", padding: "10px 12px", border: "1px solid #d1d5db", borderRadius: 6, fontSize: 14, fontFamily: "inherit" }}
-              />
+              <label className="bms-label">Precio ($)</label>
+              <input className="bms-input" type="number" step="0.01" min="0.01" placeholder="0.00" value={addForm.price} onChange={(e) => setAddForm((f) => ({ ...f, price: e.target.value }))} />
             </div>
-            <div>
-              <button
-                type="submit"
-                className="ds-action-btn"
-              >
-                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>check</span>
+            <div className="bms-submit-row">
+              <button type="submit" className="ds-action-btn">
+                <span className="material-symbols-outlined">check</span>
                 Agregar al Catálogo
               </button>
             </div>
@@ -167,21 +148,18 @@ const Inventory = () => {
         </div>
       )}
 
-      <div className="ds-panel" style={{ height: "auto" }}>
+      <div className="ds-panel">
         <div className="ds-panel-header">
           <h3 className="ds-panel-title">
-            <span className="material-symbols-outlined" style={{ fontSize: 22, verticalAlign: "middle", marginRight: 8, color: "#a73a00" }}>inventory_2</span>
+            <span className="material-symbols-outlined">inventory_2</span>
             Tu Catálogo ({meta.total} piezas)
           </h3>
-          <button
-            className="ds-action-btn"
-            onClick={() => setShowAdd(!showAdd)}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>add</span>
+          <button className="ds-action-btn" onClick={() => setShowAdd(!showAdd)}>
+            <span className="material-symbols-outlined">add</span>
             {showAdd ? "Cancelar" : "Agregar Pieza"}
           </button>
         </div>
-        <div className="ds-table-scroll" style={{ flex: "none" }}>
+        <div className="ds-table-scroll">
           <table className="ds-table">
             <thead>
               <tr>
@@ -190,7 +168,7 @@ const Inventory = () => {
                 <th>Categoría</th>
                 <th>Precio</th>
                 <th>Calificación</th>
-                <th style={{ textAlign: "center" }}>Acciones</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -209,15 +187,8 @@ const Inventory = () => {
                     <td>{item.category || "—"}</td>
                     <td className="ds-table-price">
                       {editId === item.id ? (
-                        <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                          <input
-                            type="number"
-                            step="0.01"
-                            min="0.01"
-                            value={editPrice}
-                            onChange={(e) => setEditPrice(e.target.value)}
-                            style={{ width: 80, padding: "4px 8px", border: "1px solid #d1d5db", borderRadius: 4, fontSize: 14, fontFamily: "inherit" }}
-                          />
+                        <div style={{ display: "flex", gap: 4, alignItems: "center", justifyContent: "center" }}>
+                          <input className="bms-input" type="number" step="0.01" min="0.01" value={editPrice} onChange={(e) => setEditPrice(e.target.value)} style={{ width: 80 }} />
                           <button onClick={() => handleUpdate(item.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#16a34a", padding: 4 }}>
                             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>check</span>
                           </button>
@@ -231,13 +202,13 @@ const Inventory = () => {
                     </td>
                     <td>
                       {item.rating > 0 ? (
-                        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                          <span className="material-symbols-outlined" style={{ fontSize: 16, color: "#fd651e", fontVariationSettings: "'FILL' 1" }}>star</span>
+                        <div style={{ display: "flex", alignItems: "center", gap: 4, justifyContent: "center" }}>
+                          <span className="material-symbols-outlined ds-star-filled" style={{ fontSize: 16 }}>star</span>
                           {item.rating.toFixed(1)} ({item.reviews})
                         </div>
                       ) : "—"}
                     </td>
-                    <td style={{ textAlign: "center" }}>
+                    <td>
                       <div style={{ display: "flex", gap: 4, justifyContent: "center" }}>
                         <button
                           onClick={() => { setEditId(item.id); setEditPrice(String(item.price)); }}
@@ -259,9 +230,7 @@ const Inventory = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: "center", padding: "40px 0", color: "#45464d" }}>
-                    No tienes piezas publicadas en el catálogo todavía.
-                  </td>
+                  <td colSpan={6} className="ds-empty-cell">No tienes piezas publicadas en el catálogo todavía.</td>
                 </tr>
               )}
             </tbody>
@@ -269,7 +238,9 @@ const Inventory = () => {
         </div>
 
         {catalog.length > 0 && (
-          <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+          <div style={{ padding: "12px 20px", borderTop: "1px solid var(--color-border)" }}>
+            <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+          </div>
         )}
       </div>
     </>
