@@ -38,6 +38,17 @@ class Auth {
 
     public static function getTokenFromRequest(): ?string {
         $header = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+        
+        if (empty($header) && function_exists('getallheaders')) {
+            $headers = getallheaders();
+            foreach ($headers as $name => $value) {
+                if (strtolower($name) === 'authorization') {
+                    $header = $value;
+                    break;
+                }
+            }
+        }
+
         if (preg_match('/^Bearer\s+(.+)$/i', $header, $matches)) {
             return $matches[1];
         }

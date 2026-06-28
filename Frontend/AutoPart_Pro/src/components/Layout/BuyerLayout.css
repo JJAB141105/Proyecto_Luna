@@ -70,7 +70,6 @@
   flex: 1;
   padding: 12px 8px;
   display: flex;
-  align-items: center;
   flex-direction: column;
   gap: 2px;
 }
@@ -92,6 +91,7 @@
   font-family: inherit;
   transition: background 0.15s, color 0.15s;
   text-decoration: none;
+  box-sizing: border-box;
 }
 
 .ad-sidebar-link:hover {

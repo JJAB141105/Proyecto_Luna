@@ -69,7 +69,7 @@ const CustomerReviews = () => {
     }
   };
 
-  useEffect(() => { fetchReviews(); }, [userId]);
+  useEffect(() => { fetchReviews(); }, []);
 
   if (loading) return <LoadingState message="Cargando reseñas..." />;
   if (error) return <ErrorState message={error} onRetry={fetchReviews} />;

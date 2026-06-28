@@ -147,6 +147,7 @@ const AdminReplacementTab = () => {
               <div className="adt-field">
                 <label className="adt-label">Nombre del Repuesto *</label>
                 <input className="adt-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+                <span className="adt-hint">Nombre descriptivo del repuesto genérico (ej. Pastillas de freno).</span>
               </div>
               <div className="adt-row-3">
                 <div className="adt-field">
@@ -155,6 +156,7 @@ const AdminReplacementTab = () => {
                     <option value="">Sin marca</option>
                     {brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                   </select>
+                  <span className="adt-hint">Marca fabricante.</span>
                 </div>
                 <div className="adt-field">
                   <label className="adt-label">Categoría</label>
@@ -162,6 +164,7 @@ const AdminReplacementTab = () => {
                     <option value="">Sin categoría</option>
                     {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
+                  <span className="adt-hint">Función técnica.</span>
                 </div>
                 <div className="adt-field">
                   <label className="adt-label">Criticidad</label>
@@ -169,11 +172,13 @@ const AdminReplacementTab = () => {
                     <option value="">Sin criticidad</option>
                     {criticalities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
+                  <span className="adt-hint">Nivel de importancia.</span>
                 </div>
               </div>
               <div className="adt-field">
                 <label className="adt-label">Descripción</label>
                 <textarea className="adt-input adt-textarea" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} />
+                <span className="adt-hint">Detalles técnicos del repuesto o notas de compatibilidad general.</span>
               </div>
               <div className="adt-form-actions">
                 <button type="button" className="adt-btn adt-btn-secondary" onClick={() => setShowForm(false)}>Cancelar</button>

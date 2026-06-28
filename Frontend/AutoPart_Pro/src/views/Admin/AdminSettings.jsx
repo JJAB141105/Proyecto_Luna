@@ -114,6 +114,7 @@ const AdminSettings = () => {
                   value={profileForm.name}
                   onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
                 />
+                <span className="field-hint">Ingresa tu primer nombre legal.</span>
               </div>
               <div className="as-field-col">
                 <label className="as-label">Apellido</label>
@@ -122,6 +123,7 @@ const AdminSettings = () => {
                   value={profileForm.lastname}
                   onChange={(e) => setProfileForm((p) => ({ ...p, lastname: e.target.value }))}
                 />
+                <span className="field-hint">Ingresa tus apellidos completos.</span>
               </div>
             </div>
             <div className="as-field-row">
@@ -133,6 +135,7 @@ const AdminSettings = () => {
                   value={profileForm.email}
                   onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))}
                 />
+                <span className="field-hint">Dirección de correo principal para administración.</span>
               </div>
               <div className="as-field-col">
                 <label className="as-label">Teléfono</label>
@@ -141,21 +144,22 @@ const AdminSettings = () => {
                   value={profileForm.phone}
                   onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
                 />
+                <span className="field-hint">Ej: 0412-1234567.</span>
               </div>
             </div>
-            <div className="as-field-row">
-              <div className="as-field-col">
-                <label className="as-label">Dirección</label>
-                <textarea
-                  className="as-textarea"
-                  value={profileForm.address}
-                  onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))}
-                />
-              </div>
-              <div className="as-field-col">
-                <label className="as-label">Cédula / RIF</label>
-                <input className="as-input" value={profile?.ci || ""} disabled />
-              </div>
+            <div className="as-field-vert">
+              <label className="as-label">Cédula / RIF</label>
+              <input className="as-input" value={profile?.ci || ""} disabled />
+              <span className="field-hint">Documento de identidad nacional (campo bloqueado).</span>
+            </div>
+            <div className="as-field-vert">
+              <label className="as-label">Dirección</label>
+              <textarea
+                className="as-textarea"
+                value={profileForm.address}
+                onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))}
+              />
+              <span className="field-hint">Dirección residencial o de oficina del administrador.</span>
             </div>
             <div className="as-submit-row">
               <button type="submit" className="as-btn" disabled={saving}>
@@ -172,16 +176,17 @@ const AdminSettings = () => {
             <h3>Cambiar Contraseña</h3>
           </div>
           <form onSubmit={handlePasswordSubmit} className="as-form">
+            <div className="as-field-vert">
+              <label className="as-label">Contraseña Actual</label>
+              <input
+                className="as-input"
+                type="password"
+                value={pwForm.current_password}
+                onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))}
+              />
+              <span className="field-hint">Introduce tu contraseña actual para confirmar tu identidad.</span>
+            </div>
             <div className="as-field-row">
-              <div className="as-field-col">
-                <label className="as-label">Contraseña Actual</label>
-                <input
-                  className="as-input"
-                  type="password"
-                  value={pwForm.current_password}
-                  onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))}
-                />
-              </div>
               <div className="as-field-col">
                 <label className="as-label">Nueva Contraseña</label>
                 <input
@@ -190,16 +195,18 @@ const AdminSettings = () => {
                   value={pwForm.new_password}
                   onChange={(e) => setPwForm((p) => ({ ...p, new_password: e.target.value }))}
                 />
+                <span className="field-hint">Mínimo 6 caracteres de seguridad.</span>
               </div>
-            </div>
-            <div className="as-field-vert">
-              <label className="as-label">Confirmar</label>
-              <input
-                className="as-input"
-                type="password"
-                value={pwForm.confirm_password}
-                onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))}
-              />
+              <div className="as-field-col">
+                <label className="as-label">Confirmar Nueva Contraseña</label>
+                <input
+                  className="as-input"
+                  type="password"
+                  value={pwForm.confirm_password}
+                  onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))}
+                />
+                <span className="field-hint">Repite la nueva contraseña exactamente.</span>
+              </div>
             </div>
             <div className="as-submit-row">
               <button type="submit" className="as-btn" disabled={saving}>

@@ -179,29 +179,35 @@ const BuyerSettings = () => {
               <div className="bs-field-col">
                 <label className="bs-label">Nombre</label>
                 <input className="bs-input" value={profileForm.name} onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))} />
+                <span className="field-hint">Ingresa tu primer nombre legal.</span>
               </div>
               <div className="bs-field-col">
                 <label className="bs-label">Apellido</label>
                 <input className="bs-input" value={profileForm.lastname} onChange={(e) => setProfileForm((p) => ({ ...p, lastname: e.target.value }))} />
+                <span className="field-hint">Ingresa tus apellidos completos.</span>
               </div>
             </div>
             <div className="bs-field-col">
               <label className="bs-label">Email</label>
               <input className="bs-input" type="email" value={profileForm.email} onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))} />
+              <span className="field-hint">Dirección de correo principal para notificaciones.</span>
             </div>
             <div className="bs-field-row">
               <div className="bs-field-col">
                 <label className="bs-label">Teléfono</label>
                 <input className="bs-input" value={profileForm.phone} onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))} />
+                <span className="field-hint">Ej: 0412-1234567.</span>
               </div>
               <div className="bs-field-col">
-                <label className="bs-label">CI</label>
+                <label className="bs-label">CI (Cédula)</label>
                 <input className="bs-input" value={profile?.ci || ""} disabled />
+                <span className="field-hint">Número de identidad (campo bloqueado).</span>
               </div>
             </div>
             <div className="bs-field-col">
               <label className="bs-label">Dirección</label>
               <textarea className="bs-input bs-textarea" value={profileForm.address} onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))} />
+              <span className="field-hint">Dirección de domicilio para entregas o contacto.</span>
             </div>
             <div className="bs-submit-row">
               <button className="bs-btn bs-btn-primary" disabled={saving}>
@@ -218,19 +224,22 @@ const BuyerSettings = () => {
             <h3>Cambiar Contraseña</h3>
           </div>
           <form className="bs-form" onSubmit={handlePasswordSubmit}>
+            <div className="bs-field-col">
+              <label className="bs-label">Contraseña Actual</label>
+              <input className="bs-input" type="password" value={pwForm.current_password} onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))} />
+              <span className="field-hint">Introduce tu contraseña actual para confirmar tu identidad.</span>
+            </div>
             <div className="bs-field-row">
-              <div className="bs-field-col">
-                <label className="bs-label">Contraseña Actual</label>
-                <input className="bs-input" type="password" value={pwForm.current_password} onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))} />
-              </div>
               <div className="bs-field-col">
                 <label className="bs-label">Nueva Contraseña</label>
                 <input className="bs-input" type="password" value={pwForm.new_password} onChange={(e) => setPwForm((p) => ({ ...p, new_password: e.target.value }))} />
+                <span className="field-hint">Mínimo 6 caracteres de seguridad.</span>
               </div>
-            </div>
-            <div className="bs-field-col">
-              <label className="bs-label">Confirmar</label>
-              <input className="bs-input" type="password" value={pwForm.confirm_password} onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))} />
+              <div className="bs-field-col">
+                <label className="bs-label">Confirmar Nueva Contraseña</label>
+                <input className="bs-input" type="password" value={pwForm.confirm_password} onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))} />
+                <span className="field-hint">Repite la nueva contraseña exactamente.</span>
+              </div>
             </div>
             <div className="bs-submit-row">
               <button className="bs-btn bs-btn-primary" disabled={saving}>
@@ -270,11 +279,13 @@ const BuyerSettings = () => {
               <div className="bs-field-col">
                 <label className="bs-label">Placa</label>
                 <input className="bs-input" placeholder="ABC1234" value={vehicleForm.plate} onChange={(e) => setVehicleForm((p) => ({ ...p, plate: e.target.value }))} />
+                <span className="field-hint">Identificador de placa vehicular (letras y números).</span>
               </div>
               <div className="bs-field-row">
                 <div className="bs-field-col">
                   <label className="bs-label">Año</label>
                   <input className="bs-input" type="number" min="1990" max="2030" placeholder="2024" value={vehicleForm.year} onChange={(e) => setVehicleForm((p) => ({ ...p, year: e.target.value }))} />
+                  <span className="field-hint">Rango permitido: 1990 - 2030.</span>
                 </div>
                 <div className="bs-field-col">
                   <label className="bs-label">Marca</label>
@@ -284,6 +295,7 @@ const BuyerSettings = () => {
                       <option key={b.id} value={b.id}>{b.name}</option>
                     ))}
                   </select>
+                  <span className="field-hint">Fabricante del vehículo.</span>
                 </div>
               </div>
               <div className="bs-field-col">
@@ -294,6 +306,7 @@ const BuyerSettings = () => {
                     <option key={m.id} value={m.id}>{m.name}</option>
                   ))}
                 </select>
+                <span className="field-hint">Modelo asociado a la marca seleccionada.</span>
               </div>
               <div className="bs-submit-row">
                 <button className="bs-btn bs-btn-primary" disabled={saving}>

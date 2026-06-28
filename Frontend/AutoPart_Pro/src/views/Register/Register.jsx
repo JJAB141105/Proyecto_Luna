@@ -43,7 +43,7 @@ const Register = () => {
 
       navigate("/login", { replace: true });
     } catch (error) {
-      setErrorMensaje("Error de conexión con el servidor.");
+      setErrorMensaje(error.message || "Error de conexión con el servidor.");
     } finally {
       setLoading(false);
     }

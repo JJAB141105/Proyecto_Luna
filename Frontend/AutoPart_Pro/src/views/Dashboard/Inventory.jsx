@@ -122,18 +122,22 @@ const Inventory = () => {
             </h3>
           </div>
           <form onSubmit={handleAdd} className="bms-form">
-            <div className="bms-field-vert">
-              <label className="bms-label">Repuesto</label>
-              <select className="bms-input" value={addForm.id_replacement} onChange={(e) => setAddForm((f) => ({ ...f, id_replacement: e.target.value }))}>
-                <option value="">Selecciona un repuesto...</option>
-                {available.map((r) => (
-                  <option key={r.id} value={r.id}>{r.name} ({r.brand || "—"} - {r.category || "—"})</option>
-                ))}
-              </select>
-            </div>
-            <div style={{ maxWidth: 200 }}>
-              <label className="bms-label">Precio ($)</label>
-              <input className="bms-input" type="number" step="0.01" min="0.01" placeholder="0.00" value={addForm.price} onChange={(e) => setAddForm((f) => ({ ...f, price: e.target.value }))} />
+            <div className="bms-field-row">
+              <div className="bms-field-col" style={{ flex: "2 1 300px" }}>
+                <label className="bms-label">Repuesto</label>
+                <select className="bms-input" value={addForm.id_replacement} onChange={(e) => setAddForm((f) => ({ ...f, id_replacement: e.target.value }))}>
+                  <option value="">Selecciona un repuesto...</option>
+                  {available.map((r) => (
+                    <option key={r.id} value={r.id}>{r.name} ({r.brand || "—"} - {r.category || "—"})</option>
+                  ))}
+                </select>
+                <span className="field-hint">Selecciona el repuesto genérico que deseas publicar.</span>
+              </div>
+              <div className="bms-field-col" style={{ flex: "1 1 150px" }}>
+                <label className="bms-label">Precio ($)</label>
+                <input className="bms-input" type="number" step="0.01" min="0.01" placeholder="0.00" value={addForm.price} onChange={(e) => setAddForm((f) => ({ ...f, price: e.target.value }))} />
+                <span className="field-hint">Precio de venta en dólares.</span>
+              </div>
             </div>
             <div className="bms-submit-row">
               <button type="submit" className="ds-action-btn">

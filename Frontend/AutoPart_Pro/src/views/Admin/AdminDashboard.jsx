@@ -40,7 +40,7 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     fetchDashboard();
-  }, [userId]);
+  }, []);
 
   const renderContent = () => {
     switch (section) {

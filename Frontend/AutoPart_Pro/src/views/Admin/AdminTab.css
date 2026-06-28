@@ -188,6 +188,21 @@
   min-width: 0;
 }
 
+.adt-hint {
+  font-size: 11px;
+  color: #76777d;
+  margin-top: 2px;
+  line-height: 1.3;
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .adt-row-3 {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
 .adt-form-actions {
   display: flex;
   justify-content: flex-end;

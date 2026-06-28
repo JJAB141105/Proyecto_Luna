@@ -120,14 +120,17 @@ const AdminTrades = () => {
               <div className="adt-field">
                 <label className="adt-label">Nombre del Comercio *</label>
                 <input className="adt-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+                <span className="adt-hint">Nombre oficial del establecimiento o comercio.</span>
               </div>
               <div className="adt-field">
                 <label className="adt-label">Dirección</label>
                 <input className="adt-input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+                <span className="adt-hint">Dirección física del comercio (ej. Av. Bolívar Norte).</span>
               </div>
               <div className="adt-field">
                 <label className="adt-label">RIF / ID Fiscal</label>
                 <input className="adt-input" value={form.id_fiscal} onChange={(e) => setForm({ ...form, id_fiscal: e.target.value })} />
+                <span className="adt-hint">Registro de Información Fiscal único (ej: J-12345678-0).</span>
               </div>
               <div className="adt-form-actions">
                 <button type="button" className="adt-btn adt-btn-secondary" onClick={() => setShowForm(false)}>Cancelar</button>

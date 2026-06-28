@@ -291,6 +291,14 @@
   font-size: 18px;
 }
 
+.adu-hint {
+  font-size: 11px;
+  color: #76777d;
+  margin-top: 2px;
+  line-height: 1.3;
+  display: block;
+}
+
 .adu-empty-cell {
   text-align: center;
   padding: 40px 0;

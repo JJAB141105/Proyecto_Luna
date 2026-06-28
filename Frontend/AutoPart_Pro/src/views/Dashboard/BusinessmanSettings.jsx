@@ -141,14 +141,16 @@ const BusinessmanSettings = () => {
                   value={profileForm.name}
                   onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
                 />
+                <span className="field-hint">Ingresa tu primer nombre legal.</span>
               </div>
-              <div className="bms-field-col">
+              <div className="bs-field-col">
                 <label className="bms-label">Apellido</label>
                 <input
                   className="bms-input"
                   value={profileForm.lastname}
                   onChange={(e) => setProfileForm((p) => ({ ...p, lastname: e.target.value }))}
                 />
+                <span className="field-hint">Ingresa tus apellidos completos.</span>
               </div>
             </div>
             <div className="bms-field-row">
@@ -160,6 +162,7 @@ const BusinessmanSettings = () => {
                   value={profileForm.email}
                   onChange={(e) => setProfileForm((p) => ({ ...p, email: e.target.value }))}
                 />
+                <span className="field-hint">Dirección de correo principal para notificaciones.</span>
               </div>
               <div className="bms-field-col">
                 <label className="bms-label">Teléfono</label>
@@ -168,21 +171,22 @@ const BusinessmanSettings = () => {
                   value={profileForm.phone}
                   onChange={(e) => setProfileForm((p) => ({ ...p, phone: e.target.value }))}
                 />
+                <span className="field-hint">Ej: 0412-1234567.</span>
               </div>
             </div>
-            <div className="bms-field-row">
-              <div className="bms-field-col">
-                <label className="bms-label">Dirección</label>
-                <textarea
-                  className="bms-textarea"
-                  value={profileForm.address}
-                  onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))}
-                />
-              </div>
-              <div className="bms-field-col">
-                <label className="bms-label">Cédula / RIF</label>
-                <input className="bms-input" value={profile?.ci || ""} disabled />
-              </div>
+            <div className="bms-field-vert">
+              <label className="bms-label">Cédula / RIF</label>
+              <input className="bms-input" value={profile?.ci || ""} disabled />
+              <span className="field-hint">Documento de identidad (campo bloqueado).</span>
+            </div>
+            <div className="bms-field-vert">
+              <label className="bms-label">Dirección</label>
+              <textarea
+                className="bms-textarea"
+                value={profileForm.address}
+                onChange={(e) => setProfileForm((p) => ({ ...p, address: e.target.value }))}
+              />
+              <span className="field-hint">Dirección de habitación o residencia del vendedor.</span>
             </div>
             <div className="bms-submit-row">
               <button type="submit" className="bms-btn" disabled={saving}>
@@ -207,6 +211,7 @@ const BusinessmanSettings = () => {
                   value={tradeForm.trade_name}
                   onChange={(e) => setTradeForm((t) => ({ ...t, trade_name: e.target.value }))}
                 />
+                <span className="field-hint">Nombre comercial de la tienda o local físico.</span>
               </div>
               <div className="bms-field-col">
                 <label className="bms-label">RIF / J</label>
@@ -215,6 +220,7 @@ const BusinessmanSettings = () => {
                   value={tradeForm.id_fiscal}
                   onChange={(e) => setTradeForm((t) => ({ ...t, id_fiscal: e.target.value }))}
                 />
+                <span className="field-hint">Registro de Información Fiscal (ej. J-12345678-0).</span>
               </div>
             </div>
             <div className="bms-field-vert">
@@ -224,6 +230,7 @@ const BusinessmanSettings = () => {
                 value={tradeForm.trade_address}
                 onChange={(e) => setTradeForm((t) => ({ ...t, trade_address: e.target.value }))}
               />
+              <span className="field-hint">Ubicación exacta para que los compradores puedan retirar sus pedidos.</span>
             </div>
             <div className="bms-submit-row">
               <button type="submit" className="bms-btn" disabled={saving}>
@@ -240,16 +247,17 @@ const BusinessmanSettings = () => {
             <h3>Cambiar Contraseña</h3>
           </div>
           <form onSubmit={handlePasswordSubmit} className="bms-form">
+            <div className="bms-field-vert">
+              <label className="bms-label">Contraseña Actual</label>
+              <input
+                className="bms-input"
+                type="password"
+                value={pwForm.current_password}
+                onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))}
+              />
+              <span className="field-hint">Introduce tu contraseña actual para confirmar tu identidad.</span>
+            </div>
             <div className="bms-field-row">
-              <div className="bms-field-col">
-                <label className="bms-label">Contraseña Actual</label>
-                <input
-                  className="bms-input"
-                  type="password"
-                  value={pwForm.current_password}
-                  onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))}
-                />
-              </div>
               <div className="bms-field-col">
                 <label className="bms-label">Nueva Contraseña</label>
                 <input
@@ -258,16 +266,18 @@ const BusinessmanSettings = () => {
                   value={pwForm.new_password}
                   onChange={(e) => setPwForm((p) => ({ ...p, new_password: e.target.value }))}
                 />
+                <span className="field-hint">Mínimo 6 caracteres de seguridad.</span>
               </div>
-            </div>
-            <div className="bms-field-vert">
-              <label className="bms-label">Confirmar</label>
-              <input
-                className="bms-input"
-                type="password"
-                value={pwForm.confirm_password}
-                onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))}
-              />
+              <div className="bms-field-col">
+                <label className="bms-label">Confirmar Nueva Contraseña</label>
+                <input
+                  className="bms-input"
+                  type="password"
+                  value={pwForm.confirm_password}
+                  onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))}
+                />
+                <span className="field-hint">Repite la nueva contraseña exactamente.</span>
+              </div>
             </div>
             <div className="bms-submit-row">
               <button type="submit" className="bms-btn" disabled={saving}>

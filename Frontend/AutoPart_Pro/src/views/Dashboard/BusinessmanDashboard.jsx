@@ -61,7 +61,7 @@ const BusinessmanDashboard = () => {
 
   useEffect(() => {
     fetchDashboard();
-  }, [userId]);
+  }, []);
 
   if (loading) return <LoadingState message="Cargando panel del vendedor..." />;
   if (error) return <ErrorState message={error} onRetry={fetchDashboard} />;

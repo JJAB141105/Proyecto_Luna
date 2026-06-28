@@ -51,7 +51,7 @@ const BusinessmanReports = () => {
     }
   };
 
-  useEffect(() => { fetchAll(); }, [userId]);
+  useEffect(() => { fetchAll(); }, []);
 
   if (loading) return <LoadingState message="Cargando reportes..." />;
   if (error) return <ErrorState message={error} onRetry={fetchAll} />;

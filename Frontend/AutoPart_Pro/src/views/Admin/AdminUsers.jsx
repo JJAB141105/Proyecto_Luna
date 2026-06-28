@@ -127,33 +127,40 @@ const AdminUsers = () => {
                 <div className="adu-field">
                   <label className="adu-label">Nombre *</label>
                   <input className="adu-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+                  <span className="adu-hint">Ej: Juan.</span>
                 </div>
                 <div className="adu-field">
                   <label className="adu-label">Apellido *</label>
                   <input className="adu-input" value={form.lastname} onChange={(e) => setForm({ ...form, lastname: e.target.value })} required />
+                  <span className="adu-hint">Ej: Pérez.</span>
                 </div>
               </div>
               <div className="adu-field">
                 <label className="adu-label">Correo Electrónico *</label>
                 <input className="adu-input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
+                <span className="adu-hint">Dirección de correo para iniciar sesión.</span>
               </div>
               <div className="adu-field">
                 <label className="adu-label">{editing ? "Nueva Contraseña (dejar vacío para mantener)" : "Contraseña *"}</label>
                 <input className="adu-input" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required={!editing} minLength={6} />
+                <span className="adu-hint">Mínimo 6 caracteres de seguridad.</span>
               </div>
               <div className="adu-row">
                 <div className="adu-field">
                   <label className="adu-label">Teléfono</label>
                   <input className="adu-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                  <span className="adu-hint">Ej: 0414-1234567.</span>
                 </div>
                 <div className="adu-field">
                   <label className="adu-label">Cédula</label>
                   <input className="adu-input" value={form.ci} onChange={(e) => setForm({ ...form, ci: e.target.value })} />
+                  <span className="adu-hint">Ej: V-12345678.</span>
                 </div>
               </div>
               <div className="adu-field">
                 <label className="adu-label">Dirección</label>
                 <input className="adu-input" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+                <span className="adu-hint">Ubicación o dirección física de entrega del usuario.</span>
               </div>
               <div className="adu-form-actions">
                 <button type="button" className="adu-btn adu-btn-secondary" onClick={() => setShowForm(false)}>Cancelar</button>
