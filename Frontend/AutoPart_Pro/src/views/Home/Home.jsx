@@ -118,9 +118,6 @@ const Home = () => {
                 </div>
                 <span className="home-category-label">
                   {cat.name}
-                  {cat.count > 0 && (
-                    <span className="home-category-count"> ({cat.count})</span>
-                  )}
                 </span>
               </a>
             ))}

@@ -5,7 +5,7 @@ import ErrorState from "../../components/ErrorState/ErrorState";
 import Pagination from "../../components/Pagination/Pagination";
 import "./Dashboard.css";
 
-const ITEMS_PER_PAGE = 5;
+const ITEMS_PER_PAGE = 10;
 
 const renderStars = (value) => {
   const full = Math.floor(value);

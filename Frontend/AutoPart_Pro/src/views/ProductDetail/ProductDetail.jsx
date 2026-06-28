@@ -116,17 +116,7 @@ const ProductDetail = () => {
   );
 
   return (
-    <div className="pd-page">
-      <nav className="pd-breadcrumb">
-        <Link to="/">Inicio</Link>
-        <span className="material-symbols-outlined">chevron_right</span>
-        <Link to={`/search?query=${encodeURIComponent(product.category || "")}`}>
-          {product.category || "Repuestos"}
-        </Link>
-        <span className="material-symbols-outlined">chevron_right</span>
-        <span className="pd-breadcrumb-current">{product.name}</span>
-      </nav>
-
+    <div className="pd-page" style={{ marginTop: "24px" }}>
       <div className="pd-main">
         <div className="pd-image-section">
           <div className="pd-image-wrap">

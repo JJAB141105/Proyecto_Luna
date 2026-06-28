@@ -5,10 +5,10 @@ import "../../views/Dashboard/Dashboard.css";
 
 const SIDEBAR_LINKS = [
   { to: "/dashboard/vendedor", icon: "dashboard", label: "Dashboard" },
-  { to: "/dashboard/vendedor/reviews", icon: "grade", label: "Customer Reviews" },
-  { to: "/dashboard/vendedor/inventario", icon: "minor_crash", label: "Inventory" },
+  { to: "/dashboard/vendedor/reviews", icon: "grade", label: "Reseñas" },
+  { to: "/dashboard/vendedor/inventario", icon: "minor_crash", label: "Inventario" },
   { to: "/dashboard/vendedor/reportes", icon: "bar_chart", label: "Reportes" },
-  { to: "/dashboard/vendedor/configuracion", icon: "settings", label: "Account Settings" },
+  { to: "/dashboard/vendedor/configuracion", icon: "settings", label: "Configuración" },
 ];
 
 const BusinessmanLayout = ({ children }) => {
@@ -20,6 +20,9 @@ const BusinessmanLayout = ({ children }) => {
       .then((res) => setProfile(res.data))
       .catch(() => {});
   }, []);
+
+  const currentLink = SIDEBAR_LINKS.find((link) => link.to === pathname);
+  const title = currentLink ? currentLink.label : "Dashboard";
 
   return (
     <div style={{ display: "flex", width: "100%", minHeight: 0 }}>
@@ -64,6 +67,17 @@ const BusinessmanLayout = ({ children }) => {
       </aside>
 
       <div className="ds-main">
+        <header className="ds-topbar">
+          <div className="ds-topbar-left">
+            <h2 className="ds-topbar-title">{title}</h2>
+          </div>
+          <div className="ds-actions">
+            <Link to="/search?query=repuestos" className="ds-action-btn">
+              <span className="material-symbols-outlined">search</span>
+              Ver catálogo
+            </Link>
+          </div>
+        </header>
         <div className="ds-content">
           {children}
         </div>

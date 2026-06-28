@@ -1,7 +1,7 @@
 .search-results-page {
-  max-width: 1440px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 0 40px 40px;
+  padding: 0 24px 40px;
 }
 
 .search-results-breadcrumb {
@@ -102,10 +102,11 @@
 }
 
 .search-results-sidebar {
-  width: 280px;
+  width: 240px;
   flex-shrink: 0;
   position: sticky;
   top: calc(64px + 24px);
+  box-sizing: border-box;
 }
 
 .search-results-sidebar-inner {
@@ -353,19 +354,20 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: 14px;
   color: #45464d;
 }
 
 .sort-selector select {
-  padding: 4px 8px;
+  padding: 6px 12px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
-  font-size: 15px;
+  font-size: 14px;
   background: #ffffff;
   outline: none;
   cursor: pointer;
   transition: border-color 150ms;
+  box-sizing: border-box;
 }
 
 .sort-selector select:focus {

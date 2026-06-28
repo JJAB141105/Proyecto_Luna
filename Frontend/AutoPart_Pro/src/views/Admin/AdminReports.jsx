@@ -29,6 +29,17 @@ const AdminReports = () => {
 
   return (
     <>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "16px" }} className="no-print">
+        <button 
+          className="ad-action-btn" 
+          onClick={() => window.print()}
+          style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+        >
+          <span className="material-symbols-outlined">picture_as_pdf</span>
+          Exportar PDF / Imprimir
+        </button>
+      </div>
+
       <div className="ad-stats-grid">
         <div className="ad-stat-card">
           <div className="ad-stat-header">

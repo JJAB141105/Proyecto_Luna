@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { get } from "../../config/api";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import LoadingState from "../../components/LoadingState/LoadingState";
@@ -369,15 +369,7 @@ const SearchResults = () => {
 
   return (
     <div className="search-results-page">
-      <nav className="search-results-breadcrumb">
-        <Link to="/">Home</Link>
-        <span className="material-symbols-outlined">chevron_right</span>
-        <span className="search-results-breadcrumb-current">
-          Resultados de Búsqueda
-        </span>
-      </nav>
-
-      <div className="search-results-header">
+      <div className="search-results-header" style={{ marginTop: "24px" }}>
         <h1>
           {query.trim() ? (
             <>

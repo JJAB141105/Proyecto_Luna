@@ -5,7 +5,7 @@ import ErrorState from "../../components/ErrorState/ErrorState";
 import Pagination from "../../components/Pagination/Pagination";
 import "./Dashboard.css";
 
-const PAGE_SIZE = 3;
+const PAGE_SIZE = 10;
 
 const Inventory = () => {
   const [catalog, setCatalog] = useState([]);

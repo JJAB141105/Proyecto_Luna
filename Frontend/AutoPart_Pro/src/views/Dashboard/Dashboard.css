@@ -276,6 +276,10 @@
   background: var(--color-bg-white);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
 }
 
 .ds-panel-header {
@@ -284,6 +288,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  box-sizing: border-box;
 }
 
 .ds-panel-title {
@@ -304,6 +309,8 @@
 .ds-panel-footer {
   padding: 12px 20px;
   border-top: 1px solid var(--color-border);
+  box-sizing: border-box;
+  margin-top: auto;
 }
 
 /* ============================================
@@ -311,6 +318,8 @@
    ============================================ */
 .ds-reviews-list {
   padding: 8px 0;
+  flex: 1;
+  box-sizing: border-box;
 }
 
 .ds-review-item {
@@ -369,6 +378,8 @@
 
 .ds-top-list {
   padding: 8px 0;
+  flex: 1;
+  box-sizing: border-box;
 }
 
 .ds-top-item {
@@ -513,6 +524,7 @@
   text-decoration: none;
   font-family: inherit;
   transition: background 0.15s;
+  box-sizing: border-box;
 }
 
 .ds-action-btn:hover {
@@ -744,4 +756,33 @@
   .ds-stats-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.ds-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: var(--color-bg-white);
+  border-bottom: 1px solid var(--color-border);
+  box-sizing: border-box;
+}
+
+.ds-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ds-topbar-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text-dark);
+  margin: 0;
+}
+
+.ds-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
 }

@@ -2,9 +2,11 @@ import { useState, useEffect, useCallback } from "react";
 import { get, post } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
+import Pagination from "../../components/Pagination/Pagination";
 import "./AdminTab.css";
 
 const INIT_FORM = { name: "", id_brand: "", id_function_tec: "", id_criticality: "", description: "" };
+const PAGE_SIZE = 10;
 
 const AdminReplacementTab = () => {
   const [items, setItems] = useState([]);
@@ -18,6 +20,7 @@ const AdminReplacementTab = () => {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(INIT_FORM);
   const [saving, setSaving] = useState(false);
+  const [page, setPage] = useState(1);
 
   const loadRefs = useCallback(async () => {
     try {
@@ -40,6 +43,7 @@ const AdminReplacementTab = () => {
     try {
       const res = await get("admin_catalog", { action: "list" });
       setItems(res.data || []);
+      setPage(1);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -203,7 +207,7 @@ const AdminReplacementTab = () => {
             </tr>
           </thead>
           <tbody>
-            {items.length > 0 ? items.map((item) => (
+            {items.length > 0 ? items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((item) => (
               <tr key={item.id}>
                 <td className="adt-cell-name">{item.name}</td>
                 <td>{item.brand || "—"}</td>
@@ -234,6 +238,11 @@ const AdminReplacementTab = () => {
             )}
           </tbody>
         </table>
+        {items.length > 0 && (
+          <div style={{ padding: "12px 20px", borderTop: "1px solid #e5eeff" }}>
+            <Pagination page={page} totalPages={Math.ceil(items.length / PAGE_SIZE) || 1} onPageChange={setPage} />
+          </div>
+        )}
       </div>
     </div>
   );

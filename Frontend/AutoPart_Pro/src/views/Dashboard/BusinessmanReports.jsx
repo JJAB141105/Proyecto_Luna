@@ -58,6 +58,17 @@ const BusinessmanReports = () => {
 
   return (
     <>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "16px" }} className="no-print">
+        <button 
+          className="ds-action-btn" 
+          onClick={() => window.print()}
+          style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+        >
+          <span className="material-symbols-outlined">picture_as_pdf</span>
+          Exportar PDF / Imprimir
+        </button>
+      </div>
+
       <div className="ds-stats-grid">
         <div className="ds-stat-card">
           <div className="ds-stat-header">

@@ -2,9 +2,11 @@ import { useState, useEffect, useCallback } from "react";
 import { get, post } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
+import Pagination from "../../components/Pagination/Pagination";
 import "./AdminUsers.css";
 
 const INIT_FORM = { name: "", lastname: "", email: "", password: "", phone: "", address: "", ci: "" };
+const PAGE_SIZE = 10;
 
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
@@ -15,6 +17,7 @@ const AdminUsers = () => {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(INIT_FORM);
   const [saving, setSaving] = useState(false);
+  const [page, setPage] = useState(1);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -22,6 +25,7 @@ const AdminUsers = () => {
     try {
       const res = await get("admin_users", { action: "list" });
       setUsers(res.data || []);
+      setPage(1);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -186,7 +190,7 @@ const AdminUsers = () => {
             </tr>
           </thead>
           <tbody>
-            {users.length > 0 ? users.map((u) => (
+            {users.length > 0 ? users.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((u) => (
               <tr key={u.id}>
                 <td>{u.name}</td>
                 <td>{u.lastname}</td>
@@ -215,6 +219,11 @@ const AdminUsers = () => {
             )}
           </tbody>
         </table>
+        {users.length > 0 && (
+          <div style={{ padding: "12px 20px", borderTop: "1px solid #e5eeff" }}>
+            <Pagination page={page} totalPages={Math.ceil(users.length / PAGE_SIZE) || 1} onPageChange={setPage} />
+          </div>
+        )}
       </div>
     </div>
   );

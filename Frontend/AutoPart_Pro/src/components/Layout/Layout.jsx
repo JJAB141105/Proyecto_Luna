@@ -8,8 +8,8 @@ const Layout = ({ children }) => {
   const { pathname } = useLocation();
   const isAuthPage = HIDE_NAV_PATHS.includes(pathname);
   const isDashboard = pathname.startsWith("/dashboard/") || pathname.startsWith("/ajustes/");
-  const hideNav = isAuthPage;
-  const hideFooter = isAuthPage;
+  const hideNav = isAuthPage || isDashboard;
+  const hideFooter = isAuthPage || isDashboard;
 
   return (
     <div className="layout">

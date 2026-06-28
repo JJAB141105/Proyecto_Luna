@@ -58,3 +58,86 @@ body {
   display: flex;
   flex-direction: column;
 }
+
+/* ===== PRINT STYLES ===== */
+@media print {
+  /* Ocultar elementos que no deben imprimirse */
+  .no-print,
+  .navbar,
+  .layout-footer,
+  .ad-sidebar,
+  .ds-sidebar,
+  .ad-topbar,
+  .ds-topbar,
+  .ad-actions,
+  .ds-actions,
+  button,
+  .ad-action-btn,
+  .ds-action-btn {
+    display: none !important;
+  }
+
+  /* Extender contenedores al 100% de la hoja */
+  body, 
+  #root,
+  .layout,
+  .layout-content,
+  .ad-layout,
+  .ds-main,
+  .ad-main,
+  .ds-content,
+  .ad-content {
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    display: block !important;
+    float: none !important;
+  }
+
+  /* Estilos específicos para tarjetas de reporte */
+  .ad-stat-card,
+  .ds-stat-card,
+  .ad-panel,
+  .ds-panel,
+  .ds-review-item,
+  .ds-top-item {
+    background: #ffffff !important;
+    border: 1px solid #cccccc !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+    margin-bottom: 12px !important;
+  }
+
+  /* Disposición en fila para tarjetas de estadística */
+  .ad-stats-grid,
+  .ds-stats-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 12px !important;
+    margin-bottom: 24px !important;
+  }
+
+  /* Disposición en fila para paneles del reporte */
+  .ad-panel-grid,
+  .ds-panel-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 20px !important;
+    margin-bottom: 24px !important;
+  }
+
+  /* Forzar colores de texto e iconos para impresión limpia */
+  h1, h2, h3, h4, h5, h6, p, span, td, th {
+    color: #000000 !important;
+    page-break-after: avoid !important;
+  }
+
+  @page {
+    size: auto;
+    margin: 1.5cm;
+  }
+}

@@ -57,12 +57,12 @@
 .pd-image-section {
   display: flex;
   align-items: flex-start;
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .pd-image-wrap {
   width: 100%;
-  max-width: 500px;
+  max-width: 100%;
   background: #ffffff;
   border-radius: 10px;
   border: 1px solid #e5e4e7;
@@ -193,7 +193,7 @@
 }
 
 .pd-price {
-  font-size: 42px;
+  font-size: 26px;
   font-weight: 700;
   color: #0b1c30;
 }
@@ -212,7 +212,7 @@
 }
 
 .pd-section-title {
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 700;
   color: #0b1c30;
   margin-bottom: 12px;
@@ -279,8 +279,8 @@
 /* ===== Reviews ===== */
 .pd-reviews-layout {
   display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 32px;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
   align-items: start;
 }
 
@@ -628,11 +628,15 @@
   }
 
   .pd-title {
-    font-size: 26px;
+    font-size: 24px;
+  }
+
+  .pd-section-title {
+    font-size: 18px;
   }
 
   .pd-price {
-    font-size: 32px;
+    font-size: 22px;
   }
 
   .pd-reviews-layout {

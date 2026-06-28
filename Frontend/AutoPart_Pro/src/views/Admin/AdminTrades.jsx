@@ -2,9 +2,11 @@ import { useState, useEffect, useCallback } from "react";
 import { get, post } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
+import Pagination from "../../components/Pagination/Pagination";
 import "./AdminTrades.css";
 
 const INIT_FORM = { name: "", address: "", id_fiscal: "" };
+const PAGE_SIZE = 10;
 
 const AdminTrades = () => {
   const [trades, setTrades] = useState([]);
@@ -15,6 +17,7 @@ const AdminTrades = () => {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(INIT_FORM);
   const [saving, setSaving] = useState(false);
+  const [page, setPage] = useState(1);
 
   const loadTrades = useCallback(async () => {
     setLoading(true);
@@ -22,6 +25,7 @@ const AdminTrades = () => {
     try {
       const res = await get("admin_trades", { action: "list" });
       setTrades(res.data || []);
+      setPage(1);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -155,7 +159,7 @@ const AdminTrades = () => {
             </tr>
           </thead>
           <tbody>
-            {trades.length > 0 ? trades.map((t) => (
+            {trades.length > 0 ? trades.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((t) => (
               <tr key={t.id}>
                 <td className="adt-cell-name">{t.name}</td>
                 <td>{t.address || "—"}</td>
@@ -179,6 +183,11 @@ const AdminTrades = () => {
             )}
           </tbody>
         </table>
+        {trades.length > 0 && (
+          <div style={{ padding: "12px 20px", borderTop: "1px solid #e5eeff" }}>
+            <Pagination page={page} totalPages={Math.ceil(trades.length / PAGE_SIZE) || 1} onPageChange={setPage} />
+          </div>
+        )}
       </div>
     </div>
   );
