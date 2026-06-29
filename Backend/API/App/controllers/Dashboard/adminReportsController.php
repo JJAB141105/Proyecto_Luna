@@ -25,6 +25,18 @@ class AdminReportsController {
             case 'replacements':
                 $this->replacementsReport();
                 break;
+            case 'users_report':
+                $this->usersDetailReport();
+                break;
+            case 'trades_report':
+                $this->tradesDetailReport();
+                break;
+            case 'replacements_by_trade':
+                $this->replacementsByTradeReport();
+                break;
+            case 'popular_report':
+                $this->popularGlobalReport();
+                break;
             default:
                 $this->overview();
                 break;
@@ -118,6 +130,89 @@ class AdminReportsController {
             'status' => 'success',
             'data' => $items,
         ]);
+        exit();
+    }
+
+    private function usersDetailReport(): void {
+        $stmt = $this->pdo->query("
+            SELECT b.id, b.name, b.lastname, b.email, b.phone, b.created_at,
+                   CASE
+                       WHEN a.id IS NOT NULL THEN 'admin'
+                       WHEN bm.id IS NOT NULL THEN 'businessman'
+                       ELSE 'buyer'
+                   END as role,
+                   t.name as trade_name
+            FROM buyer b
+            LEFT JOIN businessman bm ON bm.id_buyer = b.id
+            LEFT JOIN admin a ON a.id_buyer = b.id
+            LEFT JOIN trade t ON t.id = bm.id_trade
+            ORDER BY b.created_at DESC
+        ");
+        $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        echo json_encode(['status' => 'success', 'data' => $users]);
+        exit();
+    }
+
+    private function tradesDetailReport(): void {
+        $stmt = $this->pdo->query("
+            SELECT t.id, t.name, t.address, t.id_fiscal,
+                   COUNT(DISTINCT bm.id) as sellers,
+                   COUNT(DISTINCT c.id) as catalog_items
+            FROM trade t
+            LEFT JOIN businessman bm ON bm.id_trade = t.id
+            LEFT JOIN catalog c ON c.id_businessman = bm.id
+            GROUP BY t.id, t.name, t.address, t.id_fiscal
+            ORDER BY t.name ASC
+        ");
+        $trades = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        echo json_encode(['status' => 'success', 'data' => $trades]);
+        exit();
+    }
+
+    private function replacementsByTradeReport(): void {
+        $stmt = $this->pdo->query("
+            SELECT t.name as trade_name,
+                   bu.name as seller_name,
+                   r.name as replacement_name,
+                   b.name as brand,
+                   ft.name as category,
+                   c.price,
+                   c.last_update
+            FROM trade t
+            JOIN businessman bm ON bm.id_trade = t.id
+            JOIN buyer bu ON bu.id = bm.id_buyer
+            JOIN catalog c ON c.id_businessman = bm.id
+            JOIN replacement r ON r.id = c.id_replacement
+            LEFT JOIN brand b ON b.id = r.id_brand
+            LEFT JOIN Function_tec ft ON ft.id = r.id_function_tec
+            ORDER BY t.name, r.name
+        ");
+        $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        echo json_encode(['status' => 'success', 'data' => $items]);
+        exit();
+    }
+
+    private function popularGlobalReport(): void {
+        $stmt = $this->pdo->query("
+            SELECT r.id, r.name, b.name as brand,
+                   COUNT(DISTINCT c.id) as listings,
+                   COUNT(DISTINCT q.id) as total_reviews,
+                   COALESCE(AVG(q.value), 0) as avg_rating
+            FROM replacement r
+            LEFT JOIN brand b ON b.id = r.id_brand
+            LEFT JOIN catalog c ON c.id_replacement = r.id
+            LEFT JOIN qualification q ON q.id_catalog = c.id
+            GROUP BY r.id, r.name, b.name
+            HAVING listings > 0
+            ORDER BY total_reviews DESC, avg_rating DESC
+            LIMIT 50
+        ");
+        $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        echo json_encode(['status' => 'success', 'data' => $items]);
         exit();
     }
 }

@@ -10,6 +10,10 @@ $queries = [
         id_fiscal VARCHAR(100)
     ) ENGINE=InnoDB;",
 
+    // Ensure phone and description columns exist on trade (safe for re-runs)
+    "ALTER TABLE trade ADD COLUMN IF NOT EXISTS phone VARCHAR(50) AFTER id_fiscal",
+    "ALTER TABLE trade ADD COLUMN IF NOT EXISTS description TEXT AFTER phone",
+
     "CREATE TABLE IF NOT EXISTS buyer (
         id INT AUTO_INCREMENT PRIMARY KEY,
         name VARCHAR(100) NOT NULL,
@@ -18,7 +22,8 @@ $queries = [
         phone VARCHAR(50),
         address VARCHAR(255),
         email VARCHAR(100) NOT NULL UNIQUE,
-        password VARCHAR(255) NOT NULL
+        password VARCHAR(255) NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB;",
 
     "CREATE TABLE IF NOT EXISTS brand (
@@ -49,6 +54,7 @@ $queries = [
 
     "CREATE TABLE IF NOT EXISTS businessman (
         id INT AUTO_INCREMENT PRIMARY KEY,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         id_buyer INT,
         id_trade INT,
         FOREIGN KEY (id_trade) REFERENCES trade(id) ON DELETE SET NULL,
@@ -57,6 +63,7 @@ $queries = [
 
     "CREATE TABLE IF NOT EXISTS admin (
         id INT AUTO_INCREMENT PRIMARY KEY,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         id_buyer INT,
         FOREIGN KEY (id_buyer) REFERENCES buyer(id) ON DELETE CASCADE
     ) ENGINE=InnoDB;",
@@ -96,6 +103,7 @@ $queries = [
     "CREATE TABLE IF NOT EXISTS catalog (
         id INT AUTO_INCREMENT PRIMARY KEY,
         price DECIMAL(10, 2) NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         last_update DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         id_businessman INT,
         id_replacement INT,
@@ -106,6 +114,7 @@ $queries = [
     "CREATE TABLE IF NOT EXISTS qualification (
         id INT AUTO_INCREMENT PRIMARY KEY,
         value INT CHECK (value >= 1 AND value <= 5),
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         last_update DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         id_buyer INT,
         id_catalog INT,
@@ -116,6 +125,7 @@ $queries = [
     "CREATE TABLE IF NOT EXISTS comment (
         id INT AUTO_INCREMENT PRIMARY KEY,
         message TEXT NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         last_update DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         id_buyer INT,
         id_catalog INT,

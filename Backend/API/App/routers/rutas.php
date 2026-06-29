@@ -20,6 +20,8 @@ require_once __DIR__ . '/../controllers/Dashboard/adminReportsController.php';
 require_once __DIR__ . '/../controllers/Admin/AdminCatalogController.php';
 require_once __DIR__ . '/../controllers/Admin/AdminUserController.php';
 require_once __DIR__ . '/../controllers/Admin/AdminTradeController.php';
+require_once __DIR__ . '/../controllers/Admin/AdminCompatibilityController.php';
+require_once __DIR__ . '/../controllers/UpgradeToSellerController.php';
 
 use App\Helpers\Auth;
 
@@ -42,6 +44,8 @@ use App\Controllers\AdminReportsController;
 use App\Controllers\AdminCatalogController;
 use App\Controllers\AdminUserController;
 use App\Controllers\AdminTradeController;
+use App\Controllers\AdminCompatibilityController;
+use App\Controllers\UpgradeToSellerController;
 
 $requestMethod = $_SERVER['REQUEST_METHOD'];
 $route = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -137,6 +141,14 @@ switch (true) {
 
     case $action === 'admin_trades':
         (new AdminTradeController($pdo))->handle();
+        break;
+
+    case $action === 'admin_compatibility':
+        (new AdminCompatibilityController($pdo))->handle();
+        break;
+
+    case $action === 'upgrade_to_seller' && $requestMethod === 'POST':
+        (new UpgradeToSellerController($pdo))->handle();
         break;
 
     default:
