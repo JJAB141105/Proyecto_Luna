@@ -4,6 +4,7 @@ import AdminBrandTab from "./AdminBrandTab";
 import AdminCategoryTab from "./AdminCategoryTab";
 import AdminCriticalityTab from "./AdminCriticalityTab";
 import AdminModelTab from "./AdminModelTab";
+import AdminCompatibilityTab from "./AdminCompatibilityTab";
 import "./AdminCatalog.css";
 
 const TABS = [
@@ -12,6 +13,7 @@ const TABS = [
   { key: "categories", label: "Categorías" },
   { key: "criticalities", label: "Criticidad" },
   { key: "models", label: "Modelos" },
+  { key: "compatibilities", label: "Compatibilidades" },
 ];
 
 const AdminCatalog = () => {
@@ -29,6 +31,8 @@ const AdminCatalog = () => {
         return <AdminCriticalityTab />;
       case "models":
         return <AdminModelTab />;
+      case "compatibilities":
+        return <AdminCompatibilityTab />;
       default:
         return null;
     }

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { get } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
+import { exportPdf } from "../../utils/exportPdf";
 import "./Dashboard.css";
 
 const renderStars = (rating) => {
@@ -30,6 +31,8 @@ const BusinessmanReports = () => {
   const [activity, setActivity] = useState([]);
   const [catalogStats, setCatalogStats] = useState([]);
 
+  const [downloading, setDownloading] = useState(null);
+
   const fetchAll = async () => {
     setLoading(true);
     setError(null);
@@ -53,19 +56,78 @@ const BusinessmanReports = () => {
 
   useEffect(() => { fetchAll(); }, []);
 
+  const handleDownloadInventory = async () => {
+    setDownloading("inventory");
+    try {
+      const res = await get("businessman_reports", { action: "inventory_report" });
+      const items = res.data || [];
+      exportPdf({
+        title: "Inventario Actual - Mis Repuestos",
+        columns: ["Producto", "Marca", "Categoria", "Precio", "Calificacion", "Resenas", "Ultima Actualizacion"],
+        rows: items.map((i) => [
+          i.replacement_name,
+          i.brand || "\u2014",
+          i.category || "\u2014",
+          `$${parseFloat(i.price).toFixed(2)}`,
+          parseFloat(i.rating).toFixed(1),
+          i.reviews,
+          i.last_update ? new Date(i.last_update).toLocaleDateString("es-ES") : "\u2014",
+        ]),
+      });
+    } catch (err) {
+      alert("Error al descargar el reporte: " + err.message);
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  const handleDownloadPopular = async () => {
+    setDownloading("popular");
+    try {
+      const res = await get("businessman_reports", { action: "popular_report" });
+      const items = res.data || [];
+      exportPdf({
+        title: "Repuestos Mas Populares - Mi Catalogo",
+        columns: ["Producto", "Marca", "Categoria", "Precio", "Calificacion", "Resenas"],
+        rows: items.map((i) => [
+          i.name,
+          i.brand || "\u2014",
+          i.category || "\u2014",
+          i.price ? `$${parseFloat(i.price).toFixed(2)}` : "\u2014",
+          parseFloat(i.rating).toFixed(1),
+          i.reviews,
+        ]),
+      });
+    } catch (err) {
+      alert("Error al descargar el reporte: " + err.message);
+    } finally {
+      setDownloading(null);
+    }
+  };
+
   if (loading) return <LoadingState message="Cargando reportes..." />;
   if (error) return <ErrorState message={error} onRetry={fetchAll} />;
 
   return (
     <>
-      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "16px" }} className="no-print">
-        <button 
-          className="ds-action-btn" 
-          onClick={() => window.print()}
+      <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginBottom: "16px" }} className="no-print">
+        <button
+          className="ds-action-btn"
+          onClick={handleDownloadInventory}
+          disabled={downloading === "inventory"}
           style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
         >
-          <span className="material-symbols-outlined">picture_as_pdf</span>
-          Exportar PDF / Imprimir
+          <span className="material-symbols-outlined">inventory_2</span>
+          {downloading === "inventory" ? "Descargando reporte..." : "Descargar Inventario (PDF)"}
+        </button>
+        <button
+          className="ds-action-btn"
+          onClick={handleDownloadPopular}
+          disabled={downloading === "popular"}
+          style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+        >
+          <span className="material-symbols-outlined">emoji_events</span>
+          {downloading === "popular" ? "Descargando reporte..." : "Descargar Populares (PDF)"}
         </button>
       </div>
 

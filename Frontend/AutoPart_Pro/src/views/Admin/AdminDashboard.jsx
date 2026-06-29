@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { get } from "../../config/api";
+import { Link, useNavigate } from "react-router-dom";
+import { get, post } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import AdminUsers from "./AdminUsers";
@@ -20,6 +20,7 @@ const SECTIONS = [
 ];
 
 const AdminDashboard = () => {
+  const navigate = useNavigate();
   const [section, setSection] = useState("dashboard");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -41,6 +42,19 @@ const AdminDashboard = () => {
   useEffect(() => {
     fetchDashboard();
   }, []);
+
+  const handleLogout = async () => {
+    try {
+      await post("logout");
+      
+    } catch (err) {
+      console.error("Error during logout:", err);
+    }
+    localStorage.removeItem("token");
+    localStorage.removeItem("user_type");
+    localStorage.removeItem("user_id");
+    navigate("/login", { replace: true });
+  };
 
   const renderContent = () => {
     switch (section) {
@@ -274,10 +288,10 @@ const AdminDashboard = () => {
           </div>
 
           <div className="ad-actions">
-            <Link to="/search?query=repuestos" className="ad-action-btn">
-              <span className="material-symbols-outlined">search</span>
-              Ver catálogo
-            </Link>
+            <button className="ad-action-btn" onClick={handleLogout} style={{ background: "none", border: "1px solid #d3e4fe", borderRadius: "8px", padding: "8px 16px", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "6px", fontFamily: "inherit", fontSize: "14px", fontWeight: 500, color: "#991b1b" }}>
+              <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>logout</span>
+              Cerrar Sesion
+            </button>
           </div>
         </header>
 

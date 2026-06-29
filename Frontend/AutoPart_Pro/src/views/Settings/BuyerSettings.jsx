@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { get, post } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
+import BecomeSellerForm from "./BecomeSellerForm";
 import "./BuyerSettings.css";
 
 const BuyerSettings = () => {
@@ -168,7 +169,7 @@ const BuyerSettings = () => {
         </div>
       )}
 
-      <div className="bs-panels">
+      <div className="bs-panels" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
         <div className="bs-panel">
           <div className="bs-panel-header">
             <span className="material-symbols-outlined">person</span>
@@ -317,6 +318,8 @@ const BuyerSettings = () => {
             </form>
           </div>
         </div>
+
+        <BecomeSellerForm />
       </div>
     </div>
   );

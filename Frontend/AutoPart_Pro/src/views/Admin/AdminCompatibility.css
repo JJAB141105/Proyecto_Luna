@@ -1,0 +1,260 @@
+.acm-page {
+  width: 100%;
+}
+
+.acm-toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.acm-toast--success {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.acm-toast--error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.acm-toast .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.acm-form-card {
+  background: #ffffff;
+  border: 1px solid #e5eeff;
+  border-radius: 10px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.acm-form-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5eeff;
+}
+
+.acm-form-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0b1c30;
+}
+
+.acm-form-header .material-symbols-outlined {
+  font-size: 20px;
+  color: #fd651e;
+}
+
+.acm-form {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.acm-form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.acm-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.acm-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #45464d;
+}
+
+.acm-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #0b1c30;
+}
+
+.acm-input:focus {
+  border-color: #fd651e;
+  box-shadow: 0 0 0 2px rgba(253, 101, 30, 0.15);
+}
+
+.acm-input:disabled {
+  background: #f8f9ff;
+  color: #76777d;
+  cursor: not-allowed;
+}
+
+.acm-submit-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.acm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.acm-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.acm-btn-primary {
+  background: #fd651e;
+  color: #ffffff;
+}
+
+.acm-btn-primary:hover:not(:disabled) {
+  background: #e55a18;
+}
+
+.acm-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.acm-table-card {
+  background: #ffffff;
+  border: 1px solid #e5eeff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.acm-table-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5eeff;
+}
+
+.acm-table-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0b1c30;
+}
+
+.acm-table-title .material-symbols-outlined {
+  font-size: 20px;
+  color: #fd651e;
+}
+
+.acm-table-scroll {
+  overflow-x: auto;
+}
+
+.acm-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.acm-table th {
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #76777d;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid #e5eeff;
+  white-space: nowrap;
+}
+
+.acm-table td {
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: #0b1c30;
+  border-bottom: 1px solid #f0f4ff;
+}
+
+.acm-table tr:last-child td {
+  border-bottom: none;
+}
+
+.acm-cell-name {
+  font-weight: 500;
+  text-align: left;
+}
+
+.acm-table td:first-child {
+  text-align: left;
+}
+
+.acm-icon-btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px;
+  cursor: pointer;
+  color: #565e74;
+  display: inline-flex;
+  align-items: center;
+}
+
+.acm-icon-btn:hover {
+  background: #f8f9ff;
+  border-color: #d3e4fe;
+}
+
+.acm-icon-btn--danger:hover {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.acm-icon-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.acm-empty-cell {
+  text-align: center;
+  padding: 40px 0;
+  color: #76777d;
+  font-size: 14px;
+}
+
+@media (max-width: 700px) {
+  .acm-form-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .acm-table th:nth-child(2),
+  .acm-table td:nth-child(2) {
+    display: none;
+  }
+}
