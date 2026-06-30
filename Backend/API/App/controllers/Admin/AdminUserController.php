@@ -27,6 +27,7 @@ class AdminUserController {
                 'create' => $this->createUser($input),
                 'update' => $this->updateUser($input),
                 'delete' => $this->deleteUser($input),
+                'upgrade_to_seller' => $this->upgradeToSeller($input),
                 default => $this->notFound()
             };
         } else {
@@ -40,7 +41,8 @@ class AdminUserController {
                            WHEN a.id IS NOT NULL THEN 'admin'
                            WHEN bm.id IS NOT NULL THEN 'businessman'
                            ELSE 'buyer'
-                       END AS role
+                       END AS role,
+                       bm.id_trade
                 FROM buyer b
                 LEFT JOIN admin a ON a.id_buyer = b.id
                 LEFT JOIN businessman bm ON bm.id_buyer = b.id
@@ -56,9 +58,14 @@ class AdminUserController {
         $lastname = trim($input['lastname'] ?? '');
         $email = trim($input['email'] ?? '');
         $password = $input['password'] ?? '';
+        $role = $input['role'] ?? 'buyer';
 
         if ($name === '' || $lastname === '' || $email === '' || $password === '') {
             $this->error(400, 'Nombre, apellido, email y contraseña son obligatorios');
+        }
+
+        if (!in_array($role, ['buyer', 'businessman'], true)) {
+            $this->error(400, 'Rol no válido. Use buyer o businessman');
         }
 
         $check = $this->pdo->prepare("SELECT id FROM buyer WHERE email = ?");
@@ -68,17 +75,110 @@ class AdminUserController {
         }
 
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        $stmt = $this->pdo->prepare(
-            "INSERT INTO buyer (name, lastname, email, password, phone, address, ci) VALUES (?, ?, ?, ?, ?, ?, ?)"
-        );
-        $stmt->execute([
-            $name, $lastname, $email, $hash,
-            trim($input['phone'] ?? ''),
-            trim($input['address'] ?? ''),
-            trim($input['ci'] ?? ''),
-        ]);
 
-        echo json_encode(['status' => 'success', 'message' => 'Usuario creado', 'data' => ['id' => (int) $this->pdo->lastInsertId()]]);
+        try {
+            $this->pdo->beginTransaction();
+
+            $stmt = $this->pdo->prepare(
+                "INSERT INTO buyer (name, lastname, email, password, phone, address, ci) VALUES (?, ?, ?, ?, ?, ?, ?)"
+            );
+            $stmt->execute([
+                $name, $lastname, $email, $hash,
+                trim($input['phone'] ?? ''),
+                trim($input['address'] ?? ''),
+                trim($input['ci'] ?? ''),
+            ]);
+            $buyerId = (int) $this->pdo->lastInsertId();
+
+            if ($role === 'businessman') {
+                $idTrade = !empty($input['id_trade']) ? (int) $input['id_trade'] : null;
+
+                if (!$idTrade && !empty($input['new_trade_name'])) {
+                    $tradeStmt = $this->pdo->prepare(
+                        "INSERT INTO trade (name, address, id_fiscal, phone) VALUES (?, ?, ?, ?)"
+                    );
+                    $tradeStmt->execute([
+                        trim($input['new_trade_name']),
+                        trim($input['new_trade_address'] ?? ''),
+                        trim($input['new_trade_id_fiscal'] ?? ''),
+                        trim($input['new_trade_phone'] ?? ''),
+                    ]);
+                    $idTrade = (int) $this->pdo->lastInsertId();
+                }
+
+                if (!$idTrade) {
+                    $this->pdo->rollBack();
+                    $this->error(400, 'Debes seleccionar o crear un comercio para el vendedor');
+                }
+
+                $bmStmt = $this->pdo->prepare(
+                    "INSERT INTO businessman (id_buyer, id_trade) VALUES (?, ?)"
+                );
+                $bmStmt->execute([$buyerId, $idTrade]);
+            }
+
+            $this->pdo->commit();
+        } catch (\Throwable $th) {
+            $this->pdo->rollBack();
+            $this->error(500, 'Error al crear el usuario: ' . $th->getMessage());
+        }
+
+        echo json_encode(['status' => 'success', 'message' => 'Usuario creado', 'data' => ['id' => $buyerId ?? null]]);
+        exit();
+    }
+
+    private function upgradeToSeller(array $input): void {
+        $idBuyer = (int) ($input['id_buyer'] ?? 0);
+        if ($idBuyer <= 0) $this->error(400, 'ID de comprador requerido');
+
+        $checkBuyer = $this->pdo->prepare("SELECT id FROM buyer WHERE id = ?");
+        $checkBuyer->execute([$idBuyer]);
+        if (!$checkBuyer->fetch()) {
+            $this->error(404, 'El comprador no existe');
+        }
+
+        $checkBm = $this->pdo->prepare("SELECT id FROM businessman WHERE id_buyer = ?");
+        $checkBm->execute([$idBuyer]);
+        if ($checkBm->fetch()) {
+            $this->error(400, 'Este usuario ya es vendedor');
+        }
+
+        try {
+            $this->pdo->beginTransaction();
+
+            $idTrade = !empty($input['id_trade']) ? (int) $input['id_trade'] : null;
+
+            if (!$idTrade) {
+                $tradeStmt = $this->pdo->prepare(
+                    "INSERT INTO trade (name, address, id_fiscal, phone, description) VALUES (?, ?, ?, ?, ?)"
+                );
+                $tradeStmt->execute([
+                    trim($input['new_trade_name'] ?? ''),
+                    trim($input['new_trade_address'] ?? ''),
+                    trim($input['new_trade_id_fiscal'] ?? ''),
+                    trim($input['new_trade_phone'] ?? ''),
+                    trim($input['new_trade_description'] ?? ''),
+                ]);
+                $idTrade = (int) $this->pdo->lastInsertId();
+            }
+
+            if (!$idTrade) {
+                $this->pdo->rollBack();
+                $this->error(400, 'Debes seleccionar o crear un comercio');
+            }
+
+            $bmStmt = $this->pdo->prepare(
+                "INSERT INTO businessman (id_buyer, id_trade) VALUES (?, ?)"
+            );
+            $bmStmt->execute([$idBuyer, $idTrade]);
+
+            $this->pdo->commit();
+        } catch (\Throwable $th) {
+            $this->pdo->rollBack();
+            $this->error(500, 'Error al ascender a vendedor: ' . $th->getMessage());
+        }
+
+        echo json_encode(['status' => 'success', 'message' => 'Usuario ascendido a vendedor correctamente']);
         exit();
     }
 

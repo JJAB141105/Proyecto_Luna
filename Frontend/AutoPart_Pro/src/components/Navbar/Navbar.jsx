@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { post } from "../../config/api";
+import { post, clearTokens, getRefreshToken } from "../../config/api";
 import "./Navbar.css";
 
 const ROLE_LABELS = {
@@ -31,10 +31,8 @@ const Navbar = () => {
   };
 
   const handleLogout = async () => {
-    try { await post("logout"); } catch {}
-    localStorage.removeItem("token");
-    localStorage.removeItem("user_type");
-    localStorage.removeItem("user_id");
+    try { await post("logout", { refresh_token: getRefreshToken() }); } catch {}
+    clearTokens();
     navigate("/");
     setMobileOpen(false);
   };

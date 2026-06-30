@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { post } from "../../config/api";
+import { post, saveLoginData } from "../../config/api";
 import { DASHBOARD_PATHS } from "../../components/ProtectedRoute/ProtectedRoute";
 import "./BecomeSeller.css";
 
@@ -30,10 +30,9 @@ const BecomeSellerForm = () => {
     setMsg(null);
     try {
       const res = await post("upgrade_to_seller", form);
-      localStorage.setItem("token", res.token);
-      localStorage.setItem("user_type", res.user_type);
-      localStorage.setItem("user_id", String(res.user_id));
-      const destination = DASHBOARD_PATHS[res.user_type] || "/";
+      const d = res.data;
+      saveLoginData(d, true);
+      const destination = DASHBOARD_PATHS[d.user_type] || "/";
       navigate(destination, { replace: true });
     } catch (err) {
       setMsg({ type: "error", text: err.message });

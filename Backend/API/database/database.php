@@ -143,6 +143,16 @@ $queries = [
         INDEX idx_token (token)
     ) ENGINE=InnoDB;",
 
+    "CREATE TABLE IF NOT EXISTS refresh_tokens (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        user_type VARCHAR(20) NOT NULL,
+        token VARCHAR(128) NOT NULL UNIQUE,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        expires_at DATETIME NOT NULL,
+        INDEX idx_refresh_token (token)
+    ) ENGINE=InnoDB;",
+
 ];
 
 foreach ($queries as $query) {

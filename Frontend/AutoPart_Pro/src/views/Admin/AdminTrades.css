@@ -259,6 +259,17 @@
   border-color: #fecaca;
 }
 
+.adt-icon-btn--view {
+  color: #0b1c30;
+  border-color: #d3e4fe;
+}
+
+.adt-icon-btn--view:hover {
+  background: #f0f4ff;
+  color: #0b1c30;
+  border-color: #a3c4fe;
+}
+
 .adt-icon-btn .material-symbols-outlined {
   font-size: 18px;
 }

@@ -1,0 +1,11 @@
+.sr-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  vertical-align: middle;
+}
+
+.sr-star {
+  flex-shrink: 0;
+  display: block;
+}

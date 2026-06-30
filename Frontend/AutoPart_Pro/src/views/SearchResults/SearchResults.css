@@ -259,15 +259,8 @@
 
 .star-rating-option .stars {
   display: flex;
-  color: #fd651e;
-}
-
-.star-rating-option .stars .material-symbols-outlined {
-  font-size: 16px;
-}
-
-.star-rating-option .stars .muted {
-  color: #d1d5db;
+  align-items: center;
+  line-height: 0;
 }
 
 .star-rating-option .label-suffix {

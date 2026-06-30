@@ -148,9 +148,17 @@ try {
 
     $replacements = [
         ['Juego de Pastillas de Freno Cerámicas Premium (Delanteras)', $fFrenos, $bBrembo, $cAlta, 'Ofrecen una frenada potente y silenciosa con baja emisión de polvo.'],
+        ['Disco de Freno Ventilado Deportiva (Delantero)', $fFrenos, $bBrembo, $cAlta, 'Máxima disipación térmica para frenadas consistentes en uso intenso.'],
+        ['Amortiguador Hidráulico Deportivo (Par)', $fSusp, $bBrembo, $cAlta, 'Mejora el control y la estabilidad en carreteras con curvas cerradas.'],
+        ['Correa de Distribución Premium', $fTrans, $bKn, $cAlta, 'Material reforzado para larga vida útil y menor desgaste.'],
+        ['Kit de Embrague Cerámico de Alto Rendimiento', $fTrans, $bBrembo, $cAlta, 'Responde mejor en arranques y evita deslizamientos en cargas pesadas.'],
         ['Foco Halógeno SilverStar Ultra (Paquete de 2)', $fIlum, $bSylvania, $cAlta, 'Luz más brillante en carretera para una conducción nocturna segura.'],
+        ['Bombillo LED High-Power (Par)', $fIlum, $bSylvania, $cMedia, 'Eficiencia energética y haz de luz uniforme para visibilidad superior.'],
+        ['Filtro de Aire de Alto Rendimiento', $fFilt, $bKn, $cMedia, 'Filtro lavable y reutilizable que aumenta los caballos de fuerza y la aceleración.'],
+        ['Filtro de Combustible de Alta Eficiencia', $fFilt, $bKn, $cMedia, 'Protege el sistema de inyección y mantiene el flujo de combustible limpio.'],
         ['Bujía de Iridio IX (Paquete de 4)', $fMotor, $bNgk, $cMedia, 'Diseñadas específicamente para el entusiasta del rendimiento, óptima ignición.'],
-        ['Filtro de Aire de Alto Rendimiento', $fFilt, $bKn, $cMedia, 'Filtro lavable y reutilizable que aumenta los caballos de fuerza y la aceleración.']
+        ['Bujía de Platino Ultra Racing (Paquete de 4)', $fMotor, $bNgk, $cMedia, 'Encendido más rápido y estable en condiciones extremas.'],
+        ['Aceite de Motor Sintético 5W-30 (4L)', $fMotor, $bKn, $cMedia, 'Protección completa en arrancadas frías y motores de alta exigencia.']
     ];
     $stmtRep = $pdo->prepare("INSERT IGNORE INTO replacement (name, id_function_tec, id_brand, id_criticality, description) VALUES (?, ?, ?, ?, ?)");
     foreach ($replacements as $r) { $stmtRep->execute($r); }
@@ -174,16 +182,32 @@ try {
     // 11. TABLA: catalog (Inventario a la venta por los comerciantes con PRECIOS)
     echo "Publicando repuestos en el catálogo general de ventas...\n";
     $rFoco = $pdo->query("SELECT id FROM replacement WHERE name LIKE '%Foco%'")->fetchColumn();
-    $rFiltro = $pdo->query("SELECT id FROM replacement WHERE name LIKE '%Filtro%'")->fetchColumn();
+    $rFiltro = $pdo->query("SELECT id FROM replacement WHERE name LIKE '%Filtro de Aire%'")->fetchColumn();
+    $rDisco = $pdo->query("SELECT id FROM replacement WHERE name LIKE '%Disco de Freno Ventilado%'")->fetchColumn();
+    $rAmortiguador = $pdo->query("SELECT id FROM replacement WHERE name LIKE '%Amortiguador Hidráulico Deportivo%'")->fetchColumn();
+    $rCorrea = $pdo->query("SELECT id FROM replacement WHERE name LIKE '%Correa de Distribución%'")->fetchColumn();
+    $rKitEmbrague = $pdo->query("SELECT id FROM replacement WHERE name LIKE '%Kit de Embrague Cerámico%'")->fetchColumn();
+    $rLed = $pdo->query("SELECT id FROM replacement WHERE name LIKE '%Bombillo LED High-Power%'")->fetchColumn();
+    $rFiltroComb = $pdo->query("SELECT id FROM replacement WHERE name LIKE '%Filtro de Combustible%'")->fetchColumn();
+    $rPlatino = $pdo->query("SELECT id FROM replacement WHERE name LIKE '%Bujía de Platino Ultra Racing%'")->fetchColumn();
+    $rAceite = $pdo->query("SELECT id FROM replacement WHERE name LIKE '%Aceite de Motor Sintético%'")->fetchColumn();
     
     $bizCarlos = $pdo->query("SELECT id FROM businessman WHERE id_buyer = $stmtIdBuyer1")->fetchColumn();
     $bizAna = $pdo->query("SELECT id FROM businessman WHERE id_buyer = $stmtIdBuyer2")->fetchColumn();
 
     $catalogs = [
         [71.99, $bizCarlos, $rFrenos],
+        [95.00, $bizCarlos, $rDisco],
         [45.50, $bizCarlos, $rFoco],
+        [68.50, $bizCarlos, $rCorrea],
+        [28.49, $bizCarlos, $rLed],
         [32.00, $bizAna, $rBujia],
-        [54.99, $bizAna, $rFiltro]
+        [120.00, $bizAna, $rAmortiguador],
+        [155.00, $bizAna, $rKitEmbrague],
+        [22.90, $bizAna, $rFiltroComb],
+        [54.99, $bizAna, $rFiltro],
+        [39.99, $bizAna, $rPlatino],
+        [48.75, $bizAna, $rAceite]
     ];
     $stmtCat = $pdo->prepare("INSERT IGNORE INTO catalog (price, id_businessman, id_replacement) VALUES (?, ?, ?)");
     foreach ($catalogs as $ct) { $stmtCat->execute($ct); }

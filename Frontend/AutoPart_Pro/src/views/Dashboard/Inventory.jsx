@@ -3,6 +3,7 @@ import { get, post } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import Pagination from "../../components/Pagination/Pagination";
+import StarRating from "../../components/StarRating/StarRating";
 import "./Dashboard.css";
 
 const PAGE_SIZE = 10;
@@ -204,8 +205,9 @@ const Inventory = () => {
                     <td>
                       {item.rating > 0 ? (
                         <div style={{ display: "flex", alignItems: "center", gap: 4, justifyContent: "center" }}>
-                          <span className="material-symbols-outlined ds-star-filled" style={{ fontSize: 16 }}>star</span>
-                          {item.rating.toFixed(1)} ({item.reviews})
+                          <StarRating rating={item.rating} size={16} />
+                          <span style={{ fontSize: 14, color: "#0b1c30", fontWeight: 600 }}>{item.rating.toFixed(1)}</span>
+                          <span style={{ fontSize: 11, color: "#76777d" }}>({item.reviews})</span>
                         </div>
                       ) : "—"}
                     </td>

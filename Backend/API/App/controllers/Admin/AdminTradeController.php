@@ -20,6 +20,8 @@ class AdminTradeController {
         if ($method === 'GET') {
             match ($action) {
                 'list' => $this->listTrades(),
+                'detail' => $this->detailTrade(),
+                'detail_product' => $this->detailProduct(),
                 default => $this->notFound()
             };
         } elseif ($method === 'POST') {
@@ -42,6 +44,117 @@ class AdminTradeController {
 
         $rows = $this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
         echo json_encode(['status' => 'success', 'data' => $rows]);
+        exit();
+    }
+
+    private function detailTrade(): void {
+        $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+        if ($id <= 0) $this->error(400, 'ID de comercio requerido');
+
+        $tradeStmt = $this->pdo->prepare(
+            "SELECT id, name, address, id_fiscal FROM trade WHERE id = ?"
+        );
+        $tradeStmt->execute([$id]);
+        $trade = $tradeStmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$trade) {
+            $this->error(404, 'Comercio no encontrado');
+        }
+
+        $sellersStmt = $this->pdo->prepare(
+            "SELECT bm.id AS businessman_id, b.id AS buyer_id, b.name, b.lastname, b.email, b.phone
+             FROM businessman bm
+             JOIN buyer b ON bm.id_buyer = b.id
+             WHERE bm.id_trade = ?
+             ORDER BY b.name ASC"
+        );
+        $sellersStmt->execute([$id]);
+        $sellers = $sellersStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $sellerIds = array_column($sellers, 'businessman_id');
+        $products = [];
+
+        if (!empty($sellerIds)) {
+            $placeholders = implode(',', array_fill(0, count($sellerIds), '?'));
+            $prodStmt = $this->pdo->prepare(
+                "SELECT
+                    r.id, r.name, r.description,
+                    b.name AS brand,
+                    ft.name AS category,
+                    MIN(c.price) AS price,
+                    COALESCE(AVG(q.value), 0) AS avg_rating,
+                    COUNT(DISTINCT q.id) AS review_count
+                 FROM catalog c
+                 JOIN replacement r ON c.id_replacement = r.id
+                 LEFT JOIN brand b ON r.id_brand = b.id
+                 LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
+                 LEFT JOIN qualification q ON c.id = q.id_catalog
+                 WHERE c.id_businessman IN ($placeholders)
+                 GROUP BY r.id, r.name, r.description, b.name, ft.name
+                 ORDER BY r.name ASC"
+            );
+            $prodStmt->execute($sellerIds);
+            $products = $prodStmt->fetchAll(PDO::FETCH_ASSOC);
+        }
+
+        echo json_encode([
+            'status' => 'success',
+            'data' => [
+                'trade' => $trade,
+                'sellers' => $sellers,
+                'products' => $products,
+            ],
+        ]);
+        exit();
+    }
+
+    private function detailProduct(): void {
+        $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+        if ($id <= 0) $this->error(400, 'ID de repuesto requerido');
+
+        $prodStmt = $this->pdo->prepare(
+            "SELECT
+                r.id, r.name, r.description,
+                b.name AS brand,
+                ft.name AS category,
+                cr.name AS criticality,
+                COALESCE(AVG(q.value), 0) AS avg_rating,
+                COUNT(DISTINCT q.id) AS review_count
+             FROM replacement r
+             LEFT JOIN brand b ON r.id_brand = b.id
+             LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
+             LEFT JOIN Criticality cr ON r.id_criticality = cr.id
+             LEFT JOIN catalog cat ON r.id = cat.id_replacement
+             LEFT JOIN qualification q ON cat.id = q.id_catalog
+             WHERE r.id = ?
+             GROUP BY r.id, r.name, r.description, b.name, ft.name, cr.name"
+        );
+        $prodStmt->execute([$id]);
+        $product = $prodStmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$product) {
+            $this->error(404, 'Repuesto no encontrado');
+        }
+
+        $commentsStmt = $this->pdo->prepare(
+            "SELECT cm.id, cm.message, cm.created_at,
+                    b.name AS buyer_name, b.lastname AS buyer_lastname
+             FROM comment cm
+             JOIN buyer b ON cm.id_buyer = b.id
+             JOIN catalog c ON cm.id_catalog = c.id
+             WHERE c.id_replacement = ?
+             ORDER BY cm.created_at DESC"
+        );
+        $commentsStmt->execute([$id]);
+        $comments = $commentsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        echo json_encode([
+            'status' => 'success',
+            'data' => [
+                'product' => $product,
+                'comments' => $comments,
+            ],
+        ]);
         exit();
     }
 

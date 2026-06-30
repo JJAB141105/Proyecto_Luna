@@ -8,7 +8,7 @@ import "./AdminTrades.css";
 const INIT_FORM = { name: "", address: "", id_fiscal: "" };
 const PAGE_SIZE = 10;
 
-const AdminTrades = () => {
+const AdminTrades = ({ onViewDetail }) => {
   const [trades, setTrades] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -167,6 +167,11 @@ const AdminTrades = () => {
                 <td>{t.businessman_count || 0}</td>
                 <td>
                   <div className="adt-actions">
+                    {onViewDetail && (
+                      <button className="adt-icon-btn adt-icon-btn--view" title="Ver detalle" onClick={() => onViewDetail(t.id)}>
+                        <span className="material-symbols-outlined">visibility</span>
+                      </button>
+                    )}
                     <button className="adt-icon-btn" title="Editar" onClick={() => openEdit(t)}>
                       <span className="material-symbols-outlined">edit</span>
                     </button>

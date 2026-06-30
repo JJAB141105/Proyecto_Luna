@@ -40,15 +40,30 @@ const Home = () => {
   const [search, setSearch] = useState("");
   const [apiProducts, setApiProducts] = useState([]);
   const [apiCategories, setApiCategories] = useState([]);
+  const [recommendations, setRecommendations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const token = localStorage.getItem("access_token");
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const result = await get("home");
-        setApiProducts(result.data.products || []);
-        setApiCategories(result.data.categories || []);
+        const [homeResult, recResult] = await Promise.allSettled([
+          get("home"),
+          get("recommend"),
+        ]);
+
+        if (homeResult.status === "fulfilled") {
+          setApiProducts(homeResult.value.data.products || []);
+          setApiCategories(homeResult.value.data.categories || []);
+        } else {
+          setError(homeResult.reason.message);
+        }
+
+        if (recResult.status === "fulfilled") {
+          setRecommendations(recResult.value.data.recommendations || []);
+        }
       } catch (err) {
         setError(err.message);
       } finally {
@@ -155,6 +170,21 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+      {recommendations.length > 0 && (
+        <section className="home-section">
+          <div className="home-section-inner">
+            <h2 className="home-section-title">
+              {token ? "Recomendado para ti" : "Recomendaciones"}
+            </h2>
+            <div className="home-deals-grid">
+              {recommendations.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="home-features">
         <div className="home-section-inner">

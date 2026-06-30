@@ -304,3 +304,62 @@
   padding: 40px 0;
   color: #76777d;
 }
+
+.adu-trade-section {
+  background: #f8f9ff;
+  border: 1px solid #e5eeff;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.adu-separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  color: #76777d;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.adu-separator::before,
+.adu-separator::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e5eeff;
+}
+
+.adu-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.adu-radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #0b1c30;
+  cursor: pointer;
+}
+
+.adu-radio input[type="radio"] {
+  accent-color: #fd651e;
+  width: 16px;
+  height: 16px;
+}
+
+.adu-icon-btn--upgrade {
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+.adu-icon-btn--upgrade:hover {
+  background: #f0fdf4;
+  color: #166534;
+  border-color: #86efac;
+}

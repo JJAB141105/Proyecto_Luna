@@ -2,26 +2,10 @@ import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { get } from "../../config/api";
 import ProductCard from "../../components/ProductCard/ProductCard";
+import StarRating from "../../components/StarRating/StarRating";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import "./SearchResults.css";
-
-const renderStars = (rating) => {
-  return [1, 2, 3, 4, 5].map((star) => (
-    <span
-      key={star}
-      className={`material-symbols-outlined ${
-        star <= (rating || 0) ? "" : "muted"
-      }`}
-    >
-      {star <= Math.floor(rating || 0)
-        ? "star"
-        : star - (rating || 0) <= 0.5
-          ? "star_half"
-          : "star"}
-    </span>
-  ));
-};
 
 const EmptyState = ({ query }) => {
   return (
@@ -179,7 +163,7 @@ const Sidebar = ({ filters, onFilterChange, availableCategories, availableBrands
                     onFilterChange("min_rating", filters.min_rating === String(star) ? "" : String(star))
                   }
                 />
-                <div className="stars">{renderStars(star)}</div>
+                <div className="stars"><StarRating rating={star} size={14} /></div>
                 <span className="label-suffix">& Up</span>
               </label>
             ))}

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { get } from "../../config/api";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { get, post, clearTokens, getRefreshToken } from "../../config/api";
 import "../../views/Dashboard/Dashboard.css";
 
 const SIDEBAR_LINKS = [
@@ -13,6 +13,7 @@ const SIDEBAR_LINKS = [
 
 const BusinessmanLayout = ({ children }) => {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
 
   useEffect(() => {
@@ -20,6 +21,12 @@ const BusinessmanLayout = ({ children }) => {
       .then((res) => setProfile(res.data))
       .catch(() => {});
   }, []);
+
+  const handleLogout = async () => {
+    try { await post("logout", { refresh_token: getRefreshToken() }); } catch {}
+    clearTokens();
+    navigate("/");
+  };
 
   const currentLink = SIDEBAR_LINKS.find((link) => link.to === pathname);
   const title = currentLink ? currentLink.label : "Dashboard";
@@ -76,6 +83,10 @@ const BusinessmanLayout = ({ children }) => {
               <span className="material-symbols-outlined">search</span>
               Ver catálogo
             </Link>
+            <button onClick={handleLogout} className="ds-action-btn" style={{ color: "#991b1b", border: "none", cursor: "pointer" }}>
+              <span className="material-symbols-outlined">logout</span>
+              Cerrar sesión
+            </button>
           </div>
         </header>
         <div className="ds-content">

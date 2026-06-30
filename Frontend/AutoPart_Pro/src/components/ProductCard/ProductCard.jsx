@@ -1,24 +1,6 @@
 import { useNavigate } from "react-router-dom";
+import StarRating from "../StarRating/StarRating";
 import "./ProductCard.css";
-
-const renderStars = (rating) => {
-  return [1, 2, 3, 4, 5].map((star) => {
-    let icon = "star";
-    if (star > Math.floor(rating || 0)) {
-      icon = star - (rating || 0) <= 0.5 ? "star_half" : "star";
-    }
-    return (
-      <span
-        key={star}
-        className={`material-symbols-outlined product-card-star ${
-          star <= (rating || 0) ? "filled" : star - (rating || 0) <= 0.5 ? "half" : "empty"
-        }`}
-      >
-        {icon}
-      </span>
-    );
-  });
-};
 
 const ProductCard = ({ product }) => {
   const navigate = useNavigate();
@@ -42,7 +24,7 @@ const ProductCard = ({ product }) => {
         )}
 
         <div className="product-card-rating">
-          <div className="product-card-stars">{renderStars(product.rating)}</div>
+          <div className="product-card-stars"><StarRating rating={product.rating} size={16} /></div>
           <span className="product-card-rating-value">{product.rating.toFixed(1)}</span>
           <span className="product-card-reviews">({product.reviews})</span>
         </div>

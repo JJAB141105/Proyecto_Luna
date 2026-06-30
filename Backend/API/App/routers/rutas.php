@@ -8,7 +8,9 @@ require_once __DIR__ . '/../controllers/Buyer/homeController.php';
 require_once __DIR__ . '/../controllers/Buyer/detailController.php';
 require_once __DIR__ . '/../controllers/Buyer/filtersController.php';
 require_once __DIR__ . '/../controllers/Buyer/buyerSettingsController.php';
-require_once __DIR__ . '/../controllers/Buyer/reviewController.php';
+require_once __DIR__ . '/../controllers/Buyer/ratingController.php';
+require_once __DIR__ . '/../controllers/Buyer/commentController.php';
+require_once __DIR__ . '/../controllers/Buyer/recommendationController.php';
 require_once __DIR__ . '/../controllers/Dashboard/buyerDashboardController.php';
 require_once __DIR__ . '/../controllers/Dashboard/businessmanDashboardController.php';
 require_once __DIR__ . '/../controllers/Dashboard/adminDashboardController.php';
@@ -22,6 +24,7 @@ require_once __DIR__ . '/../controllers/Admin/AdminUserController.php';
 require_once __DIR__ . '/../controllers/Admin/AdminTradeController.php';
 require_once __DIR__ . '/../controllers/Admin/AdminCompatibilityController.php';
 require_once __DIR__ . '/../controllers/UpgradeToSellerController.php';
+require_once __DIR__ . '/../controllers/RefreshController.php';
 
 use App\Helpers\Auth;
 
@@ -31,7 +34,9 @@ use App\Controllers\SearchController;
 use App\Controllers\HomeController;
 use App\Controllers\DetailController;
 use App\Controllers\FiltersController;
-use App\Controllers\ReviewController;
+use App\Controllers\RatingController;
+use App\Controllers\CommentController;
+use App\Controllers\RecommendationController;
 use App\Controllers\BuyerSettingsController;
 use App\Controllers\BuyerDashboardController;
 use App\Controllers\BusinessmanDashboardController;
@@ -46,6 +51,7 @@ use App\Controllers\AdminUserController;
 use App\Controllers\AdminTradeController;
 use App\Controllers\AdminCompatibilityController;
 use App\Controllers\UpgradeToSellerController;
+use App\Controllers\RefreshController;
 
 $requestMethod = $_SERVER['REQUEST_METHOD'];
 $route = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -57,7 +63,11 @@ Auth::init($pdo);
 
 switch (true) {
     case $action === 'logout' && $requestMethod === 'POST':
+        $input = json_decode(file_get_contents('php://input'), true);
         Auth::revokeToken(Auth::getTokenFromRequest());
+        if (!empty($input['refresh_token'])) {
+            Auth::revokeRefreshToken($input['refresh_token']);
+        }
         echo json_encode(['status' => 'success', 'message' => 'Sesión cerrada correctamente']);
         break;
 
@@ -91,8 +101,20 @@ switch (true) {
         (new FiltersController($pdo))->getFilters();
         break;
 
-    case $action === 'add-review' && $requestMethod === 'POST':
-        (new ReviewController($pdo))->addReview();
+    case $action === 'add_rating' && $requestMethod === 'POST':
+        (new RatingController($pdo))->addRating();
+        break;
+
+    case $action === 'add_comment' && $requestMethod === 'POST':
+        (new CommentController($pdo))->addComment();
+        break;
+
+    case $action === 'edit_comment' && $requestMethod === 'POST':
+        (new CommentController($pdo))->editComment();
+        break;
+
+    case $action === 'delete_comment' && $requestMethod === 'POST':
+        (new CommentController($pdo))->deleteComment();
         break;
 
     case $action === 'dashboard_buyer' && $requestMethod === 'GET':
@@ -149,6 +171,18 @@ switch (true) {
 
     case $action === 'upgrade_to_seller' && $requestMethod === 'POST':
         (new UpgradeToSellerController($pdo))->handle();
+        break;
+
+    case $action === 'refresh' && $requestMethod === 'POST':
+        (new RefreshController($pdo))->refresh();
+        break;
+
+    case $action === 'recommend' && $requestMethod === 'GET':
+        if (isset($_GET['action']) && $_GET['action'] === 'related') {
+            (new RecommendationController($pdo))->related();
+        } else {
+            (new RecommendationController($pdo))->recommend();
+        }
         break;
 
     default:

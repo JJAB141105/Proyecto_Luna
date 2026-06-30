@@ -30,6 +30,21 @@ class DetailController {
         $comments = $replacementModel->getCommentsByReplacement($id);
         $compatibility = $replacementModel->getCompatibilityByReplacement($id);
 
+        $userRating = null;
+        $session = \App\Helpers\Auth::verifyToken(\App\Helpers\Auth::getTokenFromRequest());
+        if ($session && $session['user_type'] === 'buyer') {
+            $stmtUserRating = $this->pdo->prepare(
+                "SELECT q.value FROM qualification q
+                 JOIN catalog c ON q.id_catalog = c.id
+                 WHERE q.id_buyer = ? AND c.id_replacement = ?"
+            );
+            $stmtUserRating->execute([(int) $session['user_id'], $id]);
+            $row = $stmtUserRating->fetch(PDO::FETCH_ASSOC);
+            if ($row) {
+                $userRating = (int) $row['value'];
+            }
+        }
+
         $offersStmt = $this->pdo->prepare(
             "SELECT c.id, c.price, c.last_update, t.name AS trade_name, t.address AS trade_address
              FROM catalog c
@@ -56,14 +71,17 @@ class DetailController {
                     'price'        => round((float) $product['price'], 2),
                     'rating'       => round((float) $product['avg_rating'], 1),
                     'reviews'      => (int) $product['review_count'],
+                    'user_rating'  => $userRating,
                     'image_url'    => 'https://lh3.googleusercontent.com/aida-public/AB6AXuAixiEZ5ATC77GzGFvoUfXBaFuUt2S-IY9qeVUS1YrEQAlpQ5OvXAjsycXRphBfOqva0BuSS_SIXuHqUUzj58DJpJprt7ZcsDHjwXPUXk9W8mLlkwvXochxk5WEy5AEjMA7ohBTZV-qVla6dKjcVKaCP4S3JrtuIFLvOEj1_gaWGzXLhN_OX17UFNqqVW4LAhgQ7hjHomW3LmwoAWTM136tX-pRYS-KYBgKRERRibmJWIZlA-kP0oJDEUNP9k2likz8L771UoSTHAM',
                 ],
                 'comments' => array_map(function ($c) {
                     return [
-                        'id'         => (int) $c['id'],
-                        'message'    => $c['message'],
-                        'buyer_name' => trim(($c['buyer_name'] ?? '') . ' ' . ($c['buyer_lastname'] ?? '')),
-                        'created_at' => $c['created_at'],
+                        'id'          => (int) $c['id'],
+                        'id_buyer'    => (int) $c['id_buyer'],
+                        'message'     => $c['message'],
+                        'buyer_name'  => trim(($c['buyer_name'] ?? '') . ' ' . ($c['buyer_lastname'] ?? '')),
+                        'created_at'  => $c['created_at'],
+                        'last_update' => $c['last_update'],
                     ];
                 }, $comments),
                 'compatibility' => array_map(function ($c) {

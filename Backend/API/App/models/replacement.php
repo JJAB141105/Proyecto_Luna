@@ -215,7 +215,9 @@ class Replacement {
         $sql = "SELECT
                 cm.id,
                 cm.message,
-                cm.last_update AS created_at,
+                cm.id_buyer,
+                cm.created_at,
+                cm.last_update,
                 b.name AS buyer_name,
                 b.lastname AS buyer_lastname
             FROM comment cm

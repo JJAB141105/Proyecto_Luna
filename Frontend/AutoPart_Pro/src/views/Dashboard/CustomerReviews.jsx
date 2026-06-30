@@ -3,24 +3,10 @@ import { get } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import Pagination from "../../components/Pagination/Pagination";
+import StarRating from "../../components/StarRating/StarRating";
 import "./Dashboard.css";
 
 const ITEMS_PER_PAGE = 10;
-
-const renderStars = (value) => {
-  const full = Math.floor(value);
-  const empty = 5 - full;
-  return (
-    <span style={{ display: "inline-flex", gap: 1, verticalAlign: "middle" }}>
-      {Array.from({ length: full }, (_, i) => (
-        <span key={`f${i}`} className="material-symbols-outlined ds-star-filled" style={{ fontSize: 16 }}>star</span>
-      ))}
-      {Array.from({ length: empty }, (_, i) => (
-        <span key={`e${i}`} className="material-symbols-outlined" style={{ fontSize: 16, color: "#c6c6cd", fontVariationSettings: "'FILL' 1" }}>star</span>
-      ))}
-    </span>
-  );
-};
 
 const timeAgo = (dateStr) => {
   if (!dateStr) return "";
@@ -101,7 +87,7 @@ const CustomerReviews = () => {
                       <p className="ds-table-product-name">{r.replacement_name}</p>
                     </td>
                     <td style={{ color: "#45464d" }}>{r.buyer_name}</td>
-                    <td>{renderStars(r.value)}</td>
+                    <td><StarRating rating={r.value} size={16} /></td>
                     <td style={{ color: "#45464d", fontSize: 13 }}>{timeAgo(r.last_update)}</td>
                   </tr>
                 ))

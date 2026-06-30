@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { post } from "../../config/api";
+import { post, saveLoginData } from "../../config/api";
 import { DASHBOARD_PATHS } from "../../components/ProtectedRoute/ProtectedRoute";
 import "./Login.css";
 
@@ -8,6 +8,7 @@ const Login = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [errorMensaje, setErrorMensaje] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -18,12 +19,11 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const data = await post("login", { email, password });
+      const res = await post("login", { email, password, remember_me: rememberMe });
+      const d = res.data;
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user_type", data.user_type);
-      localStorage.setItem("user_id", String(data.user_id));
-      const destination = DASHBOARD_PATHS[data.user_type] || "/";
+      saveLoginData(d, rememberMe);
+      const destination = DASHBOARD_PATHS[d.user_type] || "/";
       navigate(destination, { replace: true });
     } catch (error) {
       setErrorMensaje(error.message || "Error de conexión con el servidor.");
@@ -130,6 +130,8 @@ const Login = () => {
                 id="remember-me"
                 name="remember-me"
                 type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
               />
               <label className="checkbox-label" htmlFor="remember-me">
                 Recuérdame

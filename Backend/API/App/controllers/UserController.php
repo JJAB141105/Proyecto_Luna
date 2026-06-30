@@ -14,8 +14,9 @@ class UserController {
     public function login(): void {
         $data = json_decode(file_get_contents("php://input"), true);
 
-        $email    = trim($data['email'] ?? '');
-        $password = $data['password'] ?? '';
+        $email      = trim($data['email'] ?? '');
+        $password   = $data['password'] ?? '';
+        $rememberMe = !empty($data['remember_me']);
 
         if (empty($email) || empty($password)) {
             echo json_encode(['status' => 'error', 'message' => 'Correo y contraseña requeridos']);
@@ -41,14 +42,26 @@ class UserController {
         $admin = $stmtAdmin->fetch(PDO::FETCH_ASSOC);
 
         if ($admin) {
-            $token = Auth::generateToken((int) $admin['id'], 'admin');
+            $userId = (int) $admin['id'];
+            $userType = 'admin';
+            $redirect = 'admin_dashboard.jsx';
+
+            $accessToken = Auth::generateAccessToken($userId, $userType);
+
+            // admin always gets long refresh for convenience
+            $refreshToken = Auth::generateRefreshToken($userId, $userType, 30 * 24 * 3600);
+
             echo json_encode([
-                'status'       => 'success',
-                'message'      => 'Login exitoso',
-                'user_type'    => 'admin',
-                'user_id'      => (int) $admin['id'],
-                'token'        => $token,
-                'redirect_url' => 'admin_dashboard.jsx',
+                'status' => 'success',
+                'message' => 'Login exitoso',
+                'data' => [
+                    'access_token' => $accessToken,
+                    'refresh_token' => $refreshToken,
+                    'refresh_expires_in' => 30 * 24 * 3600,
+                    'user_type' => $userType,
+                    'user_id' => $userId,
+                    'redirect_url' => $redirect,
+                ],
             ]);
             exit();
         }
@@ -58,26 +71,49 @@ class UserController {
         $businessman = $stmtBusiness->fetch(PDO::FETCH_ASSOC);
 
         if ($businessman) {
-            $token = Auth::generateToken((int) $businessman['id'], 'businessman');
+            $userId = (int) $businessman['id'];
+            $userType = 'businessman';
+            $redirect = 'businessman_dashboard.jsx';
+
+            $accessToken = Auth::generateAccessToken($userId, $userType);
+            $refreshTtl = $rememberMe ? 30 * 24 * 3600 : 24 * 3600;
+            $refreshToken = Auth::generateRefreshToken($userId, $userType, $refreshTtl);
+
             echo json_encode([
-                'status'       => 'success',
-                'message'      => 'Login exitoso',
-                'user_type'    => 'businessman',
-                'user_id'      => (int) $businessman['id'],
-                'token'        => $token,
-                'redirect_url' => 'businessman_dashboard.jsx',
+                'status' => 'success',
+                'message' => 'Login exitoso',
+                'data' => [
+                    'access_token' => $accessToken,
+                    'refresh_token' => $refreshToken,
+                    'refresh_expires_in' => $refreshTtl,
+                    'user_type' => $userType,
+                    'user_id' => $userId,
+                    'redirect_url' => $redirect,
+                ],
             ]);
             exit();
         }
 
-        $token = Auth::generateToken((int) $buyer['id'], 'buyer');
+        // buyer
+        $userId = (int) $buyer['id'];
+        $userType = 'buyer';
+        $redirect = 'buyer_dashboard.jsx';
+
+        $accessToken = Auth::generateAccessToken($userId, $userType);
+        $refreshTtl = $rememberMe ? 30 * 24 * 3600 : 24 * 3600;
+        $refreshToken = Auth::generateRefreshToken($userId, $userType, $refreshTtl);
+
         echo json_encode([
-            'status'       => 'success',
-            'message'      => 'Login exitoso',
-            'user_type'    => 'buyer',
-            'user_id'      => (int) $buyer['id'],
-            'token'        => $token,
-            'redirect_url' => 'buyer_dashboard.jsx',
+            'status' => 'success',
+            'message' => 'Login exitoso',
+            'data' => [
+                'access_token' => $accessToken,
+                'refresh_token' => $refreshToken,
+                'refresh_expires_in' => $refreshTtl,
+                'user_type' => $userType,
+                'user_id' => $userId,
+                'redirect_url' => $redirect,
+            ],
         ]);
         exit();
     }

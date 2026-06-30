@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { get, post } from "../../config/api";
+import { get, post, clearTokens, getRefreshToken } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import AdminUsers from "./AdminUsers";
 import AdminTrades from "./AdminTrades";
+import AdminTradeDetail from "./AdminTradeDetail";
 import AdminCatalog from "./AdminCatalog";
 import AdminSettings from "./AdminSettings";
 import AdminReports from "./AdminReports";
@@ -22,6 +23,7 @@ const SECTIONS = [
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const [section, setSection] = useState("dashboard");
+  const [sectionData, setSectionData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [data, setData] = useState(null);
@@ -45,15 +47,27 @@ const AdminDashboard = () => {
 
   const handleLogout = async () => {
     try {
-      await post("logout");
-      
-    } catch (err) {
-      console.error("Error during logout:", err);
-    }
-    localStorage.removeItem("token");
-    localStorage.removeItem("user_type");
-    localStorage.removeItem("user_id");
+      await post("logout", { refresh_token: getRefreshToken() });
+    } catch {}
+    clearTokens();
     navigate("/login", { replace: true });
+  };
+
+  const handleViewTradeDetail = (tradeId) => {
+    setSection("tradeDetail");
+    setSectionData({ tradeId });
+  };
+
+  const handleBackToTrades = () => {
+    setSection("trades");
+    setSectionData(null);
+  };
+
+  const getCurrentLabel = () => {
+    const found = SECTIONS.find((s) => s.key === section);
+    if (found) return found.label;
+    if (section === "tradeDetail") return "Detalle del Comercio";
+    return "Admin";
   };
 
   const renderContent = () => {
@@ -61,7 +75,13 @@ const AdminDashboard = () => {
       case "users":
         return <AdminUsers />;
       case "trades":
-        return <AdminTrades />;
+        return <AdminTrades onViewDetail={handleViewTradeDetail} />;
+      case "tradeDetail":
+        return sectionData ? (
+          <AdminTradeDetail tradeId={sectionData.tradeId} onBack={handleBackToTrades} />
+        ) : (
+          <AdminTrades onViewDetail={handleViewTradeDetail} />
+        );
       case "catalog":
         return <AdminCatalog />;
       case "reportes":
@@ -217,7 +237,6 @@ const AdminDashboard = () => {
                   <th>Marca</th>
                   <th>Calificación</th>
                   <th>Reseñas</th>
-                  <th>Acción</th>
                 </tr>
               </thead>
               <tbody>
@@ -233,9 +252,6 @@ const AdminDashboard = () => {
                       <td>{item.brand || "—"}</td>
                       <td>{item.rating}/5</td>
                       <td>{item.reviews}</td>
-                      <td>
-                        <Link to={`/pieza/${item.id}`} className="ad-link-btn">Ver</Link>
-                      </td>
                     </tr>
                   ))
                 ) : (
@@ -270,7 +286,10 @@ const AdminDashboard = () => {
             <button
               key={s.key}
               className={`ad-sidebar-link ${section === s.key ? "active" : ""}`}
-              onClick={() => setSection(s.key)}
+              onClick={() => {
+                setSection(s.key);
+                setSectionData(null);
+              }}
             >
               <span className="material-symbols-outlined">{s.icon}</span>
               {s.label}
@@ -283,7 +302,7 @@ const AdminDashboard = () => {
         <header className="ad-topbar">
           <div className="ad-topbar-left">
             <h2 className="ad-topbar-title">
-              {SECTIONS.find((s) => s.key === section)?.label || "Admin"}
+              {getCurrentLabel()}
             </h2>
           </div>
 

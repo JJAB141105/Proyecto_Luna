@@ -5,24 +5,6 @@ import ErrorState from "../../components/ErrorState/ErrorState";
 import { exportPdf } from "../../utils/exportPdf";
 import "./Dashboard.css";
 
-const renderStars = (rating) => {
-  const num = parseFloat(rating) || 0;
-  const full = Math.floor(num);
-  const half = num % 1 >= 0.5 ? 1 : 0;
-  const empty = 5 - full - half;
-  return (
-    <>
-      {Array.from({ length: full }, (_, i) => (
-        <span key={`f${i}`} className="material-symbols-outlined ds-star-filled">star</span>
-      ))}
-      {half === 1 && <span className="material-symbols-outlined ds-star-filled">star_half</span>}
-      {Array.from({ length: empty }, (_, i) => (
-        <span key={`e${i}`} className="material-symbols-outlined ds-star-empty">star</span>
-      ))}
-    </>
-  );
-};
-
 const BusinessmanReports = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

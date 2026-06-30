@@ -3,26 +3,9 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { get, post } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
+import StarRating from "../../components/StarRating/StarRating";
+import ProductCard from "../../components/ProductCard/ProductCard";
 import "./ProductDetail.css";
-
-const renderStars = (rating) => {
-  return [1, 2, 3, 4, 5].map((star) => {
-    let icon = "star";
-    if (star > Math.floor(rating || 0)) {
-      icon = star - (rating || 0) <= 0.5 ? "star_half" : "star";
-    }
-    return (
-      <span
-        key={star}
-        className={`material-symbols-outlined ${
-          star <= (rating || 0) ? "pd-star-filled" : star - (rating || 0) <= 0.5 ? "pd-star-half" : "pd-star-empty"
-        }`}
-      >
-        {icon}
-      </span>
-    );
-  });
-};
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -34,25 +17,43 @@ const ProductDetail = () => {
   const [comments, setComments] = useState([]);
   const [compatibility, setCompatibility] = useState([]);
   const [offers, setOffers] = useState([]);
+  const [relatedProducts, setRelatedProducts] = useState([]);
   const [commentPage, setCommentPage] = useState(1);
   const COMMENTS_PER_PAGE = 5;
 
-  const [reviewRating, setReviewRating] = useState(0);
-  const [reviewHover, setReviewHover] = useState(0);
-  const [reviewComment, setReviewComment] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState(null);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [ratingValue, setRatingValue] = useState(0);
+  const [ratingHover, setRatingHover] = useState(0);
+  const [ratingSubmitting, setRatingSubmitting] = useState(false);
+  const [ratingError, setRatingError] = useState(null);
+  const [ratingSuccess, setRatingSuccess] = useState(false);
+  const [alreadyRated, setAlreadyRated] = useState(false);
+
+  const [commentText, setCommentText] = useState("");
+  const [commentSubmitting, setCommentSubmitting] = useState(false);
+  const [commentError, setCommentError] = useState(null);
+  const [commentSuccess, setCommentSuccess] = useState(false);
+  const [editingCommentId, setEditingCommentId] = useState(null);
+  const [editingCommentText, setEditingCommentText] = useState("");
+  const [editingSubmitting, setEditingSubmitting] = useState(false);
+  const [openMenuId, setOpenMenuId] = useState(null);
 
   const fetchDetail = async () => {
     setLoading(true);
     setError(null);
     try {
       const result = await get("detail", { id });
-      setProduct(result.data.product);
+      const p = result.data.product;
+      setProduct(p);
       setComments(result.data.comments || []);
       setCompatibility(result.data.compatibility || []);
       setOffers(result.data.offers || []);
+      if (p.user_rating) {
+        setAlreadyRated(true);
+        setRatingValue(p.user_rating);
+      } else {
+        setAlreadyRated(false);
+        setRatingValue(0);
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -60,37 +61,112 @@ const ProductDetail = () => {
     }
   };
 
+  const fetchRelated = async () => {
+    try {
+      const result = await get("recommend", { action: "related", id });
+      setRelatedProducts(result.data || []);
+    } catch {
+    }
+  };
+
   useEffect(() => {
     fetchDetail();
+    fetchRelated();
   }, [id]);
+
+  useEffect(() => {
+    const handleClick = () => setOpenMenuId(null);
+    if (openMenuId) {
+      document.addEventListener("click", handleClick);
+      return () => document.removeEventListener("click", handleClick);
+    }
+  }, [openMenuId]);
 
   const userId = localStorage.getItem("user_id");
   const userType = localStorage.getItem("user_type");
   const isBuyer = userType === "buyer" && userId;
 
-  const handleReviewSubmit = async (e) => {
-    e.preventDefault();
-    if (reviewRating === 0) return;
-
-    setIsSubmitting(true);
-    setSubmitError(null);
-    setSubmitSuccess(false);
-
+  const sendRating = async (value) => {
+    setRatingSubmitting(true);
+    setRatingError(null);
+    setRatingSuccess(false);
     try {
-      await post("add-review", {
+      await post("add_rating", {
         id_replacement: Number(id),
-        rating: reviewRating,
-        comment: reviewComment.trim(),
+        rating: value,
       });
-      setSubmitSuccess(true);
-      setReviewRating(0);
-      setReviewComment("");
+      setRatingSuccess(true);
+      setRatingValue(0);
+      setRatingHover(0);
+      fetchDetail();
+      setTimeout(() => setRatingSuccess(false), 3000);
+    } catch (err) {
+      setRatingError(err.message);
+    } finally {
+      setRatingSubmitting(false);
+    }
+  };
+
+  const submitRating = () => sendRating(ratingValue);
+  const removeRating = () => sendRating(0);
+
+  const submitComment = async () => {
+    if (!commentText.trim()) return;
+    setCommentSubmitting(true);
+    setCommentError(null);
+    setCommentSuccess(false);
+    try {
+      await post("add_comment", {
+        id_replacement: Number(id),
+        message: commentText.trim(),
+      });
+      setCommentSuccess(true);
+      setCommentText("");
       fetchDetail();
     } catch (err) {
-      setSubmitError(err.message);
+      setCommentError(err.message);
     } finally {
-      setIsSubmitting(false);
+      setCommentSubmitting(false);
     }
+  };
+
+  const editComment = async (commentId) => {
+    setEditingSubmitting(true);
+    setCommentError(null);
+    try {
+      await post("edit_comment", { id: commentId, message: editingCommentText.trim() });
+      setEditingCommentId(null);
+      setEditingCommentText("");
+      setOpenMenuId(null);
+      fetchDetail();
+    } catch (err) {
+      setCommentError(err.message);
+    } finally {
+      setEditingSubmitting(false);
+    }
+  };
+
+  const deleteComment = async (commentId) => {
+    setCommentError(null);
+    try {
+      await post("delete_comment", { id: commentId });
+      setOpenMenuId(null);
+      fetchDetail();
+    } catch (err) {
+      setCommentError(err.message);
+    }
+  };
+
+  const formatDateTime = (dateStr) => {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString("es-ES", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }) + " | " + d.toLocaleTimeString("es-ES", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   };
 
   if (loading) return <LoadingState message="Cargando detalle del repuesto..." />;
@@ -140,7 +216,7 @@ const ProductDetail = () => {
           </div>
 
           <div className="pd-rating-summary">
-            <div className="pd-stars">{renderStars(product.rating)}</div>
+            <div className="pd-stars"><StarRating rating={product.rating} size={22} /></div>
             <span className="pd-rating-value">{product.rating.toFixed(1)}</span>
             <span className="pd-rating-count">({product.reviews} reseñas)</span>
           </div>
@@ -157,53 +233,86 @@ const ProductDetail = () => {
       <section className="pd-section">
         <h2 className="pd-section-title">
           <span className="material-symbols-outlined" style={{ color: "#fd651e", fontVariationSettings: "'FILL' 1" }}>star</span>
-          Calificaciones y Reseñas
+          Calificaciones y Comentarios
         </h2>
 
         {isBuyer && (
-          <form className="pd-review-form" onSubmit={handleReviewSubmit}>
-            <h3 className="pd-review-form-title">Tu Reseña</h3>
-
-            <div className="pd-review-stars">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <span
-                  key={star}
-                  className={`material-symbols-outlined pd-review-star ${star <= (reviewHover || reviewRating) ? "pd-review-star-active" : ""}`}
-                  onClick={() => setReviewRating(star)}
-                  onMouseEnter={() => setReviewHover(star)}
-                  onMouseLeave={() => setReviewHover(0)}
+          <div className="pd-feedback-blocks">
+            <div className="pd-rating-block">
+              <h3 className="pd-feedback-title">
+                {alreadyRated ? "Actualizar calificación" : "Calificar este producto"}
+              </h3>
+              {alreadyRated && (
+                <p className="pd-current-rating">
+                  Tu calificación actual: <strong>{product.user_rating}</strong> / 5
+                </p>
+              )}
+              <div className="pd-rating-stars">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <span
+                    key={star}
+                    className={`material-symbols-outlined pd-feedback-star ${star <= (ratingHover || ratingValue) ? "pd-rating-star-active" : ""}`}
+                    onClick={() => setRatingValue(star)}
+                    onMouseEnter={() => setRatingHover(star)}
+                    onMouseLeave={() => setRatingHover(0)}
+                  >
+                    star
+                  </span>
+                ))}
+              </div>
+              <div className="pd-rating-actions">
+                <button
+                  className="pd-rating-btn"
+                  onClick={submitRating}
+                  disabled={ratingSubmitting || ratingValue === 0}
                 >
-                  star
-                </span>
-              ))}
+                  {ratingSubmitting
+                    ? "Guardando..."
+                    : alreadyRated
+                      ? "Actualizar Calificación"
+                      : "Calificar"}
+                </button>
+                {alreadyRated && (
+                  <button
+                    className="pd-rating-delete-btn"
+                    onClick={removeRating}
+                    disabled={ratingSubmitting}
+                  >
+                    {ratingSubmitting ? "Eliminando..." : "Quitar mi calificación"}
+                  </button>
+                )}
+              </div>
+              {ratingError && <p className="pd-feedback-error">{ratingError}</p>}
+              {ratingSuccess && <p className="pd-feedback-success">¡Calificación guardada!</p>}
             </div>
 
-            <textarea
-              className="pd-review-textarea"
-              placeholder="Comparte tu experiencia con esta pieza (opcional)..."
-              value={reviewComment}
-              onChange={(e) => setReviewComment(e.target.value)}
-              rows={4}
-            />
-
-            <button
-              type="submit"
-              className="pd-review-submit"
-              disabled={isSubmitting || reviewRating === 0}
-            >
-              {isSubmitting ? "Publicando..." : "Publicar Reseña"}
-            </button>
-
-            {submitError && <p className="pd-review-error">{submitError}</p>}
-            {submitSuccess && <p className="pd-review-success">¡Reseña publicada correctamente!</p>}
-          </form>
+            <div className="pd-comment-block">
+              <h3 className="pd-feedback-title">Dejar un comentario</h3>
+              <textarea
+                className="pd-comment-textarea"
+                placeholder="Escribe tu comentario sobre esta pieza..."
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                rows={3}
+              />
+              <button
+                className="pd-comment-btn"
+                onClick={submitComment}
+                disabled={commentSubmitting || !commentText.trim()}
+              >
+                {commentSubmitting ? "Publicando..." : "Enviar Comentario"}
+              </button>
+              {commentError && <p className="pd-feedback-error">{commentError}</p>}
+              {commentSuccess && <p className="pd-feedback-success">¡Comentario publicado!</p>}
+            </div>
+          </div>
         )}
 
         <div className="pd-reviews-layout">
           <div className="pd-reviews-summary">
             <div className="pd-reviews-average">
               <span className="pd-reviews-big-number">{product.rating.toFixed(1)}</span>
-              <div className="pd-reviews-big-stars">{renderStars(product.rating)}</div>
+              <div className="pd-reviews-big-stars"><StarRating rating={product.rating} size={28} /></div>
               <span className="pd-reviews-total">{product.reviews} reseñas</span>
             </div>
 
@@ -229,20 +338,87 @@ const ProductDetail = () => {
                     <div className="pd-comment-meta">
                       <strong className="pd-comment-author">{c.buyer_name}</strong>
                       <span className="pd-comment-date">
-                        {new Date(c.created_at).toLocaleDateString("es-ES", {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}
+                        {formatDateTime(c.created_at)}
                       </span>
                     </div>
+                    {Number(userId) === c.id_buyer && (
+                      <div className="pd-comment-menu-wrap">
+                        <button
+                          className="pd-comment-menu-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setOpenMenuId(openMenuId === c.id ? null : c.id);
+                          }}
+                        >
+                          <span className="material-symbols-outlined">more_horiz</span>
+                        </button>
+                        {openMenuId === c.id && (
+                          <div className="pd-comment-menu" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              className="pd-comment-menu-item"
+                              onClick={() => {
+                                setEditingCommentId(c.id);
+                                setEditingCommentText(c.message);
+                                setOpenMenuId(null);
+                              }}
+                            >
+                              <span className="material-symbols-outlined">edit</span>
+                              Editar
+                            </button>
+                            <button
+                              className="pd-comment-menu-item pd-comment-menu-item--danger"
+                              onClick={() => {
+                                if (window.confirm("¿Eliminar este comentario?")) {
+                                  setOpenMenuId(null);
+                                  deleteComment(c.id);
+                                } else {
+                                  setOpenMenuId(null);
+                                }
+                              }}
+                            >
+                              <span className="material-symbols-outlined">delete</span>
+                              Eliminar
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <p className="pd-comment-text">{c.message}</p>
+                  {editingCommentId === c.id ? (
+                    <div className="pd-comment-edit">
+                      <textarea
+                        className="pd-comment-edit-textarea"
+                        value={editingCommentText}
+                        onChange={(e) => setEditingCommentText(e.target.value)}
+                        rows={3}
+                      />
+                      <div className="pd-comment-edit-actions">
+                        <button
+                          className="pd-comment-edit-save"
+                          onClick={() => editComment(c.id)}
+                          disabled={editingSubmitting || !editingCommentText.trim()}
+                        >
+                          {editingSubmitting ? "Guardando..." : "Guardar"}
+                        </button>
+                        <button
+                          className="pd-comment-edit-cancel"
+                          onClick={() => {
+                            setEditingCommentId(null);
+                            setEditingCommentText("");
+                          }}
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="pd-comment-text">{c.message}</p>
+                  )}
                 </div>
               ))
             ) : (
               <p className="pd-no-comments">
-                No hay reseñas todavía para esta pieza. Sé el primero en calificarla.
+                No hay comentarios todavía para esta pieza.
               </p>
             )}
             <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 6, marginTop: 16 }}>
@@ -325,6 +501,20 @@ const ProductDetail = () => {
                   <span>Años {comp.start_year} – {comp.end_year}</span>
                 </div>
               </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {relatedProducts.length > 0 && (
+        <section className="pd-section">
+          <h2 className="pd-section-title">
+            <span className="material-symbols-outlined" style={{ color: "#fd651e" }}>auto_awesome</span>
+            Piezas Relacionadas
+          </h2>
+          <div className="pd-related-grid">
+            {relatedProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </section>

@@ -3,25 +3,8 @@ import { Link } from "react-router-dom";
 import { get } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
+import StarRating from "../../components/StarRating/StarRating";
 import "./Dashboard.css";
-
-const renderStars = (rating) => {
-  const num = parseFloat(rating) || 0;
-  const full = Math.floor(num);
-  const half = num % 1 >= 0.5 ? 1 : 0;
-  const empty = 5 - full - half;
-  return (
-    <>
-      {Array.from({ length: full }, (_, i) => (
-        <span key={`f${i}`} className="material-symbols-outlined ds-star-filled">star</span>
-      ))}
-      {half === 1 && <span className="material-symbols-outlined ds-star-filled">star_half</span>}
-      {Array.from({ length: empty }, (_, i) => (
-        <span key={`e${i}`} className="material-symbols-outlined ds-star-empty">star</span>
-      ))}
-    </>
-  );
-};
 
 const timeAgo = (dateStr) => {
   if (!dateStr) return "";
@@ -85,7 +68,7 @@ const BusinessmanDashboard = () => {
           </div>
           <p className="ds-stat-label">Calificación Promedio</p>
           <h3 className="ds-stat-value">{stats.avg_rating || "0.0"}</h3>
-          <div className="ds-stat-micro-stars">{renderStars(stats.avg_rating)}</div>
+          <div className="ds-stat-micro-stars"><StarRating rating={stats.avg_rating} size={14} /></div>
         </div>
 
         <div className="ds-stat-card">
