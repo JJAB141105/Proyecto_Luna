@@ -137,4 +137,57 @@ export function post(endpoint, body) {
   return request('POST', { url: endpoint }, body)
 }
 
+export async function postFormData(endpoint, formData, params = {}) {
+  const queryParams = new URLSearchParams({ url: endpoint, ...params })
+  const queryString = '?' + queryParams.toString()
+
+  const headers = {}
+  const accessToken = localStorage.getItem('access_token')
+  if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`
+
+  const options = { method: 'POST', headers, body: formData }
+
+  let res = await fetch(API_BASE + queryString, options)
+
+  if (res.status === 401) {
+    if (!isRefreshing) {
+      isRefreshing = true
+      const newToken = await attemptRefresh()
+      isRefreshing = false
+
+      if (newToken) {
+        onRefreshed(newToken)
+        headers['Authorization'] = `Bearer ${newToken}`
+        res = await fetch(API_BASE + queryString, { method: 'POST', headers, body: formData })
+      } else {
+        throw new Error('Sesión expirada')
+      }
+    } else {
+      const newToken = await new Promise((resolve) => {
+        refreshSubscribers.push(resolve)
+      })
+      headers['Authorization'] = `Bearer ${newToken}`
+      res = await fetch(API_BASE + queryString, { method: 'POST', headers, body: formData })
+    }
+  }
+
+  if (!res.ok) {
+    const errorBody = await res.json().catch(() => null)
+    throw new Error(errorBody?.message || `Error del servidor (${res.status})`)
+  }
+
+  let data
+  try {
+    data = await res.json()
+  } catch {
+    throw new Error('El servidor respondió con un formato inválido')
+  }
+
+  if (data?.status === 'success') {
+    return data
+  }
+
+  throw new Error(data?.message || 'Error desconocido del servidor')
+}
+
 export { saveLoginData, clearTokens, getRefreshToken }

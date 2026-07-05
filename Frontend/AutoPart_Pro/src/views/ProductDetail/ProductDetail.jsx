@@ -196,7 +196,13 @@ const ProductDetail = () => {
       <div className="pd-main">
         <div className="pd-image-section">
           <div className="pd-image-wrap">
-            <img src={product.image_url} alt={product.name} />
+            {product.image_url ? (
+              <img src={product.image_url.startsWith("http") ? product.image_url : `http://localhost/Proyecto_Luna_Avion/Backend/API/${product.image_url}`} alt={product.name} />
+            ) : (
+              <div className="pd-image-placeholder">
+                <span className="material-symbols-outlined" style={{ fontSize: 64, color: "#c6c6cd" }}>image</span>
+              </div>
+            )}
           </div>
         </div>
 

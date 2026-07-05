@@ -10,7 +10,6 @@ class Replacement {
         $this->conn = $pdo;
     }
 
-    // Método para obtener todos los repuestos
     public function getAllReplacements() {
         $query = "SELECT * FROM replacement";
         $stmt = $this->conn->prepare($query);
@@ -18,7 +17,6 @@ class Replacement {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // Método para obtener un repuesto por ID
     public function getReplacementById(int $id) {
         $query = "SELECT * FROM replacement WHERE id = ?";
         $stmt = $this->conn->prepare($query);
@@ -26,37 +24,41 @@ class Replacement {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    // Método para crear un nuevo repuesto
-    public function createReplacement(string $name, int $id_function_tec, int $id_brand, int $id_criticality, string $description) {
-        $query = "INSERT INTO replacement (name, id_function_tec, id_brand, id_criticality, description) VALUES (?, ?, ?, ?, ?)";
+    public function createReplacement(string $name, ?int $id_function_tec, ?int $id_brand, ?int $id_criticality, string $description, ?string $image_url = null) {
+        $query = "INSERT INTO replacement (name, id_function_tec, id_brand, id_criticality, description, image_url) VALUES (?, ?, ?, ?, ?, ?)";
         $stmt = $this->conn->prepare($query);
-        return $stmt->execute([$name, $id_function_tec, $id_brand, $id_criticality, $description]);
+        return $stmt->execute([$name, $id_function_tec, $id_brand, $id_criticality, $description, $image_url]);
     }
 
-    // Método para actualizar un repuesto
-    public function updateReplacement(int $id, string $name, int $id_function_tec, int $id_brand, int $id_criticality, string $description) {
+    public function updateReplacement(int $id, string $name, ?int $id_function_tec, ?int $id_brand, ?int $id_criticality, string $description, ?string $image_url = null) {
         $query = "UPDATE replacement SET name = ?, id_function_tec = ?, id_brand = ?, id_criticality = ?, description = ? WHERE id = ?";
+        $params = [$name, $id_function_tec, $id_brand, $id_criticality, $description, $id];
+
+        if ($image_url !== null) {
+            $query = "UPDATE replacement SET name = ?, id_function_tec = ?, id_brand = ?, id_criticality = ?, description = ?, image_url = ? WHERE id = ?";
+            $params[] = $image_url;
+            $params[] = $id;
+        }
+
         $stmt = $this->conn->prepare($query);
-        return $stmt->execute([$name, $id_function_tec, $id_brand, $id_criticality, $description, $id]);
+        return $stmt->execute($params);
     }
 
-    // Método para eliminar un repuesto
     public function deleteReplacement(int $id) {
         $query = "DELETE FROM replacement WHERE id = ?";
         $stmt = $this->conn->prepare($query);
         return $stmt->execute([$id]);
     }
 
-    // Método para buscar repuestos por nombre o marca
     public function searchReplacements(string $query) {
         $searchTerm = "%{$query}%";
 
-        $sql = "SELECT r.id, r.name, r.description, b.name AS brand, COALESCE(c.price, 0) AS price
+        $sql = "SELECT r.id, r.name, r.description, r.image_url, b.name AS brand, COALESCE(c.price, 0) AS price
                 FROM replacement r
                 LEFT JOIN brand b ON r.id_brand = b.id
                 LEFT JOIN catalog c ON r.id = c.id_replacement
                 WHERE r.name LIKE ? OR b.name LIKE ?
-                GROUP BY r.id, r.name, r.description, b.name, c.price
+                GROUP BY r.id, r.name, r.description, r.image_url, b.name, c.price
                 ORDER BY r.name ASC";
 
         $stmt = $this->conn->prepare($sql);
@@ -65,7 +67,6 @@ class Replacement {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // Método para buscar repuestos con filtros avanzados
     public function searchReplacementsFiltered(array $filters): array {
         $conditions = [];
         $params = [];
@@ -149,6 +150,7 @@ class Replacement {
                 r.id,
                 r.name,
                 r.description,
+                r.image_url,
                 b.name AS brand,
                 ft.name AS category,
                 COALESCE(MIN(c.price), 0) AS price,
@@ -160,7 +162,7 @@ class Replacement {
             LEFT JOIN catalog c ON r.id = c.id_replacement
             LEFT JOIN qualification q ON c.id = q.id_catalog
             {$where}
-            GROUP BY r.id, r.name, r.description, b.name, ft.name
+            GROUP BY r.id, r.name, r.description, r.image_url, b.name, ft.name
             {$havingClause}
             ORDER BY {$sortSql}
             LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
@@ -180,12 +182,12 @@ class Replacement {
         ];
     }
 
-    // Método para obtener detalles completos de un repuesto
     public function getReplacementDetail(int $id): ?array {
         $sql = "SELECT
                 r.id,
                 r.name,
                 r.description,
+                r.image_url,
                 b.id AS brand_id,
                 b.name AS brand,
                 ft.id AS category_id,
@@ -201,7 +203,7 @@ class Replacement {
             LEFT JOIN catalog c ON r.id = c.id_replacement
             LEFT JOIN qualification q ON c.id = q.id_catalog
             WHERE r.id = ?
-            GROUP BY r.id, r.name, r.description, b.id, b.name, ft.id, ft.name, cr.name";
+            GROUP BY r.id, r.name, r.description, r.image_url, b.id, b.name, ft.id, ft.name, cr.name";
 
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([$id]);
@@ -210,7 +212,6 @@ class Replacement {
         return $result ?: null;
     }
 
-    // Método para obtener comentarios de un repuesto
     public function getCommentsByReplacement(int $id_replacement): array {
         $sql = "SELECT
                 cm.id,
@@ -231,7 +232,6 @@ class Replacement {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // Método para obtener la compatibilidad de un repuesto
     public function getCompatibilityByReplacement(int $id_replacement): array {
         $sql = "SELECT
                 cp.start_year,
@@ -249,7 +249,6 @@ class Replacement {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // Método para obtener los repuestos mejor calificados
     public function getTopReplacements(int $limit = 4) {
         $limit = max(1, $limit);
 
@@ -257,6 +256,7 @@ class Replacement {
                 r.id,
                 r.name,
                 r.description,
+                r.image_url,
                 b.name AS brand,
                 ft.name AS category,
                 COALESCE(MIN(c.price), 0) AS price,
@@ -267,7 +267,7 @@ class Replacement {
             LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
             LEFT JOIN catalog c ON r.id = c.id_replacement
             LEFT JOIN qualification q ON c.id = q.id_catalog
-            GROUP BY r.id, r.name, r.description, b.name, ft.name
+            GROUP BY r.id, r.name, r.description, r.image_url, b.name, ft.name
             ORDER BY avg_rating DESC, price ASC
             LIMIT " . (int) $limit;
         $stmt = $this->conn->prepare($sql);
@@ -275,7 +275,6 @@ class Replacement {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // Método para obtener las categorías con conteo de repuestos
     public function getCategoriesWithCount(): array {
         $sql = "SELECT ft.id, ft.name,
                 COUNT(r.id) AS count

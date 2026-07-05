@@ -2,7 +2,10 @@
 namespace App\Controllers;
 
 use App\Helpers\Auth;
+use App\Helpers\Upload;
 use PDO;
+
+require_once __DIR__ . '/../../helpers/Upload.php';
 
 class AdminCatalogController {
     private PDO $pdo;
@@ -15,6 +18,11 @@ class AdminCatalogController {
         Auth::requireAdmin();
         $method = $_SERVER['REQUEST_METHOD'];
         $action = $_GET['action'] ?? '';
+
+        if ($method === 'POST' && $action === 'upload_image') {
+            $this->uploadImage();
+            return;
+        }
 
         if ($method === 'GET') {
             match ($action) {
@@ -52,10 +60,56 @@ class AdminCatalogController {
         }
     }
 
+    private function uploadImage(): void {
+        $replacementId = (int) ($_POST['replacement_id'] ?? 0);
+        if ($replacementId <= 0) {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'ID de repuesto requerido']);
+            exit();
+        }
+
+        $check = $this->pdo->prepare("SELECT id, image_url FROM replacement WHERE id = ?");
+        $check->execute([$replacementId]);
+        $existing = $check->fetch(PDO::FETCH_ASSOC);
+        if (!$existing) {
+            http_response_code(404);
+            echo json_encode(['status' => 'error', 'message' => 'Repuesto no encontrado']);
+            exit();
+        }
+
+        if (!isset($_FILES['image']) || $_FILES['image']['error'] === UPLOAD_ERR_NO_FILE) {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'No se envió ninguna imagen']);
+            exit();
+        }
+
+        $result = Upload::uploadImage($_FILES['image']);
+        if (!$result['success']) {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => $result['message']]);
+            exit();
+        }
+
+        if ($existing['image_url']) {
+            Upload::deleteImage($existing['image_url']);
+        }
+
+        $updateStmt = $this->pdo->prepare("UPDATE replacement SET image_url = ? WHERE id = ?");
+        $updateStmt->execute([$result['path'], $replacementId]);
+
+        $baseUrl = Upload::getBaseUrl();
+        echo json_encode([
+            'status' => 'success',
+            'message' => 'Imagen subida correctamente',
+            'data' => ['image_url' => $result['path'], 'full_url' => $baseUrl . $result['path']],
+        ]);
+        exit();
+    }
+
     // ─── Replacements ───────────────────────────────────
 
     private function listReplacements(): void {
-        $sql = "SELECT r.id, r.name, r.description,
+        $sql = "SELECT r.id, r.name, r.description, r.image_url,
                        b.id AS brand_id, b.name AS brand,
                        ft.id AS category_id, ft.name AS category,
                        cr.id AS criticality_id, cr.name AS criticality
@@ -97,6 +151,10 @@ class AdminCatalogController {
         $id = (int) ($input['id'] ?? 0);
         if ($id <= 0) $this->error(400, 'ID requerido');
 
+        $currentStmt = $this->pdo->prepare("SELECT image_url FROM replacement WHERE id = ?");
+        $currentStmt->execute([$id]);
+        $current = $currentStmt->fetch(PDO::FETCH_ASSOC);
+
         $stmt = $this->pdo->prepare(
             "UPDATE replacement SET name = ?, id_function_tec = ?, id_brand = ?, id_criticality = ?, description = ? WHERE id = ?"
         );
@@ -109,7 +167,8 @@ class AdminCatalogController {
             $id,
         ]);
 
-        echo json_encode(['status' => 'success', 'message' => 'Repuesto actualizado']);
+        $imageUrl = $current ? $current['image_url'] : null;
+        echo json_encode(['status' => 'success', 'message' => 'Repuesto actualizado', 'data' => ['image_url' => $imageUrl]]);
         exit();
     }
 

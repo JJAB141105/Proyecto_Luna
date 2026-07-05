@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
-import { get, post } from "../../config/api";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { get, post, postFormData } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import Pagination from "../../components/Pagination/Pagination";
@@ -16,10 +16,15 @@ const Inventory = () => {
   const [msg, setMsg] = useState(null);
   const [showAdd, setShowAdd] = useState(false);
   const [addForm, setAddForm] = useState({ id_replacement: "", price: "" });
-  const [editId, setEditId] = useState(null);
-  const [editPrice, setEditPrice] = useState("");
   const [page, setPage] = useState(1);
   const [meta, setMeta] = useState({ total: 0, page: 1, limit: PAGE_SIZE });
+
+  const [editModal, setEditModal] = useState(null);
+  const [editForm, setEditForm] = useState({ price: "", id_replacement: "" });
+  const [editLoading, setEditLoading] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+  const fileInputRef = useRef(null);
 
   const totalPages = Math.ceil(meta.total / meta.limit) || 1;
 
@@ -69,21 +74,53 @@ const Inventory = () => {
     }
   };
 
-  const handleUpdate = async (id) => {
-    if (!editPrice || parseFloat(editPrice) <= 0) return;
+  const openEditModal = (item) => {
+    setEditModal(item);
+    setEditForm({
+      price: String(item.price),
+      id_replacement: String(item.replacement_id || "")
+    });
+    setImageFile(null);
+    setImagePreview(null);
+    setMsg(null);
+  };
+
+  const handleImageSelect = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setImageFile(file);
+    const reader = new FileReader();
+    reader.onload = (ev) => setImagePreview(ev.target.result);
+    reader.readAsDataURL(file);
+  };
+
+  const handleEditSave = async (e) => {
+    e.preventDefault();
+    if (!editModal) return;
+    setEditLoading(true);
     setMsg(null);
     try {
       await post("businessman_catalog", {
-        action: "update",
-        id,
-        price: parseFloat(editPrice),
+        action: "update_item",
+        id: editModal.id,
+        price: parseFloat(editForm.price) || 0,
+        id_replacement: parseInt(editForm.id_replacement, 10),
       });
-      setMsg({ type: "success", text: "Precio actualizado." });
-      setEditId(null);
-      setEditPrice("");
+
+      if (imageFile) {
+        const formData = new FormData();
+        formData.append("catalog_id", editModal.id);
+        formData.append("image", imageFile);
+        await postFormData("businessman_catalog", formData, { action: "upload_image" });
+      }
+
+      setMsg({ type: "success", text: "Elemento actualizado correctamente." });
+      setEditModal(null);
       fetchPage(page);
     } catch (err) {
       setMsg({ type: "error", text: err.message });
+    } finally {
+      setEditLoading(false);
     }
   };
 
@@ -102,6 +139,8 @@ const Inventory = () => {
 
   if (loading) return <LoadingState message="Cargando inventario..." />;
   if (error) return <ErrorState message={error} onRetry={loadData} />;
+
+  const API_BASE_URL = "http://localhost/Proyecto_Luna_Avion/Backend/API/";
 
   return (
     <>
@@ -179,53 +218,45 @@ const Inventory = () => {
                   <tr key={item.id}>
                     <td>
                       <div className="ds-table-product">
-                        <div className="ds-table-product-img-placeholder">
-                          <span className="material-symbols-outlined">image</span>
-                        </div>
+                        {item.image_url ? (
+                          <img className="ds-table-product-img" src={API_BASE_URL + item.image_url} alt={item.replacement_name} />
+                        ) : (
+                          <div className="ds-table-product-img-placeholder">
+                            <span className="material-symbols-outlined">image</span>
+                          </div>
+                        )}
                         <p className="ds-table-product-name">{item.replacement_name}</p>
                       </div>
                     </td>
                     <td>{item.brand || "—"}</td>
                     <td>{item.category || "—"}</td>
                     <td className="ds-table-price">
-                      {editId === item.id ? (
-                        <div style={{ display: "flex", gap: 4, alignItems: "center", justifyContent: "center" }}>
-                          <input className="bms-input" type="number" step="0.01" min="0.01" value={editPrice} onChange={(e) => setEditPrice(e.target.value)} style={{ width: 80 }} />
-                          <button onClick={() => handleUpdate(item.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#16a34a", padding: 4 }}>
-                            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>check</span>
-                          </button>
-                          <button onClick={() => { setEditId(null); setEditPrice(""); }} style={{ background: "none", border: "none", cursor: "pointer", color: "#991b1b", padding: 4 }}>
-                            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>close</span>
-                          </button>
-                        </div>
-                      ) : (
-                        <span>${item.price.toFixed(2)}</span>
-                      )}
+                      <span>${item.price.toFixed(2)}</span>
                     </td>
                     <td>
                       {item.rating > 0 ? (
-                        <div style={{ display: "flex", alignItems: "center", gap: 4, justifyContent: "center" }}>
+                        <div className="ds-table-rating">
                           <StarRating rating={item.rating} size={16} />
-                          <span style={{ fontSize: 14, color: "#0b1c30", fontWeight: 600 }}>{item.rating.toFixed(1)}</span>
-                          <span style={{ fontSize: 11, color: "#76777d" }}>({item.reviews})</span>
+                          <span className="ds-table-rating-value">{item.rating.toFixed(1)}</span>
+                          <span className="ds-table-rating-count">({item.reviews})</span>
                         </div>
                       ) : "—"}
                     </td>
                     <td>
-                      <div style={{ display: "flex", gap: 4, justifyContent: "center" }}>
+                      <div className="ds-table-actions">
                         <button
-                          onClick={() => { setEditId(item.id); setEditPrice(String(item.price)); }}
-                          style={{ background: "none", border: "none", cursor: "pointer", color: "#45464d", padding: 4 }}
-                          title="Editar precio"
+                          onClick={() => openEditModal(item)}
+                          className="ds-icon-btn"
+                          title="Editar"
                         >
-                          <span className="material-symbols-outlined" style={{ fontSize: 18 }}>edit</span>
+                          <span className="material-symbols-outlined">edit</span>
                         </button>
                         <button
                           onClick={() => handleDelete(item.id)}
-                          style={{ background: "none", border: "none", cursor: "pointer", color: "#991b1b", padding: 4 }}
+                          className="ds-icon-btn ds-icon-btn--danger"
                           title="Eliminar"
                         >
-                          <span className="material-symbols-outlined" style={{ fontSize: 18 }}>delete</span>
+                          <span className="material-symbols-outlined">delete</span>
                         </button>
                       </div>
                     </td>
@@ -241,11 +272,89 @@ const Inventory = () => {
         </div>
 
         {catalog.length > 0 && (
-          <div style={{ padding: "12px 20px", borderTop: "1px solid var(--color-border)" }}>
+          <div className="ds-pagination-wrap">
             <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
           </div>
         )}
       </div>
+
+      {editModal && (() => {
+        const currentInAvailable = available.some(r => r.id === editModal.replacement_id)
+        const editOptions = currentInAvailable
+          ? available
+          : [
+              {
+                id: editModal.replacement_id,
+                name: editModal.replacement_name,
+                brand: editModal.brand_name,
+                category: editModal.category
+              },
+              ...available
+            ]
+        return (
+        <div className="ds-modal-overlay" onClick={() => setEditModal(null)}>
+          <div className="ds-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="ds-modal-header">
+              <h3>Editar Elemento del Catálogo</h3>
+              <button className="ds-modal-close" onClick={() => setEditModal(null)}>
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+            <form className="ds-modal-form" onSubmit={handleEditSave}>
+              <div className="bms-field-row">
+                <div className="bms-field-col" style={{ flex: "2 1 300px" }}>
+                  <label className="bms-label">Repuesto</label>
+                  <select className="bms-input" value={editForm.id_replacement} onChange={(e) => setEditForm({ ...editForm, id_replacement: e.target.value })}>
+                    <option value="">Selecciona un repuesto...</option>
+                    {editOptions.map((r) => (
+                      <option key={r.id} value={r.id}>{r.name} ({r.brand || "—"} - {r.category || "—"})</option>
+                    ))}
+                  </select>
+                  <span className="field-hint">Cambia el repuesto asociado a esta publicación.</span>
+                </div>
+                <div className="bms-field-col" style={{ flex: "0 1 120px" }}>
+                  <label className="bms-label">Precio ($)</label>
+                  <input className="bms-input" type="number" step="0.01" min="0.01" value={editForm.price} onChange={(e) => setEditForm({ ...editForm, price: e.target.value })} />
+                </div>
+              </div>
+              <div className="bms-field-row">
+                <div className="bms-field-col" style={{ flex: 1 }}>
+                  <label className="bms-label">Imagen del Repuesto</label>
+                  <div className="inv-file-wrap">
+                    {imagePreview ? (
+                      <div className="inv-file-preview">
+                        <img src={imagePreview} alt="Vista previa" />
+                        <button type="button" className="inv-file-remove" onClick={() => { setImageFile(null); setImagePreview(null); if (fileInputRef.current) fileInputRef.current.value = ""; }}>
+                          <span className="material-symbols-outlined">close</span>
+                        </button>
+                      </div>
+                    ) : editModal.image_url ? (
+                      <div className="inv-file-preview">
+                        <img src={API_BASE_URL + editModal.image_url} alt="Imagen actual" />
+                        <span className="inv-file-current-label">Actual</span>
+                      </div>
+                    ) : null}
+                    <label className="inv-file-label">
+                      <span className="material-symbols-outlined">upload</span>
+                      <span>{imageFile ? imageFile.name : "Seleccionar imagen"}</span>
+                      <input ref={fileInputRef} type="file" accept="image/jpeg,image/png" className="inv-file-input" onChange={handleImageSelect} />
+                    </label>
+                    <span className="field-hint">Formatos: JPG, PNG. Máximo 5MB.</span>
+                  </div>
+                </div>
+              </div>
+              <div className="bms-submit-row" style={{ justifyContent: "flex-end", gap: 10 }}>
+                <button type="button" className="ds-action-btn" style={{ background: "#f8f9ff", color: "#45464d", border: "1px solid #d3e4fe" }} onClick={() => setEditModal(null)}>
+                  Cancelar
+                </button>
+                <button type="submit" className="ds-action-btn" disabled={editLoading}>
+                  {editLoading ? "Guardando..." : "Guardar Cambios"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )})()}
     </>
   );
 };

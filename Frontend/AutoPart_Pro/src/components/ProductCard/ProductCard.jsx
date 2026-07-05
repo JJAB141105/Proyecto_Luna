@@ -8,12 +8,18 @@ const ProductCard = ({ product }) => {
   return (
     <div className="product-card" onClick={() => navigate(`/pieza/${product.id}`)}>
       <div className="product-card-image-wrap">
-        <img
-          className="product-card-image"
-          src={product.image_url}
-          alt={product.name}
-          loading="lazy"
-        />
+        {product.image_url ? (
+          <img
+            className="product-card-image"
+            src={product.image_url.startsWith("http") ? product.image_url : `http://localhost/Proyecto_Luna_Avion/Backend/API/${product.image_url}`}
+            alt={product.name}
+            loading="lazy"
+          />
+        ) : (
+          <div className="product-card-image product-card-image-placeholder">
+            <span className="material-symbols-outlined">image</span>
+          </div>
+        )}
       </div>
       <div className="product-card-body">
         <span className="product-card-brand">{product.brand}</span>

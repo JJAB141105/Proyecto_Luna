@@ -307,6 +307,10 @@ const AdminDashboard = () => {
           </div>
 
           <div className="ad-actions">
+            <Link to="/search?query=repuestos" className="ds-action-btn">
+              <span className="material-symbols-outlined">search</span>
+              Ver catálogo
+            </Link>
             <button className="ad-action-btn" onClick={handleLogout} style={{ background: "none", border: "1px solid #d3e4fe", borderRadius: "8px", padding: "8px 16px", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "6px", fontFamily: "inherit", fontSize: "14px", fontWeight: 500, color: "#991b1b" }}>
               <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>logout</span>
               Cerrar Sesion

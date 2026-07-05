@@ -27,7 +27,7 @@ class HomeController {
                 'brand'       => $item['brand'] ?? 'Genérico',
                 'category'    => $item['category'] ?? null,
                 'price'       => round((float) $item['price'], 2),
-                'image_url'   => 'https://lh3.googleusercontent.com/aida-public/AB6AXuAixiEZ5ATC77GzGFvoUfXBaFuUt2S-IY9qeVUS1YrEQAlpQ5OvXAjsycXRphBfOqva0BuSS_SIXuHqUUzj58DJpJprt7ZcsDHjwXPUXk9W8mLlkwvXochxk5WEy5AEjMA7ohBTZV-qVla6dKjcVKaCP4S3JrtuIFLvOEj1_gaWGzXLhN_OX17UFNqqVW4LAhgQ7hjHomW3LmwoAWTM136tX-pRYS-KYBgKRERRibmJWIZlA-kP0oJDEUNP9k2likz8L771UoSTHAM',
+                'image_url'   => $item['image_url'] ?? null,
                 'rating'      => round((float) $item['avg_rating'], 1),
                 'reviews'     => (int) $item['review_count'],
             ];

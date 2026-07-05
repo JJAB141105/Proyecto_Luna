@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
-import { get, post } from "../../config/api";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { get, post, postFormData } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import Pagination from "../../components/Pagination/Pagination";
@@ -21,6 +21,9 @@ const AdminReplacementTab = () => {
   const [form, setForm] = useState(INIT_FORM);
   const [saving, setSaving] = useState(false);
   const [page, setPage] = useState(1);
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+  const fileInputRef = useRef(null);
 
   const loadRefs = useCallback(async () => {
     try {
@@ -61,6 +64,8 @@ const AdminReplacementTab = () => {
     setForm(INIT_FORM);
     setShowForm(true);
     setMsg(null);
+    setImageFile(null);
+    setImagePreview(null);
   };
 
   const openEdit = (item) => {
@@ -74,6 +79,17 @@ const AdminReplacementTab = () => {
     });
     setShowForm(true);
     setMsg(null);
+    setImageFile(null);
+    setImagePreview(null);
+  };
+
+  const handleImageSelect = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setImageFile(file);
+    const reader = new FileReader();
+    reader.onload = (ev) => setImagePreview(ev.target.result);
+    reader.readAsDataURL(file);
   };
 
   const handleSave = async (e) => {
@@ -88,13 +104,25 @@ const AdminReplacementTab = () => {
         id_criticality: parseInt(form.id_criticality, 10) || 0,
         description: form.description,
       };
+      let replacementId;
       if (editing) {
         await post("admin_catalog", { action: "update", id: editing.id, ...payload });
+        replacementId = editing.id;
         setMsg({ type: "success", text: "Repuesto actualizado correctamente." });
       } else {
-        await post("admin_catalog", { action: "create", ...payload });
+        const res = await post("admin_catalog", { action: "create", ...payload });
+        replacementId = res.data.id;
         setMsg({ type: "success", text: "Repuesto creado correctamente." });
       }
+
+      if (imageFile && replacementId) {
+        const formData = new FormData();
+        formData.append("replacement_id", replacementId);
+        formData.append("image", imageFile);
+        await postFormData("admin_catalog", formData, { action: "upload_image" });
+        setMsg({ type: "success", text: editing ? "Repuesto actualizado con imagen." : "Repuesto creado con imagen." });
+      }
+
       setShowForm(false);
       loadItems();
     } catch (err) {
@@ -184,6 +212,30 @@ const AdminReplacementTab = () => {
                 <textarea className="adt-input adt-textarea" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} />
                 <span className="adt-hint">Detalles técnicos del repuesto o notas de compatibilidad general.</span>
               </div>
+              <div className="adt-field">
+                <label className="adt-label">Imagen del Repuesto</label>
+                <div className="adt-file-wrap">
+                  {imagePreview ? (
+                    <div className="adt-file-preview">
+                      <img src={imagePreview} alt="Vista previa" />
+                      <button type="button" className="adt-file-remove" onClick={() => { setImageFile(null); setImagePreview(null); if (fileInputRef.current) fileInputRef.current.value = ""; }}>
+                        <span className="material-symbols-outlined">close</span>
+                      </button>
+                    </div>
+                  ) : editing && editing.image_url ? (
+                    <div className="adt-file-preview">
+                      <img src={`http://localhost/Proyecto_Luna_Avion/Backend/API/${editing.image_url}`} alt="Imagen actual" />
+                      <span className="adt-file-current-label">Imagen actual</span>
+                    </div>
+                  ) : null}
+                  <label className="adt-file-label">
+                    <span className="material-symbols-outlined">upload</span>
+                    <span>{imageFile ? imageFile.name : "Seleccionar imagen"}</span>
+                    <input ref={fileInputRef} type="file" accept="image/jpeg,image/png" className="adt-file-input" onChange={handleImageSelect} />
+                  </label>
+                  <span className="adt-hint">Formatos: JPG, PNG. Máximo 5MB.</span>
+                </div>
+              </div>
               <div className="adt-form-actions">
                 <button type="button" className="adt-btn adt-btn-secondary" onClick={() => setShowForm(false)}>Cancelar</button>
                 <button type="submit" className="adt-btn adt-btn-primary" disabled={saving}>
@@ -199,6 +251,7 @@ const AdminReplacementTab = () => {
         <table className="adt-table">
           <thead>
             <tr>
+              <th>Imagen</th>
               <th>Nombre</th>
               <th>Marca</th>
               <th>Categoría</th>
@@ -209,6 +262,13 @@ const AdminReplacementTab = () => {
           <tbody>
             {items.length > 0 ? items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((item) => (
               <tr key={item.id}>
+                <td>
+                  {item.image_url ? (
+                    <img className="adt-table-img" src={`http://localhost/Proyecto_Luna_Avion/Backend/API/${item.image_url}`} alt={item.name} />
+                  ) : (
+                    <span className="adt-table-img-placeholder material-symbols-outlined">image</span>
+                  )}
+                </td>
                 <td className="adt-cell-name">{item.name}</td>
                 <td>{item.brand || "—"}</td>
                 <td>{item.category || "—"}</td>
@@ -233,7 +293,7 @@ const AdminReplacementTab = () => {
               </tr>
             )) : (
               <tr>
-                <td colSpan={6} className="adt-empty-cell">No hay repuestos registrados.</td>
+                <td colSpan={7} className="adt-empty-cell">No hay repuestos registrados.</td>
               </tr>
             )}
           </tbody>

@@ -37,6 +37,18 @@
   mix-blend-mode: multiply;
 }
 
+.product-card-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8f9ff;
+}
+
+.product-card-image-placeholder .material-symbols-outlined {
+  font-size: 40px;
+  color: #c6c6cd;
+}
+
 .product-card-body {
   padding: 12px 14px 14px;
   border-top: 1px solid #f1f5f9;

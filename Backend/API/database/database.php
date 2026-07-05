@@ -85,6 +85,8 @@ $queries = [
         id_brand INT,
         id_criticality INT,
         description TEXT,
+        image_url VARCHAR(255),
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (id_function_tec) REFERENCES Function_tec(id) ON DELETE SET NULL,
         FOREIGN KEY (id_brand) REFERENCES brand(id) ON DELETE SET NULL,
         FOREIGN KEY (id_criticality) REFERENCES Criticality(id) ON DELETE SET NULL
