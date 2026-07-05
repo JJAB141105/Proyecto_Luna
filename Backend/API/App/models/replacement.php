@@ -24,24 +24,16 @@ class Replacement {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function createReplacement(string $name, ?int $id_function_tec, ?int $id_brand, ?int $id_criticality, string $description, ?string $image_url = null) {
-        $query = "INSERT INTO replacement (name, id_function_tec, id_brand, id_criticality, description, image_url) VALUES (?, ?, ?, ?, ?, ?)";
+    public function createReplacement(string $name, ?int $id_function_tec, ?int $id_brand, ?int $id_criticality, string $description) {
+        $query = "INSERT INTO replacement (name, id_function_tec, id_brand, id_criticality, description) VALUES (?, ?, ?, ?, ?)";
         $stmt = $this->conn->prepare($query);
-        return $stmt->execute([$name, $id_function_tec, $id_brand, $id_criticality, $description, $image_url]);
+        return $stmt->execute([$name, $id_function_tec, $id_brand, $id_criticality, $description]);
     }
 
-    public function updateReplacement(int $id, string $name, ?int $id_function_tec, ?int $id_brand, ?int $id_criticality, string $description, ?string $image_url = null) {
+    public function updateReplacement(int $id, string $name, ?int $id_function_tec, ?int $id_brand, ?int $id_criticality, string $description) {
         $query = "UPDATE replacement SET name = ?, id_function_tec = ?, id_brand = ?, id_criticality = ?, description = ? WHERE id = ?";
-        $params = [$name, $id_function_tec, $id_brand, $id_criticality, $description, $id];
-
-        if ($image_url !== null) {
-            $query = "UPDATE replacement SET name = ?, id_function_tec = ?, id_brand = ?, id_criticality = ?, description = ?, image_url = ? WHERE id = ?";
-            $params[] = $image_url;
-            $params[] = $id;
-        }
-
         $stmt = $this->conn->prepare($query);
-        return $stmt->execute($params);
+        return $stmt->execute([$name, $id_function_tec, $id_brand, $id_criticality, $description, $id]);
     }
 
     public function deleteReplacement(int $id) {
@@ -53,12 +45,14 @@ class Replacement {
     public function searchReplacements(string $query) {
         $searchTerm = "%{$query}%";
 
-        $sql = "SELECT r.id, r.name, r.description, r.image_url, b.name AS brand, COALESCE(c.price, 0) AS price
+        $sql = "SELECT r.id, r.name, r.description,
+                       (SELECT c.image_url FROM catalog c WHERE c.id_replacement = r.id ORDER BY c.id LIMIT 1) AS image_url,
+                       b.name AS brand, COALESCE(c2.price, 0) AS price
                 FROM replacement r
                 LEFT JOIN brand b ON r.id_brand = b.id
-                LEFT JOIN catalog c ON r.id = c.id_replacement
+                LEFT JOIN catalog c2 ON r.id = c2.id_replacement
                 WHERE r.name LIKE ? OR b.name LIKE ?
-                GROUP BY r.id, r.name, r.description, r.image_url, b.name, c.price
+                GROUP BY r.id, r.name, r.description, b.name, c2.price
                 ORDER BY r.name ASC";
 
         $stmt = $this->conn->prepare($sql);
@@ -150,7 +144,7 @@ class Replacement {
                 r.id,
                 r.name,
                 r.description,
-                r.image_url,
+                (SELECT c2.image_url FROM catalog c2 WHERE c2.id_replacement = r.id ORDER BY c2.id LIMIT 1) AS image_url,
                 b.name AS brand,
                 ft.name AS category,
                 COALESCE(MIN(c.price), 0) AS price,
@@ -162,7 +156,7 @@ class Replacement {
             LEFT JOIN catalog c ON r.id = c.id_replacement
             LEFT JOIN qualification q ON c.id = q.id_catalog
             {$where}
-            GROUP BY r.id, r.name, r.description, r.image_url, b.name, ft.name
+            GROUP BY r.id, r.name, r.description, b.name, ft.name
             {$havingClause}
             ORDER BY {$sortSql}
             LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
@@ -187,23 +181,23 @@ class Replacement {
                 r.id,
                 r.name,
                 r.description,
-                r.image_url,
+                (SELECT c.image_url FROM catalog c WHERE c.id_replacement = r.id ORDER BY c.id LIMIT 1) AS image_url,
                 b.id AS brand_id,
                 b.name AS brand,
                 ft.id AS category_id,
                 ft.name AS category,
                 cr.name AS criticality,
-                COALESCE(MIN(c.price), 0) AS price,
+                COALESCE(MIN(c2.price), 0) AS price,
                 COALESCE(AVG(q.value), 0) AS avg_rating,
                 COUNT(DISTINCT q.id) AS review_count
             FROM replacement r
             LEFT JOIN brand b ON r.id_brand = b.id
             LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
             LEFT JOIN Criticality cr ON r.id_criticality = cr.id
-            LEFT JOIN catalog c ON r.id = c.id_replacement
-            LEFT JOIN qualification q ON c.id = q.id_catalog
+            LEFT JOIN catalog c2 ON r.id = c2.id_replacement
+            LEFT JOIN qualification q ON c2.id = q.id_catalog
             WHERE r.id = ?
-            GROUP BY r.id, r.name, r.description, r.image_url, b.id, b.name, ft.id, ft.name, cr.name";
+            GROUP BY r.id, r.name, r.description, b.id, b.name, ft.id, ft.name, cr.name";
 
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([$id]);
@@ -256,18 +250,18 @@ class Replacement {
                 r.id,
                 r.name,
                 r.description,
-                r.image_url,
+                (SELECT c.image_url FROM catalog c WHERE c.id_replacement = r.id ORDER BY c.id LIMIT 1) AS image_url,
                 b.name AS brand,
                 ft.name AS category,
-                COALESCE(MIN(c.price), 0) AS price,
+                COALESCE(MIN(c2.price), 0) AS price,
                 COALESCE(AVG(q.value), 0) AS avg_rating,
                 COUNT(DISTINCT q.id) AS review_count
             FROM replacement r
             LEFT JOIN brand b ON r.id_brand = b.id
             LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
-            LEFT JOIN catalog c ON r.id = c.id_replacement
-            LEFT JOIN qualification q ON c.id = q.id_catalog
-            GROUP BY r.id, r.name, r.description, r.image_url, b.name, ft.name
+            LEFT JOIN catalog c2 ON r.id = c2.id_replacement
+            LEFT JOIN qualification q ON c2.id = q.id_catalog
+            GROUP BY r.id, r.name, r.description, b.name, ft.name
             ORDER BY avg_rating DESC, price ASC
             LIMIT " . (int) $limit;
         $stmt = $this->conn->prepare($sql);

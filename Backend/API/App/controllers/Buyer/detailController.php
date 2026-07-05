@@ -46,7 +46,7 @@ class DetailController {
         }
 
         $offersStmt = $this->pdo->prepare(
-            "SELECT c.id, c.price, c.last_update, t.name AS trade_name, t.address AS trade_address
+            "SELECT c.id, c.price, c.last_update, c.image_url, t.name AS trade_name, t.address AS trade_address
              FROM catalog c
              JOIN businessman bm ON c.id_businessman = bm.id
              LEFT JOIN trade t ON bm.id_trade = t.id
@@ -96,6 +96,7 @@ class DetailController {
                     return [
                         'id'             => (int) $o['id'],
                         'price'          => round((float) $o['price'], 2),
+                        'image_url'      => $o['image_url'] ?? null,
                         'trade_name'     => $o['trade_name'] ?? 'Comercio sin nombre',
                         'trade_address'  => $o['trade_address'],
                         'last_update'    => $o['last_update'],

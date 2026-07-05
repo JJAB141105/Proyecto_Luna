@@ -130,20 +130,20 @@ class RecommendationController {
                 r.id,
                 r.name,
                 r.description,
-                r.image_url,
+                (SELECT c.image_url FROM catalog c WHERE c.id_replacement = r.id ORDER BY c.id LIMIT 1) AS image_url,
                 b.name AS brand,
                 ft.name AS category,
-                COALESCE(MIN(c.price), 0) AS price,
+                COALESCE(MIN(c2.price), 0) AS price,
                 COALESCE(AVG(q.value), 0) AS avg_rating,
                 COUNT(DISTINCT q.id) AS review_count
             FROM replacement r
             JOIN compatibility comp ON r.id = comp.id_replacement
             LEFT JOIN brand b ON r.id_brand = b.id
             LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
-            LEFT JOIN catalog c ON r.id = c.id_replacement
-            LEFT JOIN qualification q ON c.id = q.id_catalog
+            LEFT JOIN catalog c2 ON r.id = c2.id_replacement
+            LEFT JOIN qualification q ON c2.id = q.id_catalog
             WHERE comp.id_model IN ({$placeholders})
-            GROUP BY r.id, r.name, r.description, r.image_url, b.name, ft.name
+            GROUP BY r.id, r.name, r.description, b.name, ft.name
             ORDER BY avg_rating DESC, price ASC
             LIMIT " . (int) $limit;
 
@@ -171,19 +171,19 @@ class RecommendationController {
                 r.id,
                 r.name,
                 r.description,
-                r.image_url,
+                (SELECT c.image_url FROM catalog c WHERE c.id_replacement = r.id ORDER BY c.id LIMIT 1) AS image_url,
                 b.name AS brand,
                 ft.name AS category,
-                COALESCE(MIN(c.price), 0) AS price,
+                COALESCE(MIN(c2.price), 0) AS price,
                 COALESCE(AVG(q.value), 0) AS avg_rating,
                 COUNT(DISTINCT q.id) AS review_count
             FROM replacement r
             LEFT JOIN brand b ON r.id_brand = b.id
             LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
-            LEFT JOIN catalog c ON r.id = c.id_replacement
-            LEFT JOIN qualification q ON c.id = q.id_catalog
+            LEFT JOIN catalog c2 ON r.id = c2.id_replacement
+            LEFT JOIN qualification q ON c2.id = q.id_catalog
             WHERE r.id_function_tec IN ({$placeholders}) {$excludePlaceholders}
-            GROUP BY r.id, r.name, r.description, r.image_url, b.name, ft.name
+            GROUP BY r.id, r.name, r.description, b.name, ft.name
             ORDER BY avg_rating DESC, price ASC
             LIMIT " . (int) $limit;
 
@@ -227,17 +227,17 @@ class RecommendationController {
                 r.id,
                 r.name,
                 r.description,
-                r.image_url,
+                (SELECT c.image_url FROM catalog c WHERE c.id_replacement = r.id ORDER BY c.id LIMIT 1) AS image_url,
                 b.name AS brand,
                 ft.name AS category,
-                COALESCE(MIN(c.price), 0) AS price,
+                COALESCE(MIN(c2.price), 0) AS price,
                 COALESCE(AVG(q.value), 0) AS avg_rating,
                 COUNT(DISTINCT q.id) AS review_count
             FROM replacement r
             LEFT JOIN brand b ON r.id_brand = b.id
             LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
-            LEFT JOIN catalog c ON r.id = c.id_replacement
-            LEFT JOIN qualification q ON c.id = q.id_catalog
+            LEFT JOIN catalog c2 ON r.id = c2.id_replacement
+            LEFT JOIN qualification q ON c2.id = q.id_catalog
             {$where}
             GROUP BY r.id, r.name, r.description, b.name, ft.name
             ORDER BY

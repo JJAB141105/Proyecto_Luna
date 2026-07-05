@@ -61,19 +61,19 @@ class AdminCatalogController {
     }
 
     private function uploadImage(): void {
-        $replacementId = (int) ($_POST['replacement_id'] ?? 0);
-        if ($replacementId <= 0) {
+        $catalogId = (int) ($_POST['catalog_id'] ?? 0);
+        if ($catalogId <= 0) {
             http_response_code(400);
-            echo json_encode(['status' => 'error', 'message' => 'ID de repuesto requerido']);
+            echo json_encode(['status' => 'error', 'message' => 'ID de catálogo requerido']);
             exit();
         }
 
-        $check = $this->pdo->prepare("SELECT id, image_url FROM replacement WHERE id = ?");
-        $check->execute([$replacementId]);
+        $check = $this->pdo->prepare("SELECT id, image_url FROM catalog WHERE id = ?");
+        $check->execute([$catalogId]);
         $existing = $check->fetch(PDO::FETCH_ASSOC);
         if (!$existing) {
             http_response_code(404);
-            echo json_encode(['status' => 'error', 'message' => 'Repuesto no encontrado']);
+            echo json_encode(['status' => 'error', 'message' => 'Elemento de catálogo no encontrado']);
             exit();
         }
 
@@ -94,8 +94,8 @@ class AdminCatalogController {
             Upload::deleteImage($existing['image_url']);
         }
 
-        $updateStmt = $this->pdo->prepare("UPDATE replacement SET image_url = ? WHERE id = ?");
-        $updateStmt->execute([$result['path'], $replacementId]);
+        $updateStmt = $this->pdo->prepare("UPDATE catalog SET image_url = ? WHERE id = ?");
+        $updateStmt->execute([$result['path'], $catalogId]);
 
         $baseUrl = Upload::getBaseUrl();
         echo json_encode([
@@ -109,7 +109,7 @@ class AdminCatalogController {
     // ─── Replacements ───────────────────────────────────
 
     private function listReplacements(): void {
-        $sql = "SELECT r.id, r.name, r.description, r.image_url,
+        $sql = "SELECT r.id, r.name, r.description,
                        b.id AS brand_id, b.name AS brand,
                        ft.id AS category_id, ft.name AS category,
                        cr.id AS criticality_id, cr.name AS criticality
@@ -151,10 +151,6 @@ class AdminCatalogController {
         $id = (int) ($input['id'] ?? 0);
         if ($id <= 0) $this->error(400, 'ID requerido');
 
-        $currentStmt = $this->pdo->prepare("SELECT image_url FROM replacement WHERE id = ?");
-        $currentStmt->execute([$id]);
-        $current = $currentStmt->fetch(PDO::FETCH_ASSOC);
-
         $stmt = $this->pdo->prepare(
             "UPDATE replacement SET name = ?, id_function_tec = ?, id_brand = ?, id_criticality = ?, description = ? WHERE id = ?"
         );
@@ -167,8 +163,7 @@ class AdminCatalogController {
             $id,
         ]);
 
-        $imageUrl = $current ? $current['image_url'] : null;
-        echo json_encode(['status' => 'success', 'message' => 'Repuesto actualizado', 'data' => ['image_url' => $imageUrl]]);
+        echo json_encode(['status' => 'success', 'message' => 'Repuesto actualizado']);
         exit();
     }
 

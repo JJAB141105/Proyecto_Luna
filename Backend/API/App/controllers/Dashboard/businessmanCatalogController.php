@@ -3,14 +3,9 @@ namespace App\Controllers;
 
 use App\Helpers\Auth;
 use App\Helpers\Upload;
-use App\Models\Catalog;
-use App\Models\Replacement;
 use PDO;
 
 require_once __DIR__ . '/../../helpers/Upload.php';
-
-require_once __DIR__ . '/../../models/catalog.php';
-require_once __DIR__ . '/../../models/replacement.php';
 
 class BusinessmanCatalogController {
     private PDO $pdo;
@@ -87,9 +82,8 @@ class BusinessmanCatalogController {
         $total = (int) $countStmt->fetchColumn();
 
         $stmt = $this->pdo->prepare(
-            "SELECT c.id, c.price, c.last_update,
+            "SELECT c.id, c.price, c.last_update, c.image_url,
                     r.id AS replacement_id, r.name AS replacement_name,
-                    r.image_url,
                     b.name AS brand_name, ft.name AS category,
                     COALESCE(AVG(q.value), 0) AS avg_rating,
                     COUNT(DISTINCT q.id) AS review_count
@@ -99,7 +93,7 @@ class BusinessmanCatalogController {
              LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
              LEFT JOIN qualification q ON q.id_catalog = c.id
              WHERE c.id_businessman = ?
-             GROUP BY c.id, c.price, c.last_update, r.id, r.name, r.image_url, b.name, ft.name
+             GROUP BY c.id, c.price, c.last_update, c.image_url, r.id, r.name, b.name, ft.name
              ORDER BY c.last_update DESC
              LIMIT ? OFFSET ?"
         );
@@ -190,8 +184,16 @@ class BusinessmanCatalogController {
             exit();
         }
 
+        $imgStmt = $this->pdo->prepare("SELECT image_url FROM catalog WHERE id = ? AND id_businessman = ?");
+        $imgStmt->execute([$id, $businessmanId]);
+        $imgRow = $imgStmt->fetch(PDO::FETCH_ASSOC);
+
         $stmt = $this->pdo->prepare("DELETE FROM catalog WHERE id = ? AND id_businessman = ?");
         $stmt->execute([$id, $businessmanId]);
+
+        if ($imgRow && $imgRow['image_url']) {
+            Upload::deleteImage($imgRow['image_url']);
+        }
 
         echo json_encode(['status' => 'success', 'message' => 'Repuesto eliminado del catálogo']);
         exit();
@@ -241,19 +243,14 @@ class BusinessmanCatalogController {
             }
         }
 
-        $finalStmt = $this->pdo->prepare("SELECT id_replacement FROM catalog WHERE id = ?");
+        $finalStmt = $this->pdo->prepare("SELECT c.image_url FROM catalog c WHERE c.id = ?");
         $finalStmt->execute([$catalogId]);
         $finalRow = $finalStmt->fetch(PDO::FETCH_ASSOC);
-        $finalReplacementId = (int) ($finalRow['id_replacement'] ?? $catalog['id_replacement']);
-
-        $imgStmt = $this->pdo->prepare("SELECT image_url FROM replacement WHERE id = ?");
-        $imgStmt->execute([$finalReplacementId]);
-        $imgRow = $imgStmt->fetch(PDO::FETCH_ASSOC);
 
         echo json_encode([
             'status' => 'success',
             'message' => 'Elemento actualizado correctamente',
-            'data' => ['image_url' => $imgRow['image_url'] ?? null],
+            'data' => ['image_url' => $finalRow['image_url'] ?? null],
         ]);
         exit();
     }
@@ -267,7 +264,7 @@ class BusinessmanCatalogController {
         }
 
         $catStmt = $this->pdo->prepare(
-            "SELECT c.id, c.id_replacement FROM catalog c WHERE c.id = ? AND c.id_businessman = ?"
+            "SELECT c.id, c.image_url FROM catalog c WHERE c.id = ? AND c.id_businessman = ?"
         );
         $catStmt->execute([$catalogId, $businessmanId]);
         $catalog = $catStmt->fetch(PDO::FETCH_ASSOC);
@@ -277,12 +274,6 @@ class BusinessmanCatalogController {
             echo json_encode(['status' => 'error', 'message' => 'Elemento de catálogo no encontrado']);
             exit();
         }
-
-        $replacementId = (int) $catalog['id_replacement'];
-
-        $check = $this->pdo->prepare("SELECT image_url FROM replacement WHERE id = ?");
-        $check->execute([$replacementId]);
-        $existing = $check->fetch(PDO::FETCH_ASSOC);
 
         if (!isset($_FILES['image']) || $_FILES['image']['error'] === UPLOAD_ERR_NO_FILE) {
             http_response_code(400);
@@ -297,12 +288,12 @@ class BusinessmanCatalogController {
             exit();
         }
 
-        if ($existing && $existing['image_url']) {
-            Upload::deleteImage($existing['image_url']);
+        if ($catalog['image_url']) {
+            Upload::deleteImage($catalog['image_url']);
         }
 
-        $updateStmt = $this->pdo->prepare("UPDATE replacement SET image_url = ? WHERE id = ?");
-        $updateStmt->execute([$result['path'], $replacementId]);
+        $updateStmt = $this->pdo->prepare("UPDATE catalog SET image_url = ? WHERE id = ?");
+        $updateStmt->execute([$result['path'], $catalogId]);
 
         $baseUrl = Upload::getBaseUrl();
         echo json_encode([
@@ -316,7 +307,7 @@ class BusinessmanCatalogController {
     private function availableReplacements(int $businessmanId): void {
 
         $stmt = $this->pdo->prepare(
-            "SELECT r.id, r.name, r.image_url, b.name AS brand, ft.name AS category
+            "SELECT r.id, r.name, b.name AS brand, ft.name AS category
              FROM replacement r
              LEFT JOIN brand b ON r.id_brand = b.id
              LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
