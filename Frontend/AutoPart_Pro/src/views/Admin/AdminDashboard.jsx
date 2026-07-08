@@ -307,7 +307,7 @@ const AdminDashboard = () => {
           </div>
 
           <div className="ad-actions">
-            <Link to="/search?query=repuestos" className="ds-action-btn">
+            <Link to="/search?query=" className="ds-action-btn">
               <span className="material-symbols-outlined">search</span>
               Ver catálogo
             </Link>

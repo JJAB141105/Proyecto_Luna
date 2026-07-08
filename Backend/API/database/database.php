@@ -146,6 +146,15 @@ $queries = [
         INDEX idx_token (token)
     ) ENGINE=InnoDB;",
 
+    "CREATE TABLE IF NOT EXISTS search_history (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        id_buyer INT NOT NULL,
+        search_query VARCHAR(255) NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_buyer_search (id_buyer),
+        FOREIGN KEY (id_buyer) REFERENCES buyer(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB;",
+
     "CREATE TABLE IF NOT EXISTS refresh_tokens (
         id INT AUTO_INCREMENT PRIMARY KEY,
         user_id INT NOT NULL,

@@ -75,7 +75,7 @@ const Home = () => {
   }, []);
 
   const handleSearch = () => {
-    const query = search || "repuestos";
+    const query = search || "";
     navigate(`/search?query=${encodeURIComponent(query)}`);
   };
 

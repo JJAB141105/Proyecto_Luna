@@ -153,7 +153,7 @@ const Sidebar = ({ filters, onFilterChange, availableCategories, availableBrands
             <span className="material-symbols-outlined">expand_less</span>
           </h3>
           <div className="search-results-filter-options">
-            {[4, 3].map((star) => (
+            {[5, 4, 3, 2, 1, 0].map((star) => (
               <label key={star} className="star-rating-option">
                 <input
                   type="radio"

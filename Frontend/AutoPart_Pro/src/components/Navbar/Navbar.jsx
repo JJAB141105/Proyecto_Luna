@@ -25,7 +25,7 @@ const Navbar = () => {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    const q = query.trim() || "repuestos";
+    const q = query.trim() || "";
     navigate(`/search?query=${encodeURIComponent(q)}`);
     setMobileOpen(false);
   };

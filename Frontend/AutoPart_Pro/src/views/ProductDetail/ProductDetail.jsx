@@ -531,7 +531,7 @@ const ProductDetail = () => {
           <span className="material-symbols-outlined">arrow_back</span>
           Volver
         </button>
-        <Link to={`/search?query=${encodeURIComponent(product.category || "")}`} className="pd-search-btn">
+        <Link to={`/search?query=&category=${encodeURIComponent(product.category_id || "")}&page=1`} className="pd-search-btn">
           <span className="material-symbols-outlined">search</span>
           Ver más en {product.category}
         </Link>

@@ -79,7 +79,7 @@ const BusinessmanLayout = ({ children }) => {
             <h2 className="ds-topbar-title">{title}</h2>
           </div>
           <div className="ds-actions">
-            <Link to="/search?query=repuestos" className="ds-action-btn">
+            <Link to="/search?query=" className="ds-action-btn">
               <span className="material-symbols-outlined">search</span>
               Ver catálogo
             </Link>

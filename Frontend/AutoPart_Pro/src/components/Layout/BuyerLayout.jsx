@@ -35,7 +35,7 @@ const BuyerLayout = ({ children }) => {
             <h2 className="ad-topbar-title">Configuración</h2>
           </div>
           <div className="ad-actions">
-            <Link to="/search?query=repuestos" className="ad-action-btn">
+            <Link to="/search?query=" className="ad-action-btn">
               <span className="material-symbols-outlined">search</span>
               Ver catálogo
             </Link>
