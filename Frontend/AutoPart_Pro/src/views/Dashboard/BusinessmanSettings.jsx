@@ -19,6 +19,9 @@ const BusinessmanSettings = () => {
   const [pwForm, setPwForm] = useState({
     current_password: "", new_password: "", confirm_password: "",
   });
+  const [showCurrentPw, setShowCurrentPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -249,33 +252,66 @@ const BusinessmanSettings = () => {
           <form onSubmit={handlePasswordSubmit} className="bms-form">
             <div className="bms-field-vert">
               <label className="bms-label">Contraseña Actual</label>
-              <input
-                className="bms-input"
-                type="password"
-                value={pwForm.current_password}
-                onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))}
-              />
+              <div className="input-wrapper password-wrapper">
+                <input
+                  className="bms-input bms-input--pw"
+                  type={showCurrentPw ? "text" : "password"}
+                  value={pwForm.current_password}
+                  onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))}
+                />
+                <span className="material-symbols-outlined password-toggle"
+                  onMouseDown={() => setShowCurrentPw(true)}
+                  onMouseUp={() => setShowCurrentPw(false)}
+                  onMouseLeave={() => setShowCurrentPw(false)}
+                  onTouchStart={() => setShowCurrentPw(true)}
+                  onTouchEnd={() => setShowCurrentPw(false)}
+                >
+                  {showCurrentPw ? "visibility" : "visibility_off"}
+                </span>
+              </div>
               <span className="field-hint">Introduce tu contraseña actual para confirmar tu identidad.</span>
             </div>
             <div className="bms-field-row">
               <div className="bms-field-col">
                 <label className="bms-label">Nueva Contraseña</label>
-                <input
-                  className="bms-input"
-                  type="password"
-                  value={pwForm.new_password}
-                  onChange={(e) => setPwForm((p) => ({ ...p, new_password: e.target.value }))}
-                />
+                <div className="input-wrapper password-wrapper">
+                  <input
+                    className="bms-input bms-input--pw"
+                    type={showNewPw ? "text" : "password"}
+                    value={pwForm.new_password}
+                    onChange={(e) => setPwForm((p) => ({ ...p, new_password: e.target.value }))}
+                  />
+                  <span className="material-symbols-outlined password-toggle"
+                    onMouseDown={() => setShowNewPw(true)}
+                    onMouseUp={() => setShowNewPw(false)}
+                    onMouseLeave={() => setShowNewPw(false)}
+                    onTouchStart={() => setShowNewPw(true)}
+                    onTouchEnd={() => setShowNewPw(false)}
+                  >
+                    {showNewPw ? "visibility" : "visibility_off"}
+                  </span>
+                </div>
                 <span className="field-hint">Mínimo 6 caracteres de seguridad.</span>
               </div>
               <div className="bms-field-col">
                 <label className="bms-label">Confirmar Nueva Contraseña</label>
-                <input
-                  className="bms-input"
-                  type="password"
-                  value={pwForm.confirm_password}
-                  onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))}
-                />
+                <div className="input-wrapper password-wrapper">
+                  <input
+                    className="bms-input bms-input--pw"
+                    type={showConfirmPw ? "text" : "password"}
+                    value={pwForm.confirm_password}
+                    onChange={(e) => setPwForm((p) => ({ ...p, confirm_password: e.target.value }))}
+                  />
+                  <span className="material-symbols-outlined password-toggle"
+                    onMouseDown={() => setShowConfirmPw(true)}
+                    onMouseUp={() => setShowConfirmPw(false)}
+                    onMouseLeave={() => setShowConfirmPw(false)}
+                    onTouchStart={() => setShowConfirmPw(true)}
+                    onTouchEnd={() => setShowConfirmPw(false)}
+                  >
+                    {showConfirmPw ? "visibility" : "visibility_off"}
+                  </span>
+                </div>
                 <span className="field-hint">Repite la nueva contraseña exactamente.</span>
               </div>
             </div>

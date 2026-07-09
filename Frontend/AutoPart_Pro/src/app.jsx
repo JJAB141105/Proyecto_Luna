@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/Layout/Layout";
 import BusinessmanLayout from "./components/Layout/BusinessmanLayout";
 import BuyerLayout from "./components/Layout/BuyerLayout";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
+import { attemptRefresh } from "./config/api";
 import Login from "./views/Login/Login.jsx";
 import Register from "./views/Register/Register.jsx";
 import SearchResults from "./views/SearchResults/SearchResults.jsx";
@@ -16,14 +18,33 @@ import BusinessmanReports from "./views/Dashboard/BusinessmanReports.jsx";
 import BusinessmanSettings from "./views/Dashboard/BusinessmanSettings.jsx";
 import AdminDashboard from "./views/Admin/AdminDashboard.jsx";
 import AdminSettings from "./views/Admin/AdminSettings.jsx";
+import TermsOfService from "./views/Legal/TermsOfService.jsx";
+import PrivacyPolicy from "./views/Legal/PrivacyPolicy.jsx";
+import Contact from "./views/Contact/Contact.jsx";
+import ForgotPassword from "./views/ForgotPassword/ForgotPassword.jsx";
 
 const App = () => {
+  useEffect(() => {
+    const refreshToken =
+      localStorage.getItem("refresh_token") ||
+      sessionStorage.getItem("refresh_token");
+    if (!refreshToken) return;
+    const userType = localStorage.getItem("user_type");
+    const userId = localStorage.getItem("user_id");
+    if (!userType || !userId) return;
+    attemptRefresh();
+  }, []);
+
   return (
     <Layout>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/terminos" element={<TermsOfService />} />
+        <Route path="/privacidad" element={<PrivacyPolicy />} />
+        <Route path="/contacto" element={<Contact />} />
+        <Route path="/recuperar" element={<ForgotPassword />} />
         <Route path="/search" element={<SearchResults />} />
         <Route path="/pieza/:id" element={<ProductDetail />} />
         <Route

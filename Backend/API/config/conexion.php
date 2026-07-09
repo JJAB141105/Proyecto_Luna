@@ -10,7 +10,7 @@ try {
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->exec("CREATE DATABASE IF NOT EXISTS `$dbname` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
     $pdo->exec("USE `$dbname`");
-    // echo "conectado";
+    $pdo->exec("SET time_zone = '-04:00'");
     
 } catch (PDOException $e) {
     header("Content-Type: application/json; charset=UTF-8");

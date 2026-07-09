@@ -8,6 +8,21 @@ import "./AdminUsers.css";
 const INIT_FORM = { name: "", lastname: "", email: "", password: "", phone: "", address: "", ci: "", role: "buyer", id_trade: "", new_trade_name: "", new_trade_address: "", new_trade_id_fiscal: "", new_trade_phone: "" };
 const PAGE_SIZE = 10;
 
+const PasswordInput = ({ value, onChange, placeholder, required, showPassword, setShowPassword }) => (
+  <div className="input-wrapper password-wrapper">
+    <input className="adu-input adu-input--pw" type={showPassword ? "text" : "password"} value={value} onChange={onChange} placeholder={placeholder} required={required} />
+    <span className="material-symbols-outlined password-toggle"
+      onMouseDown={() => setShowPassword(true)}
+      onMouseUp={() => setShowPassword(false)}
+      onMouseLeave={() => setShowPassword(false)}
+      onTouchStart={() => setShowPassword(true)}
+      onTouchEnd={() => setShowPassword(false)}
+    >
+      {showPassword ? "visibility" : "visibility_off"}
+    </span>
+  </div>
+);
+
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
   const [trades, setTrades] = useState([]);
@@ -22,6 +37,8 @@ const AdminUsers = () => {
   const [upgradeTarget, setUpgradeTarget] = useState(null);
   const [upgradeForm, setUpgradeForm] = useState({ mode: "existing", id_trade: "", new_trade_name: "", new_trade_address: "", new_trade_id_fiscal: "", new_trade_phone: "" });
   const [upgradeSaving, setUpgradeSaving] = useState(false);
+  const [showPwCreate, setShowPwCreate] = useState(false);
+  const [showPwEdit, setShowPwEdit] = useState(false);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -217,11 +234,12 @@ const AdminUsers = () => {
                 <label className="adu-label">Email *</label>
                 <input className="adu-input" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
               </div>
-              {!editing && (
+
+                  {!editing && (
                 <>
                   <div className="adu-field">
                     <label className="adu-label">Contraseña *</label>
-                    <input className="adu-input" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+                    <PasswordInput value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required showPassword={showPwCreate} setShowPassword={setShowPwCreate} />
                   </div>
                   <div className="adu-field">
                     <label className="adu-label">Rol</label>
@@ -269,7 +287,7 @@ const AdminUsers = () => {
               {editing && (
                 <div className="adu-field">
                   <label className="adu-label">Nueva contraseña (dejar vacío para mantener)</label>
-                  <input className="adu-input" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="••••••••" />
+                  <PasswordInput value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="••••••••" showPassword={showPwEdit} setShowPassword={setShowPwEdit} />
                 </div>
               )}
               <div className="adu-row">

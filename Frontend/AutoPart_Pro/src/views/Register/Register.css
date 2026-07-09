@@ -233,6 +233,7 @@ html, body {
   cursor: pointer;
   user-select: none;
   color: #9ca3af;
+  transition: all 0.4s;
 }
 
 .password-toggle:hover {
@@ -305,6 +306,16 @@ html, body {
 
 .submit-btn:active {
   transform: scale(0.98);
+}
+
+.submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.submit-btn:disabled:hover {
+  background-color: #fd651e;
 }
 
 .register-footer {

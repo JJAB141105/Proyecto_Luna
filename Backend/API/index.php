@@ -1,4 +1,7 @@
 <?php
+// 0. Zona horaria unificada para todo el backend
+date_default_timezone_set('America/Caracas');
+
 // 1. Permitir que React (Vite) acceda a la API sin bloqueos de CORS
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");

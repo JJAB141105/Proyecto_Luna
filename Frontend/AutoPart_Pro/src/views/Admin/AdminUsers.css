@@ -188,11 +188,35 @@
   box-shadow: 0 0 0 2px rgba(253, 101, 30, 0.15);
 }
 
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.adu-input--pw {
+  padding-right: 34px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  font-size: 16px !important;
+  cursor: pointer;
+  user-select: none;
+  color: #9ca3af;
+  transition: all 0.4s;
+}
+
+.password-toggle:hover {
+  color: #45464d;
+}
+
 .adu-form-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
-  margin-top: 4px;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 .adu-table-wrap {

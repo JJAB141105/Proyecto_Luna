@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { post, saveLoginData } from "../../config/api";
 import { DASHBOARD_PATHS } from "../../components/ProtectedRoute/ProtectedRoute";
@@ -6,6 +6,17 @@ import "./Login.css";
 
 const Login = () => {
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const userType = localStorage.getItem("user_type");
+    const userId = localStorage.getItem("user_id");
+    const accessToken = localStorage.getItem("access_token");
+    if (userType && userId && accessToken) {
+      const destination = DASHBOARD_PATHS[userType] || "/";
+      navigate(destination, { replace: true });
+    }
+  }, []);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -138,9 +149,9 @@ const Login = () => {
               </label>
             </div>
             <div className="forgot-password-container">
-              <a className="forgot-password-link" href="#">
+              <Link className="forgot-password-link" to="/recuperar">
                 ¿Contraseña Olvidada?
-              </a>
+              </Link>
             </div>
           </div>
 

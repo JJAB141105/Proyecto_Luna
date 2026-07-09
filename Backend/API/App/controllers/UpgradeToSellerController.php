@@ -23,11 +23,11 @@ class UpgradeToSellerController {
         $buyerId = (int) $session['user_id'];
         $data = json_decode(file_get_contents('php://input'), true);
 
-        $tradeName     = trim($data['tradeName'] ?? '');
-        $tradePhone    = trim($data['tradePhone'] ?? '');
-        $tradeAddress  = trim($data['tradeAddress'] ?? '');
-        $tradeSchedule = trim($data['tradeSchedule'] ?? '');
-        $tradeImageUrl = trim($data['tradeImageUrl'] ?? '');
+        $tradeName     = trim($data['name'] ?? '');
+        $tradeIdFiscal = trim($data['id_fiscal'] ?? '');
+        $tradePhone    = trim($data['phone'] ?? '');
+        $tradeAddress  = trim($data['address'] ?? '');
+        $tradeDescription = trim($data['description'] ?? '');
 
         if ($tradeName === '') {
             http_response_code(400);
@@ -35,7 +35,6 @@ class UpgradeToSellerController {
             exit();
         }
 
-        // verify buyer exists
         $stmt = $this->pdo->prepare("SELECT id FROM buyer WHERE id = ?");
         $stmt->execute([$buyerId]);
         if (!$stmt->fetch()) {
@@ -44,7 +43,6 @@ class UpgradeToSellerController {
             exit();
         }
 
-        // check if already a businessman
         $stmt = $this->pdo->prepare("SELECT id FROM businessman WHERE id_buyer = ?");
         $stmt->execute([$buyerId]);
         if ($stmt->fetch()) {
@@ -56,11 +54,10 @@ class UpgradeToSellerController {
         try {
             $this->pdo->beginTransaction();
 
-            // create the trade
             $stmt = $this->pdo->prepare(
-                "INSERT INTO trade (name, phone, address, schedule, image_url) VALUES (?, ?, ?, ?, ?)"
+                "INSERT INTO trade (name, address, id_fiscal, phone, description) VALUES (?, ?, ?, ?, ?)"
             );
-            $stmt->execute([$tradeName, $tradePhone, $tradeAddress, $tradeSchedule, $tradeImageUrl]);
+            $stmt->execute([$tradeName, $tradeAddress, $tradeIdFiscal, $tradePhone, $tradeDescription]);
             $tradeId = (int) $this->pdo->lastInsertId();
 
             // create businessman linked to buyer and trade

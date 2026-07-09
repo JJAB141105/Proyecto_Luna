@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import Navbar from "../Navbar/Navbar";
 import "./Layout.css";
 
@@ -27,9 +27,9 @@ const Layout = ({ children }) => {
               </p>
             </div>
             <div className="layout-footer-links">
-              <a href="#">Política de Privacidad</a>
-              <a href="#">Términos del Servicio</a>
-              <a href="#">Contacto</a>
+              <Link to="/privacidad">Política de Privacidad</Link>
+              <Link to="/terminos">Términos del Servicio</Link>
+              <Link to="/contacto">Contacto</Link>
             </div>
           </div>
         </footer>

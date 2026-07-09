@@ -10,7 +10,7 @@ class Auth {
         self::$pdo = $pdo;
     }
 
-    // ── Access Token (short-lived, 1 hour) ──
+    // ── Token de acceso (1 hora) ──
 
     public static function generateAccessToken(int $userId, string $userType): string {
         $token = bin2hex(random_bytes(64));

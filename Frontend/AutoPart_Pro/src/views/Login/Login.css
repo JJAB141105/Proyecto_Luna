@@ -220,6 +220,7 @@ html, body {
   cursor: pointer;
   user-select: none;
   color: #9ca3af;
+  transition: all 0.4s;
 }
 
 .password-toggle:hover {

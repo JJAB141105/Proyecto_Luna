@@ -25,6 +25,7 @@ require_once __DIR__ . '/../controllers/Admin/AdminTradeController.php';
 require_once __DIR__ . '/../controllers/Admin/AdminCompatibilityController.php';
 require_once __DIR__ . '/../controllers/UpgradeToSellerController.php';
 require_once __DIR__ . '/../controllers/RefreshController.php';
+require_once __DIR__ . '/../controllers/PasswordResetController.php';
 
 use App\Helpers\Auth;
 
@@ -52,6 +53,7 @@ use App\Controllers\AdminTradeController;
 use App\Controllers\AdminCompatibilityController;
 use App\Controllers\UpgradeToSellerController;
 use App\Controllers\RefreshController;
+use App\Controllers\PasswordResetController;
 
 $requestMethod = $_SERVER['REQUEST_METHOD'];
 $route = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -170,7 +172,7 @@ switch (true) {
         break;
 
     case $action === 'upgrade_to_seller' && $requestMethod === 'POST':
-        (new UpgradeToSellerController($pdo))->handle();
+        (new UpgradeToSellerController($pdo))->upgrade();
         break;
 
     case $action === 'refresh' && $requestMethod === 'POST':
@@ -183,6 +185,22 @@ switch (true) {
         } else {
             (new RecommendationController($pdo))->recommend();
         }
+        break;
+
+    case $action === 'request_reset' && $requestMethod === 'POST':
+        (new PasswordResetController($pdo))->requestReset();
+        break;
+
+    case $action === 'send_reset_code' && $requestMethod === 'POST':
+        (new PasswordResetController($pdo))->sendCode();
+        break;
+
+    case $action === 'verify_reset_code' && $requestMethod === 'POST':
+        (new PasswordResetController($pdo))->verifyCode();
+        break;
+
+    case $action === 'reset_password' && $requestMethod === 'POST':
+        (new PasswordResetController($pdo))->resetPassword();
         break;
 
     default:

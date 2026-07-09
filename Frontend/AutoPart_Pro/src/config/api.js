@@ -119,7 +119,9 @@ async function request(method, urlParams, body) {
   try {
     data = await res.json()
   } catch {
-    throw new Error('El servidor respondió con un formato inválido')
+    const text = await res.text().catch(() => '')
+    const snippet = text.substring(0, 200)
+    throw new Error(`El servidor respondió con un formato inválido${snippet ? ': ' + snippet : ''}`)
   }
 
   if (data?.status === 'success') {
@@ -180,7 +182,9 @@ export async function postFormData(endpoint, formData, params = {}) {
   try {
     data = await res.json()
   } catch {
-    throw new Error('El servidor respondió con un formato inválido')
+    const text = await res.text().catch(() => '')
+    const snippet = text.substring(0, 200)
+    throw new Error(`El servidor respondió con un formato inválido${snippet ? ': ' + snippet : ''}`)
   }
 
   if (data?.status === 'success') {
@@ -190,4 +194,4 @@ export async function postFormData(endpoint, formData, params = {}) {
   throw new Error(data?.message || 'Error desconocido del servidor')
 }
 
-export { saveLoginData, clearTokens, getRefreshToken }
+export { saveLoginData, clearTokens, getRefreshToken, attemptRefresh }

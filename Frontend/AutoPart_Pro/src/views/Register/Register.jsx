@@ -272,18 +272,18 @@ const Register = () => {
             />
             <label className="checkbox-label" htmlFor="reg-terms">
               Estoy de acuerdo con los{" "}
-              <a className="register-link" href="#">
+              <Link className="register-link" to="/terminos" target="_blank">
                 Términos de Servicio
-              </a>{" "}
+              </Link>{" "}
               y la{" "}
-              <a className="register-link" href="#">
+              <Link className="register-link" to="/privacidad" target="_blank">
                 Política de Privacidad
-              </a>
+              </Link>
               .
             </label>
           </div>
 
-          <button className="submit-btn" type="submit" disabled={loading}>
+          <button className="submit-btn" type="submit" disabled={loading || !agreeTerms}>
             {loading ? (
               <>
                 <span className="material-symbols-outlined submit-spinner">sync</span>

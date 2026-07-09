@@ -134,8 +134,32 @@
   cursor: not-allowed;
 }
 
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.as-input--pw {
+  padding-right: 34px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  font-size: 16px !important;
+  cursor: pointer;
+  user-select: none;
+  color: #9ca3af;
+  transition: all 0.4s;
+}
+
+.password-toggle:hover {
+  color: #45464d;
+}
+
 .as-submit-row {
-  margin-top: 4px;
+  margin-top: 12px;
 }
 
 .as-btn {
