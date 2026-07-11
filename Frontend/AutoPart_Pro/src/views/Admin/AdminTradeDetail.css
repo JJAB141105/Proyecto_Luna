@@ -182,3 +182,37 @@
 .adtd-view-btn:hover {
   background: #d3e4fe;
 }
+
+.adtd-map-wrap {
+  padding: 0 24px 24px;
+}
+
+.adtd-map-container {
+  width: 100%;
+  height: 260px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e5eeff;
+}
+
+.adtd-map {
+  width: 100%;
+  height: 100%;
+}
+
+.adtd-map-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+}
+
+.adtd-map-popup strong {
+  font-size: 14px;
+  color: #0b1c30;
+}
+
+.adtd-map-popup span {
+  font-size: 13px;
+  color: #45464d;
+}

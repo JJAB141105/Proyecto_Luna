@@ -127,24 +127,28 @@ class RecommendationController {
     private function getRecommendationsByModels(array $modelIds, int $buyerId, int $limit): array {
         $placeholders = implode(',', array_fill(0, count($modelIds), '?'));
         $sql = "SELECT
-                r.id,
+                c.id,
+                r.id AS replacement_id,
                 r.name,
                 r.description,
-                (SELECT c.image_url FROM catalog c WHERE c.id_replacement = r.id ORDER BY c.id LIMIT 1) AS image_url,
+                c.image_url,
+                c.price,
                 b.name AS brand,
                 ft.name AS category,
-                COALESCE(MIN(c2.price), 0) AS price,
+                t.name AS trade_name,
                 COALESCE(AVG(q.value), 0) AS avg_rating,
                 COUNT(DISTINCT q.id) AS review_count
-            FROM replacement r
-            JOIN compatibility comp ON r.id = comp.id_replacement
+            FROM catalog c
+            INNER JOIN replacement r ON c.id_replacement = r.id
+            INNER JOIN compatibility comp ON r.id = comp.id_replacement
+            INNER JOIN businessman bm ON c.id_businessman = bm.id
+            INNER JOIN trade t ON bm.id_trade = t.id
             LEFT JOIN brand b ON r.id_brand = b.id
             LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
-            LEFT JOIN catalog c2 ON r.id = c2.id_replacement
-            LEFT JOIN qualification q ON c2.id = q.id_catalog
-            WHERE comp.id_model IN ({$placeholders})
-            GROUP BY r.id, r.name, r.description, b.name, ft.name
-            ORDER BY avg_rating DESC, price ASC
+            LEFT JOIN qualification q ON c.id = q.id_catalog
+            WHERE comp.id_model IN ({$placeholders}) AND c.stock > 0
+            GROUP BY c.id, r.id, r.name, r.description, c.image_url, c.price, b.name, ft.name, t.name
+            ORDER BY avg_rating DESC, c.price ASC
             LIMIT " . (int) $limit;
 
         $stmt = $this->pdo->prepare($sql);
@@ -159,7 +163,7 @@ class RecommendationController {
 
         $placeholders = implode(',', array_fill(0, count($categoryIds), '?'));
         $excludePlaceholders = !empty($excludeIds)
-            ? 'AND r.id NOT IN (' . implode(',', array_fill(0, count($excludeIds), '?')) . ')'
+            ? 'AND c.id NOT IN (' . implode(',', array_fill(0, count($excludeIds), '?')) . ')'
             : '';
 
         $params = $categoryIds;
@@ -168,23 +172,27 @@ class RecommendationController {
         }
 
         $sql = "SELECT
-                r.id,
+                c.id,
+                r.id AS replacement_id,
                 r.name,
                 r.description,
-                (SELECT c.image_url FROM catalog c WHERE c.id_replacement = r.id ORDER BY c.id LIMIT 1) AS image_url,
+                c.image_url,
+                c.price,
                 b.name AS brand,
                 ft.name AS category,
-                COALESCE(MIN(c2.price), 0) AS price,
+                t.name AS trade_name,
                 COALESCE(AVG(q.value), 0) AS avg_rating,
                 COUNT(DISTINCT q.id) AS review_count
-            FROM replacement r
+            FROM catalog c
+            INNER JOIN replacement r ON c.id_replacement = r.id
+            INNER JOIN businessman bm ON c.id_businessman = bm.id
+            INNER JOIN trade t ON bm.id_trade = t.id
             LEFT JOIN brand b ON r.id_brand = b.id
             LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
-            LEFT JOIN catalog c2 ON r.id = c2.id_replacement
-            LEFT JOIN qualification q ON c2.id = q.id_catalog
-            WHERE r.id_function_tec IN ({$placeholders}) {$excludePlaceholders}
-            GROUP BY r.id, r.name, r.description, b.name, ft.name
-            ORDER BY avg_rating DESC, price ASC
+            LEFT JOIN qualification q ON c.id = q.id_catalog
+            WHERE r.id_function_tec IN ({$placeholders}) AND c.stock > 0 {$excludePlaceholders}
+            GROUP BY c.id, r.id, r.name, r.description, c.image_url, c.price, b.name, ft.name, t.name
+            ORDER BY avg_rating DESC, c.price ASC
             LIMIT " . (int) $limit;
 
         $stmt = $this->pdo->prepare($sql);
@@ -194,18 +202,16 @@ class RecommendationController {
         return $this->formatProducts($rows);
     }
 
-    private function getRelatedProducts(int $replacementId): array {
-        $detail = (new Replacement($this->pdo))->getReplacementDetail($replacementId);
+    private function getRelatedProducts(int $catalogId): array {
+        $detail = (new Replacement($this->pdo))->getReplacementDetail($catalogId);
         if (!$detail) return [];
 
+        $replacementId = (int) $detail['replacement_id'];
         $categoryId = $detail['category_id'] ?? null;
         $brandId = $detail['brand_id'] ?? null;
 
-        $conditions = [];
-        $params = [];
-
-        $conditions[] = 'r.id != ?';
-        $params[] = $replacementId;
+        $conditions = ['c.id != ?', 'c.stock > 0'];
+        $params = [$catalogId];
 
         $subConditions = [];
         if ($categoryId) {
@@ -224,22 +230,26 @@ class RecommendationController {
         $where = 'WHERE ' . implode(' AND ', $conditions);
 
         $sql = "SELECT
-                r.id,
+                c.id,
+                r.id AS replacement_id,
                 r.name,
                 r.description,
-                (SELECT c.image_url FROM catalog c WHERE c.id_replacement = r.id ORDER BY c.id LIMIT 1) AS image_url,
+                c.image_url,
+                c.price,
                 b.name AS brand,
                 ft.name AS category,
-                COALESCE(MIN(c2.price), 0) AS price,
+                t.name AS trade_name,
                 COALESCE(AVG(q.value), 0) AS avg_rating,
                 COUNT(DISTINCT q.id) AS review_count
-            FROM replacement r
+            FROM catalog c
+            INNER JOIN replacement r ON c.id_replacement = r.id
+            INNER JOIN businessman bm ON c.id_businessman = bm.id
+            INNER JOIN trade t ON bm.id_trade = t.id
             LEFT JOIN brand b ON r.id_brand = b.id
             LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
-            LEFT JOIN catalog c2 ON r.id = c2.id_replacement
-            LEFT JOIN qualification q ON c2.id = q.id_catalog
+            LEFT JOIN qualification q ON c.id = q.id_catalog
             {$where}
-            GROUP BY r.id, r.name, r.description, b.name, ft.name
+            GROUP BY c.id, r.id, r.name, r.description, c.image_url, c.price, b.name, ft.name, t.name
             ORDER BY
                 CASE
                     WHEN r.id_function_tec = ? AND r.id_brand = ? THEN 0
@@ -268,15 +278,17 @@ class RecommendationController {
     private function formatProducts(array $products): array {
         return array_map(function ($item) {
             return [
-                'id'          => (int) $item['id'],
-                'name'        => $item['name'],
-                'description' => $item['description'] ?? 'Sin descripción',
-                'brand'       => $item['brand'] ?? 'Genérico',
-                'category'    => $item['category'] ?? null,
-                'price'       => round((float) $item['price'], 2),
-                'image_url'   => $item['image_url'] ?? null,
-                'rating'      => round((float) ($item['avg_rating'] ?? 0), 1),
-                'reviews'     => (int) ($item['review_count'] ?? 0),
+                'id'            => (int) $item['id'],
+                'replacement_id'=> (int) ($item['replacement_id'] ?? $item['id']),
+                'name'          => $item['name'],
+                'description'   => $item['description'] ?? 'Sin descripción',
+                'brand'         => $item['brand'] ?? 'Genérico',
+                'category'      => $item['category'] ?? null,
+                'price'         => round((float) $item['price'], 2),
+                'image_url'     => $item['image_url'] ?? null,
+                'trade_name'    => $item['trade_name'] ?? null,
+                'rating'        => round((float) ($item['avg_rating'] ?? 0), 1),
+                'reviews'       => (int) ($item['review_count'] ?? 0),
             ];
         }, $products);
     }

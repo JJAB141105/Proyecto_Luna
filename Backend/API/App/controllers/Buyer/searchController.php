@@ -37,16 +37,18 @@ class SearchController {
             if (is_array($result['data'])) {
                 $items = array_map(function ($item) {
                     return [
-                        'id'          => (int) ($item['id'] ?? 0),
-                        'name'        => $item['name'] ?? '',
-                        'brand'       => $item['brand'] ?? 'Genérico',
-                        'category'    => $item['category'] ?? null,
-                        'description' => $item['description'] ?? '',
-                        'price'       => round((float) ($item['price'] ?? 0), 2),
-                        'rating'      => round((float) ($item['avg_rating'] ?? 0), 1),
-                        'reviews'     => (int) ($item['review_count'] ?? 0),
-                        'sku'         => 'REP-' . str_pad((string) ($item['id'] ?? 0), 4, '0', STR_PAD_LEFT),
-                        'image_url'   => $item['image_url'] ?? null,
+                        'id'            => (int) ($item['id'] ?? 0),
+                        'replacement_id'=> (int) ($item['replacement_id'] ?? 0),
+                        'name'          => $item['name'] ?? '',
+                        'brand'         => $item['brand'] ?? 'Genérico',
+                        'category'      => $item['category'] ?? null,
+                        'description'   => $item['description'] ?? '',
+                        'price'         => round((float) ($item['price'] ?? 0), 2),
+                        'rating'        => round((float) ($item['avg_rating'] ?? 0), 1),
+                        'reviews'       => (int) ($item['review_count'] ?? 0),
+                        'sku'           => 'REP-' . str_pad((string) ($item['replacement_id'] ?? 0), 4, '0', STR_PAD_LEFT),
+                        'image_url'     => $item['image_url'] ?? null,
+                        'trade_name'    => $item['trade_name'] ?? null,
                     ];
                 }, $result['data']);
             }

@@ -7,12 +7,13 @@ $queries = [
         id INT AUTO_INCREMENT PRIMARY KEY,
         name VARCHAR(255) NOT NULL,
         address VARCHAR(255),
-        id_fiscal VARCHAR(100)
+        id_fiscal VARCHAR(100),
+        phone VARCHAR(50),
+        description TEXT,
+        latitude DECIMAL(10, 8) DEFAULT NULL,
+        longitude DECIMAL(11, 8) DEFAULT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB;",
-
-    // Ensure phone and description columns exist on trade (safe for re-runs)
-    "ALTER TABLE trade ADD COLUMN IF NOT EXISTS phone VARCHAR(50) AFTER id_fiscal",
-    "ALTER TABLE trade ADD COLUMN IF NOT EXISTS description TEXT AFTER phone",
 
     "CREATE TABLE IF NOT EXISTS buyer (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -105,6 +106,7 @@ $queries = [
     "CREATE TABLE IF NOT EXISTS catalog (
         id INT AUTO_INCREMENT PRIMARY KEY,
         price DECIMAL(10, 2) NOT NULL,
+        stock INT NOT NULL DEFAULT 1,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         last_update DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         image_url VARCHAR(255),

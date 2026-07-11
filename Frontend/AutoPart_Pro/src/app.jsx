@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
+import 'leaflet/dist/leaflet.css';
 import Layout from "./components/Layout/Layout";
 import BusinessmanLayout from "./components/Layout/BusinessmanLayout";
 import BuyerLayout from "./components/Layout/BuyerLayout";
@@ -16,6 +17,7 @@ import CustomerReviews from "./views/Dashboard/CustomerReviews.jsx";
 import Inventory from "./views/Dashboard/Inventory.jsx";
 import BusinessmanReports from "./views/Dashboard/BusinessmanReports.jsx";
 import BusinessmanSettings from "./views/Dashboard/BusinessmanSettings.jsx";
+import TradeProfile from "./views/Dashboard/TradeProfile.jsx";
 import AdminDashboard from "./views/Admin/AdminDashboard.jsx";
 import AdminSettings from "./views/Admin/AdminSettings.jsx";
 import TermsOfService from "./views/Legal/TermsOfService.jsx";
@@ -76,6 +78,14 @@ const App = () => {
           element={
             <ProtectedRoute allowedRole="businessman">
               <BusinessmanLayout><CustomerReviews /></BusinessmanLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/vendedor/comercio"
+          element={
+            <ProtectedRoute allowedRole="businessman">
+              <BusinessmanLayout><TradeProfile /></BusinessmanLayout>
             </ProtectedRoute>
           }
         />

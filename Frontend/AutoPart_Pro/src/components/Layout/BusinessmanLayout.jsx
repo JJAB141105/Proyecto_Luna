@@ -8,6 +8,7 @@ const SIDEBAR_LINKS = [
   { to: "/dashboard/vendedor/reviews", icon: "grade", label: "Reseñas" },
   { to: "/dashboard/vendedor/inventario", icon: "minor_crash", label: "Inventario" },
   { to: "/dashboard/vendedor/reportes", icon: "bar_chart", label: "Reportes" },
+  { to: "/dashboard/vendedor/comercio", icon: "store", label: "Mi Comercio" },
   { to: "/dashboard/vendedor/configuracion", icon: "settings", label: "Configuración" },
 ];
 

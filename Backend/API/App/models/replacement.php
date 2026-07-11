@@ -45,14 +45,16 @@ class Replacement {
     public function searchReplacements(string $query) {
         $searchTerm = "%{$query}%";
 
-        $sql = "SELECT r.id, r.name, r.description,
-                       (SELECT c.image_url FROM catalog c WHERE c.id_replacement = r.id ORDER BY c.id LIMIT 1) AS image_url,
-                       b.name AS brand, COALESCE(c2.price, 0) AS price
-                FROM replacement r
+        $sql = "SELECT c.id, r.name, r.description,
+                       c.image_url, c.price,
+                       b.name AS brand, t.name AS trade_name
+                FROM catalog c
+                INNER JOIN replacement r ON c.id_replacement = r.id
+                INNER JOIN businessman bm ON c.id_businessman = bm.id
+                INNER JOIN trade t ON bm.id_trade = t.id
                 LEFT JOIN brand b ON r.id_brand = b.id
-                LEFT JOIN catalog c2 ON r.id = c2.id_replacement
-                WHERE r.name LIKE ? OR b.name LIKE ?
-                GROUP BY r.id, r.name, r.description, b.name, c2.price
+                WHERE (r.name LIKE ? OR b.name LIKE ?) AND c.stock > 0
+                GROUP BY c.id, r.name, r.description, c.image_url, c.price, b.name, t.name
                 ORDER BY r.name ASC";
 
         $stmt = $this->conn->prepare($sql);
@@ -62,12 +64,13 @@ class Replacement {
     }
 
     public function searchReplacementsFiltered(array $filters): array {
-        $conditions = [];
+        $conditions = ['c.stock > 0'];
         $params = [];
 
         if (!empty($filters['query'])) {
-            $conditions[] = '(r.name LIKE ? OR b.name LIKE ?)';
+            $conditions[] = '(r.name LIKE ? OR b.name LIKE ? OR t.name LIKE ?)';
             $term = '%' . $filters['query'] . '%';
+            $params[] = $term;
             $params[] = $term;
             $params[] = $term;
         }
@@ -82,21 +85,18 @@ class Replacement {
             $params[] = (int) $filters['brand'];
         }
 
-        $where = '';
-        if ($conditions) {
-            $where = 'WHERE ' . implode(' AND ', $conditions);
-        }
+        $where = 'WHERE ' . implode(' AND ', $conditions);
 
         $having = [];
         $havingParams = [];
 
         if (isset($filters['min_price']) && $filters['min_price'] !== '') {
-            $having[] = 'COALESCE(MIN(c.price), 0) >= ?';
+            $having[] = 'c.price >= ?';
             $havingParams[] = (float) $filters['min_price'];
         }
 
         if (isset($filters['max_price']) && $filters['max_price'] !== '') {
-            $having[] = 'COALESCE(MIN(c.price), 0) <= ?';
+            $having[] = 'c.price <= ?';
             $havingParams[] = (float) $filters['max_price'];
         }
 
@@ -111,8 +111,8 @@ class Replacement {
         }
 
         $allowedSort = [
-            'price_asc'  => 'MIN(c.price) ASC',
-            'price_desc' => 'MIN(c.price) DESC',
+            'price_asc'  => 'c.price ASC',
+            'price_desc' => 'c.price DESC',
             'rating_desc' => 'avg_rating DESC',
             'name_asc'   => 'r.name ASC',
         ];
@@ -126,13 +126,15 @@ class Replacement {
         $offset = ($page - 1) * $limit;
 
         $countSql = "SELECT COUNT(*) AS total FROM (
-            SELECT r.id
-            FROM replacement r
+            SELECT c.id
+            FROM catalog c
+            INNER JOIN replacement r ON c.id_replacement = r.id
+            INNER JOIN businessman bm ON c.id_businessman = bm.id
+            INNER JOIN trade t ON bm.id_trade = t.id
             LEFT JOIN brand b ON r.id_brand = b.id
-            LEFT JOIN catalog c ON r.id = c.id_replacement
             LEFT JOIN qualification q ON c.id = q.id_catalog
             {$where}
-            GROUP BY r.id
+            GROUP BY c.id
             {$havingClause}
         ) AS sub";
 
@@ -141,22 +143,26 @@ class Replacement {
         $total = (int) $countStmt->fetchColumn();
 
         $dataSql = "SELECT
-                r.id,
+                c.id,
+                r.id AS replacement_id,
                 r.name,
                 r.description,
-                (SELECT c2.image_url FROM catalog c2 WHERE c2.id_replacement = r.id ORDER BY c2.id LIMIT 1) AS image_url,
+                c.image_url,
+                c.price,
                 b.name AS brand,
                 ft.name AS category,
-                COALESCE(MIN(c.price), 0) AS price,
+                t.name AS trade_name,
                 COALESCE(AVG(q.value), 0) AS avg_rating,
                 COUNT(DISTINCT q.id) AS review_count
-            FROM replacement r
+            FROM catalog c
+            INNER JOIN replacement r ON c.id_replacement = r.id
+            INNER JOIN businessman bm ON c.id_businessman = bm.id
+            INNER JOIN trade t ON bm.id_trade = t.id
             LEFT JOIN brand b ON r.id_brand = b.id
             LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
-            LEFT JOIN catalog c ON r.id = c.id_replacement
             LEFT JOIN qualification q ON c.id = q.id_catalog
             {$where}
-            GROUP BY r.id, r.name, r.description, b.name, ft.name
+            GROUP BY c.id, r.id, r.name, r.description, c.image_url, c.price, b.name, ft.name, t.name
             {$havingClause}
             ORDER BY {$sortSql}
             LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
@@ -176,31 +182,41 @@ class Replacement {
         ];
     }
 
-    public function getReplacementDetail(int $id): ?array {
+    public function getReplacementDetail(int $catalogId): ?array {
         $sql = "SELECT
-                r.id,
+                c.id,
+                r.id AS replacement_id,
                 r.name,
                 r.description,
-                (SELECT c.image_url FROM catalog c WHERE c.id_replacement = r.id ORDER BY c.id LIMIT 1) AS image_url,
+                c.image_url,
+                c.price,
                 b.id AS brand_id,
                 b.name AS brand,
                 ft.id AS category_id,
                 ft.name AS category,
                 cr.name AS criticality,
-                COALESCE(MIN(c2.price), 0) AS price,
+                t.name AS trade_name,
+                t.address AS trade_address,
+                t.phone AS trade_phone,
+                t.description AS trade_description,
+                t.latitude AS trade_latitude,
+                t.longitude AS trade_longitude,
+                c.stock,
                 COALESCE(AVG(q.value), 0) AS avg_rating,
                 COUNT(DISTINCT q.id) AS review_count
-            FROM replacement r
+            FROM catalog c
+            INNER JOIN replacement r ON c.id_replacement = r.id
+            INNER JOIN businessman bm ON c.id_businessman = bm.id
+            INNER JOIN trade t ON bm.id_trade = t.id
             LEFT JOIN brand b ON r.id_brand = b.id
             LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
             LEFT JOIN Criticality cr ON r.id_criticality = cr.id
-            LEFT JOIN catalog c2 ON r.id = c2.id_replacement
-            LEFT JOIN qualification q ON c2.id = q.id_catalog
-            WHERE r.id = ?
-            GROUP BY r.id, r.name, r.description, b.id, b.name, ft.id, ft.name, cr.name";
+            LEFT JOIN qualification q ON c.id = q.id_catalog
+            WHERE c.id = ? AND c.stock > 0
+            GROUP BY c.id, r.id, r.name, r.description, c.image_url, c.price, b.id, b.name, ft.id, ft.name, cr.name, t.name, t.address, t.phone, t.description, t.latitude, t.longitude, c.stock";
 
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute([$id]);
+        $stmt->execute([$catalogId]);
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return $result ?: null;
@@ -247,22 +263,27 @@ class Replacement {
         $limit = max(1, $limit);
 
         $sql = "SELECT
-                r.id,
+                c.id,
+                r.id AS replacement_id,
                 r.name,
                 r.description,
-                (SELECT c.image_url FROM catalog c WHERE c.id_replacement = r.id ORDER BY c.id LIMIT 1) AS image_url,
+                c.image_url,
+                c.price,
                 b.name AS brand,
                 ft.name AS category,
-                COALESCE(MIN(c2.price), 0) AS price,
+                t.name AS trade_name,
                 COALESCE(AVG(q.value), 0) AS avg_rating,
                 COUNT(DISTINCT q.id) AS review_count
-            FROM replacement r
+            FROM catalog c
+            INNER JOIN replacement r ON c.id_replacement = r.id
+            INNER JOIN businessman bm ON c.id_businessman = bm.id
+            INNER JOIN trade t ON bm.id_trade = t.id
             LEFT JOIN brand b ON r.id_brand = b.id
             LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
-            LEFT JOIN catalog c2 ON r.id = c2.id_replacement
-            LEFT JOIN qualification q ON c2.id = q.id_catalog
-            GROUP BY r.id, r.name, r.description, b.name, ft.name
-            ORDER BY avg_rating DESC, price ASC
+            LEFT JOIN qualification q ON c.id = q.id_catalog
+            WHERE c.stock > 0
+            GROUP BY c.id, r.id, r.name, r.description, c.image_url, c.price, b.name, ft.name, t.name
+            ORDER BY avg_rating DESC, c.price ASC
             LIMIT " . (int) $limit;
         $stmt = $this->conn->prepare($sql);
         $stmt->execute();
@@ -271,9 +292,12 @@ class Replacement {
 
     public function getCategoriesWithCount(): array {
         $sql = "SELECT ft.id, ft.name,
-                COUNT(r.id) AS count
+                COUNT(DISTINCT c.id) AS count
             FROM Function_tec ft
-            LEFT JOIN replacement r ON r.id_function_tec = ft.id
+            INNER JOIN replacement r ON r.id_function_tec = ft.id
+            INNER JOIN catalog c ON c.id_replacement = r.id AND c.stock > 0
+            INNER JOIN businessman bm ON c.id_businessman = bm.id
+            INNER JOIN trade t ON bm.id_trade = t.id
             GROUP BY ft.id, ft.name
             ORDER BY ft.name ASC";
 

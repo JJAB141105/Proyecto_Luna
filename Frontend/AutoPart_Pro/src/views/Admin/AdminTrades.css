@@ -179,6 +179,12 @@
   box-shadow: 0 0 0 2px rgba(253, 101, 30, 0.15);
 }
 
+.adt-textarea {
+  min-height: 72px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
 .adt-form-actions {
   display: flex;
   justify-content: flex-end;

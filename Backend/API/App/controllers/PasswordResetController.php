@@ -86,7 +86,6 @@ class PasswordResetController {
             echo json_encode([
                 'status' => 'success',
                 'message' => 'Código enviado correctamente.',
-                'debug_code' => $code,
             ]);
             exit();
         } catch (\Throwable $e) {

@@ -22,6 +22,7 @@ class AdminTradeController {
                 'list' => $this->listTrades(),
                 'detail' => $this->detailTrade(),
                 'detail_product' => $this->detailProduct(),
+                'map' => $this->mapTrades(),
                 default => $this->notFound()
             };
         } elseif ($method === 'POST') {
@@ -38,6 +39,7 @@ class AdminTradeController {
 
     private function listTrades(): void {
         $sql = "SELECT t.id, t.name, t.address, t.id_fiscal,
+                       t.phone, t.description, t.latitude, t.longitude, t.created_at,
                        (SELECT COUNT(*) FROM businessman WHERE id_trade = t.id) AS businessman_count
                 FROM trade t
                 ORDER BY t.name ASC";
@@ -52,7 +54,7 @@ class AdminTradeController {
         if ($id <= 0) $this->error(400, 'ID de comercio requerido');
 
         $tradeStmt = $this->pdo->prepare(
-            "SELECT id, name, address, id_fiscal FROM trade WHERE id = ?"
+            "SELECT id, name, address, id_fiscal, phone, description, latitude, longitude, created_at FROM trade WHERE id = ?"
         );
         $tradeStmt->execute([$id]);
         $trade = $tradeStmt->fetch(PDO::FETCH_ASSOC);
@@ -158,14 +160,32 @@ class AdminTradeController {
         exit();
     }
 
+    private function mapTrades(): void {
+        $sql = "SELECT t.id, t.name, t.address, t.phone, t.latitude, t.longitude
+                FROM trade t
+                WHERE t.latitude IS NOT NULL AND t.longitude IS NOT NULL
+                ORDER BY t.name ASC";
+
+        $rows = $this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+        echo json_encode(['status' => 'success', 'data' => $rows]);
+        exit();
+    }
+
     private function createTrade(array $input): void {
         $name = trim($input['name'] ?? '');
         if ($name === '') $this->error(400, 'El nombre del comercio es obligatorio');
 
-        $this->pdo->prepare("INSERT INTO trade (name, address, id_fiscal) VALUES (?, ?, ?)")->execute([
+        $stmt = $this->pdo->prepare(
+            "INSERT INTO trade (name, address, id_fiscal, phone, description, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?, ?)"
+        );
+        $stmt->execute([
             $name,
             trim($input['address'] ?? ''),
             trim($input['id_fiscal'] ?? ''),
+            trim($input['phone'] ?? ''),
+            trim($input['description'] ?? ''),
+            $input['latitude'] !== null && $input['latitude'] !== '' ? (float) $input['latitude'] : null,
+            $input['longitude'] !== null && $input['longitude'] !== '' ? (float) $input['longitude'] : null,
         ]);
 
         echo json_encode(['status' => 'success', 'message' => 'Comercio creado', 'data' => ['id' => (int) $this->pdo->lastInsertId()]]);
@@ -176,10 +196,17 @@ class AdminTradeController {
         $id = (int) ($input['id'] ?? 0);
         if ($id <= 0) $this->error(400, 'ID requerido');
 
-        $this->pdo->prepare("UPDATE trade SET name = ?, address = ?, id_fiscal = ? WHERE id = ?")->execute([
+        $stmt = $this->pdo->prepare(
+            "UPDATE trade SET name = ?, address = ?, id_fiscal = ?, phone = ?, description = ?, latitude = ?, longitude = ? WHERE id = ?"
+        );
+        $stmt->execute([
             trim($input['name'] ?? ''),
             trim($input['address'] ?? ''),
             trim($input['id_fiscal'] ?? ''),
+            trim($input['phone'] ?? ''),
+            trim($input['description'] ?? ''),
+            $input['latitude'] !== null && $input['latitude'] !== '' ? (float) $input['latitude'] : null,
+            $input['longitude'] !== null && $input['longitude'] !== '' ? (float) $input['longitude'] : null,
             $id,
         ]);
 

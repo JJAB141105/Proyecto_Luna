@@ -21,15 +21,17 @@ class HomeController {
         $products = array_map(function ($item) {
             $name = $item['name'];
             return [
-                'id'          => (int) $item['id'],
-                'name'        => $name,
-                'description' => $item['description'] ?? 'Sin descripción',
-                'brand'       => $item['brand'] ?? 'Genérico',
-                'category'    => $item['category'] ?? null,
-                'price'       => round((float) $item['price'], 2),
-                'image_url'   => $item['image_url'] ?? null,
-                'rating'      => round((float) $item['avg_rating'], 1),
-                'reviews'     => (int) $item['review_count'],
+                'id'            => (int) $item['id'],
+                'replacement_id'=> (int) ($item['replacement_id'] ?? $item['id']),
+                'name'          => $name,
+                'description'   => $item['description'] ?? 'Sin descripción',
+                'brand'         => $item['brand'] ?? 'Genérico',
+                'category'      => $item['category'] ?? null,
+                'price'         => round((float) $item['price'], 2),
+                'image_url'     => $item['image_url'] ?? null,
+                'trade_name'    => $item['trade_name'] ?? null,
+                'rating'        => round((float) $item['avg_rating'], 1),
+                'reviews'       => (int) $item['review_count'],
             ];
         }, $topProducts);
 

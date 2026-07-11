@@ -1,10 +1,20 @@
 import { useState, useEffect } from "react";
+import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { get } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import StarRating from "../../components/StarRating/StarRating";
 import AdminProductDetail from "./AdminProductDetail";
 import "./AdminTradeDetail.css";
+
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png",
+  iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
+  shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
+});
 
 const AdminTradeDetail = ({ tradeId, onBack }) => {
   const [data, setData] = useState(null);
@@ -61,7 +71,55 @@ const AdminTradeDetail = ({ tradeId, onBack }) => {
             <span className="adtd-info-label">Dirección</span>
             <span className="adtd-info-value">{trade.address || "—"}</span>
           </div>
+          <div className="adtd-info-row">
+            <span className="adtd-info-label">Teléfono</span>
+            <span className="adtd-info-value">{trade.phone || "—"}</span>
+          </div>
+          <div className="adtd-info-row">
+            <span className="adtd-info-label">Descripción</span>
+            <span className="adtd-info-value">{trade.description || "—"}</span>
+          </div>
+          <div className="adtd-info-row">
+            <span className="adtd-info-label">Fecha de Registro</span>
+            <span className="adtd-info-value">
+              {trade.created_at
+                ? new Date(trade.created_at).toLocaleDateString("es-ES", {
+                    year: "numeric", month: "long", day: "numeric",
+                    hour: "2-digit", minute: "2-digit",
+                  })
+                : "—"}
+            </span>
+          </div>
         </div>
+        {trade.latitude && trade.longitude && (
+          <div className="adtd-map-wrap">
+            <div className="adtd-map-container">
+              <MapContainer
+                center={[parseFloat(trade.latitude), parseFloat(trade.longitude)]}
+                zoom={15}
+                className="adtd-map"
+                scrollWheelZoom={false}
+                touchZoom={false}
+                doubleClickZoom={false}
+                zoomControl={false}
+              >
+                <TileLayer
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                />
+                <Marker position={[parseFloat(trade.latitude), parseFloat(trade.longitude)]}>
+                  <Popup>
+                    <div className="adtd-map-popup">
+                      <strong>{trade.name}</strong>
+                      {trade.address && <span>{trade.address}</span>}
+                      {trade.phone && <span>Tel: {trade.phone}</span>}
+                    </div>
+                  </Popup>
+                </Marker>
+              </MapContainer>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="adtd-section">

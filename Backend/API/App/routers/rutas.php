@@ -171,6 +171,16 @@ switch (true) {
         (new AdminCompatibilityController($pdo))->handle();
         break;
 
+    case $action === 'trades_map' && $requestMethod === 'GET':
+        $stmt = $pdo->query(
+            "SELECT t.id, t.name, t.address, t.phone, t.latitude, t.longitude
+             FROM trade t
+             WHERE t.latitude IS NOT NULL AND t.longitude IS NOT NULL
+             ORDER BY t.name ASC"
+        );
+        echo json_encode(['status' => 'success', 'data' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
+        break;
+
     case $action === 'upgrade_to_seller' && $requestMethod === 'POST':
         (new UpgradeToSellerController($pdo))->upgrade();
         break;

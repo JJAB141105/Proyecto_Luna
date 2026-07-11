@@ -5,7 +5,7 @@ import ErrorState from "../../components/ErrorState/ErrorState";
 import Pagination from "../../components/Pagination/Pagination";
 import "./AdminTrades.css";
 
-const INIT_FORM = { name: "", address: "", id_fiscal: "" };
+const INIT_FORM = { name: "", address: "", id_fiscal: "", phone: "", description: "" };
 const PAGE_SIZE = 10;
 
 const AdminTrades = ({ onViewDetail }) => {
@@ -48,6 +48,8 @@ const AdminTrades = ({ onViewDetail }) => {
       name: trade.name || "",
       address: trade.address || "",
       id_fiscal: trade.id_fiscal || "",
+      phone: trade.phone || "",
+      description: trade.description || "",
     });
     setShowForm(true);
     setMsg(null);
@@ -136,6 +138,16 @@ const AdminTrades = ({ onViewDetail }) => {
                 <input className="adt-input" value={form.id_fiscal} onChange={(e) => setForm({ ...form, id_fiscal: e.target.value })} />
                 <span className="adt-hint">Registro de Información Fiscal único (ej: J-12345678-0).</span>
               </div>
+              <div className="adt-field">
+                <label className="adt-label">Teléfono</label>
+                <input className="adt-input" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                <span className="adt-hint">Teléfono de contacto del comercio.</span>
+              </div>
+              <div className="adt-field">
+                <label className="adt-label">Descripción</label>
+                <textarea className="adt-input adt-textarea" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} />
+                <span className="adt-hint">Descripción del comercio (horarios, servicios, etc.).</span>
+              </div>
               <div className="adt-form-actions">
                 <button type="button" className="adt-btn adt-btn-secondary" onClick={() => setShowForm(false)}>Cancelar</button>
                 <button type="submit" className="adt-btn adt-btn-primary" disabled={saving}>
@@ -153,6 +165,7 @@ const AdminTrades = ({ onViewDetail }) => {
             <tr>
               <th>Nombre</th>
               <th>Dirección</th>
+              <th>Teléfono</th>
               <th>RIF</th>
               <th>Vendedores</th>
               <th>Acciones</th>
@@ -163,6 +176,7 @@ const AdminTrades = ({ onViewDetail }) => {
               <tr key={t.id}>
                 <td className="adt-cell-name">{t.name}</td>
                 <td>{t.address || "—"}</td>
+                <td>{t.phone || "—"}</td>
                 <td>{t.id_fiscal || "—"}</td>
                 <td>{t.businessman_count || 0}</td>
                 <td>

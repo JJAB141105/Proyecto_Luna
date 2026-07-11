@@ -1,11 +1,21 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { get, post } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
 import StarRating from "../../components/StarRating/StarRating";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import "./ProductDetail.css";
+
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png",
+  iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
+  shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
+});
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -521,6 +531,41 @@ const ProductDetail = () => {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+      )}
+
+      {product.trade_latitude && product.trade_longitude && (
+        <section className="pd-section">
+          <h2 className="pd-section-title">
+            <span className="material-symbols-outlined">location_on</span>
+            Ubicación y Contacto del Vendedor
+          </h2>
+          <div className="pd-map-container">
+            <MapContainer
+              center={[product.trade_latitude, product.trade_longitude]}
+              zoom={15}
+              className="pd-map"
+              dragging={false}
+              scrollWheelZoom={false}
+              touchZoom={false}
+              doubleClickZoom={false}
+              zoomControl={false}
+            >
+              <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              />
+              <Marker position={[product.trade_latitude, product.trade_longitude]}>
+                <Popup>
+                  <div className="pd-map-popup">
+                    <strong>{product.trade_name}</strong>
+                    {product.trade_phone && <span>Tel: {product.trade_phone}</span>}
+                    {product.trade_address && <span>{product.trade_address}</span>}
+                  </div>
+                </Popup>
+              </Marker>
+            </MapContainer>
           </div>
         </section>
       )}
