@@ -98,10 +98,6 @@ const AdminTradeDetail = ({ tradeId, onBack }) => {
                 center={[parseFloat(trade.latitude), parseFloat(trade.longitude)]}
                 zoom={15}
                 className="adtd-map"
-                scrollWheelZoom={false}
-                touchZoom={false}
-                doubleClickZoom={false}
-                zoomControl={false}
               >
                 <TileLayer
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

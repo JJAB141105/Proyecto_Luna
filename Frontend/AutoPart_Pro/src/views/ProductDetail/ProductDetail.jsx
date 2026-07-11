@@ -3,6 +3,8 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import "leaflet-routing-machine/dist/leaflet-routing-machine.css";
+import RoutingEngine from "../../components/RoutingEngine/RoutingEngine";
 import { get, post } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
@@ -46,6 +48,29 @@ const ProductDetail = () => {
   const [editingCommentText, setEditingCommentText] = useState("");
   const [editingSubmitting, setEditingSubmitting] = useState(false);
   const [openMenuId, setOpenMenuId] = useState(null);
+
+  const [userCoords, setUserCoords] = useState({ lat: null, lng: null });
+  const [geoError, setGeoError] = useState(null);
+  const [geoLoading, setGeoLoading] = useState(true);
+
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      setGeoError("Tu navegador no soporta geolocalización.");
+      setGeoLoading(false);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setGeoLoading(false);
+      },
+      () => {
+        setGeoError("No pudimos obtener tu ubicación. La ruta no estará disponible.");
+        setGeoLoading(false);
+      },
+      { timeout: 8000, enableHighAccuracy: true },
+    );
+  }, []);
 
   const fetchDetail = async () => {
     setLoading(true);
@@ -546,11 +571,6 @@ const ProductDetail = () => {
               center={[product.trade_latitude, product.trade_longitude]}
               zoom={15}
               className="pd-map"
-              dragging={false}
-              scrollWheelZoom={false}
-              touchZoom={false}
-              doubleClickZoom={false}
-              zoomControl={false}
             >
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -565,7 +585,33 @@ const ProductDetail = () => {
                   </div>
                 </Popup>
               </Marker>
+              {userCoords.lat !== null && !geoLoading && (
+                <RoutingEngine
+                  userLat={userCoords.lat}
+                  userLng={userCoords.lng}
+                  tradeLat={product.trade_latitude}
+                  tradeLng={product.trade_longitude}
+                />
+              )}
             </MapContainer>
+            {geoLoading && (
+              <div className="pd-geo-notice pd-geo-notice--loading">
+                <span className="material-symbols-outlined">my_location</span>
+                Obteniendo tu ubicación...
+              </div>
+            )}
+            {geoError && !geoLoading && (
+              <div className="pd-geo-notice pd-geo-notice--error">
+                <span className="material-symbols-outlined">location_off</span>
+                {geoError}
+              </div>
+            )}
+            {userCoords.lat !== null && (
+              <p className="pd-geo-route-hint">
+                <span className="material-symbols-outlined">directions</span>
+                La línea naranja muestra la ruta desde tu ubicación hasta el comercio.
+              </p>
+            )}
           </div>
         </section>
       )}
