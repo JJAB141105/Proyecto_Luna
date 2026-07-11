@@ -164,7 +164,7 @@ const Sidebar = ({ filters, onFilterChange, availableCategories, availableBrands
                   }
                 />
                 <div className="stars"><StarRating rating={star} size={14} /></div>
-                <span className="label-suffix">& Up</span>
+                <span className="label-suffix">o más</span>
               </label>
             ))}
           </div>

@@ -92,7 +92,7 @@ const ProductDetail = () => {
     setRatingSuccess(false);
     try {
       await post("add_rating", {
-        id_replacement: Number(id),
+        id_replacement: Number(product?.replacement_id || id),
         rating: value,
       });
       setRatingSuccess(true);
@@ -117,7 +117,7 @@ const ProductDetail = () => {
     setCommentSuccess(false);
     try {
       await post("add_comment", {
-        id_replacement: Number(id),
+        id_replacement: Number(product?.replacement_id || id),
         message: commentText.trim(),
       });
       setCommentSuccess(true);
@@ -228,9 +228,22 @@ const ProductDetail = () => {
           </div>
 
           <div className="pd-price-block">
-            <span className="pd-price-label">Precio referencial:</span>
+            <span className="pd-price-label">Precio:</span>
             <span className="pd-price">${product.price.toFixed(2)}</span>
           </div>
+
+          {product.trade_name && (
+            <div className="pd-trade-block">
+              <span className="material-symbols-outlined pd-trade-icon">store</span>
+              <div className="pd-trade-info">
+                <span className="pd-trade-label">Vendido por:</span>
+                <span className="pd-trade-name">{product.trade_name}</span>
+                {product.trade_address && (
+                  <span className="pd-trade-address">{product.trade_address}</span>
+                )}
+              </div>
+            </div>
+          )}
 
           <p className="pd-description">{product.description}</p>
         </div>
