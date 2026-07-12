@@ -8,6 +8,149 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+.navbar-search-wrap {
+  position: relative;
+  flex: 1;
+  max-width: 480px;
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .navbar-search-wrap {
+    display: block;
+  }
+}
+
+/* ===== History Dropdown ===== */
+.nh-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e4e7;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+  z-index: 10;
+  overflow: hidden;
+}
+
+.nh-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #76777d;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.nh-header-icon {
+  font-size: 16px !important;
+  color: #fd651e;
+}
+
+.nh-loading {
+  padding: 20px 14px;
+  text-align: center;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.nh-empty {
+  padding: 20px 14px;
+  text-align: center;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.nh-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nh-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background 120ms;
+}
+
+.nh-item:hover {
+  background: #f8f9ff;
+}
+
+.nh-item-icon {
+  font-size: 18px !important;
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+.nh-item-text {
+  flex: 1;
+  font-size: 14px;
+  color: #0b1c30;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nh-item-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #c6c6cd;
+  transition: background 120ms, color 120ms;
+  flex-shrink: 0;
+}
+
+.nh-item-delete:hover {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.nh-item-delete .material-symbols-outlined {
+  font-size: 16px !important;
+}
+
+.nh-clear-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-top: 1px solid #e5e4e7;
+  background: #f8f9ff;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: "Inter", sans-serif;
+  color: #45464d;
+  cursor: pointer;
+  transition: background 120ms, color 120ms;
+}
+
+.nh-clear-btn:hover {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.nh-clear-icon {
+  font-size: 18px !important;
+}
+
 .navbar-inner {
   max-width: 1200px;
   margin: 0 auto;

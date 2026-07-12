@@ -194,4 +194,8 @@ export async function postFormData(endpoint, formData, params = {}) {
   throw new Error(data?.message || 'Error desconocido del servidor')
 }
 
+export function del(endpoint, params = {}) {
+  return request('DELETE', { url: endpoint, ...params })
+}
+
 export { saveLoginData, clearTokens, getRefreshToken, attemptRefresh }

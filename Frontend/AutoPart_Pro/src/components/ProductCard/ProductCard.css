@@ -28,6 +28,7 @@
   justify-content: center;
   padding: 16px;
   background: #ffffff;
+  overflow: hidden;
 }
 
 .product-card-image {

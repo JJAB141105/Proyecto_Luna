@@ -146,7 +146,7 @@ const Home = () => {
             <h2 className="home-section-title">Los Mejor Valorados</h2>
             <button
               className="home-deals-view-all"
-              onClick={() => navigate("/search?query=repuestos&sort=rating_desc")}
+              onClick={() => navigate("/search?query=&sort=rating_desc")}
             >
               Ver Todos
             </button>

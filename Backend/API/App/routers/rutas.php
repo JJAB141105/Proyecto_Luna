@@ -26,6 +26,7 @@ require_once __DIR__ . '/../controllers/Admin/AdminCompatibilityController.php';
 require_once __DIR__ . '/../controllers/UpgradeToSellerController.php';
 require_once __DIR__ . '/../controllers/RefreshController.php';
 require_once __DIR__ . '/../controllers/PasswordResetController.php';
+require_once __DIR__ . '/../controllers/Buyer/searchHistoryController.php';
 
 use App\Helpers\Auth;
 
@@ -54,6 +55,7 @@ use App\Controllers\AdminCompatibilityController;
 use App\Controllers\UpgradeToSellerController;
 use App\Controllers\RefreshController;
 use App\Controllers\PasswordResetController;
+use App\Controllers\SearchHistoryController;
 
 $requestMethod = $_SERVER['REQUEST_METHOD'];
 $route = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -187,6 +189,14 @@ switch (true) {
 
     case $action === 'refresh' && $requestMethod === 'POST':
         (new RefreshController($pdo))->refresh();
+        break;
+
+    case $action === 'search_history':
+        (new SearchHistoryController($pdo))->handle();
+        break;
+
+    case $action === 'search_history_clear' && $requestMethod === 'DELETE':
+        (new SearchHistoryController($pdo))->clear();
         break;
 
     case $action === 'recommend' && $requestMethod === 'GET':
