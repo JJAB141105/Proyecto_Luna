@@ -12,6 +12,8 @@ import SearchResults from "./views/SearchResults/SearchResults.jsx";
 import ProductDetail from "./views/ProductDetail/ProductDetail.jsx";
 import Home from "./views/Home/Home.jsx";
 import BuyerSettings from "./views/Settings/BuyerSettings.jsx";
+import MyVehicles from "./views/Settings/MyVehicles.jsx";
+import BecomeSeller from "./views/Settings/BecomeSeller.jsx";
 import BusinessmanDashboard from "./views/Dashboard/BusinessmanDashboard.jsx";
 import CustomerReviews from "./views/Dashboard/CustomerReviews.jsx";
 import Inventory from "./views/Dashboard/Inventory.jsx";
@@ -54,6 +56,22 @@ const App = () => {
           element={
             <ProtectedRoute allowedRole="buyer">
               <BuyerLayout><BuyerSettings /></BuyerLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/ajustes/comprador/vehiculos"
+          element={
+            <ProtectedRoute allowedRole="buyer">
+              <BuyerLayout><MyVehicles /></BuyerLayout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/ajustes/comprador/ascender"
+          element={
+            <ProtectedRoute allowedRole="buyer">
+              <BuyerLayout><BecomeSeller /></BuyerLayout>
             </ProtectedRoute>
           }
         />

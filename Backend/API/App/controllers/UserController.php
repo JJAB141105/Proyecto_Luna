@@ -11,6 +11,65 @@ class UserController {
         $this->pdo = $pdo;
     }
 
+    public function deleteAccount(): void {
+        $session = Auth::requireAuth();
+        $userId = (int) $session['user_id'];
+        $userType = $session['user_type'];
+
+        $data = json_decode(file_get_contents("php://input"), true);
+        $password = $data['password'] ?? '';
+
+        if (empty($password)) {
+            echo json_encode(['status' => 'error', 'message' => 'Contraseña requerida']);
+            exit();
+        }
+
+        $buyerId = null;
+        if ($userType === 'buyer') {
+            $buyerId = $userId;
+        } elseif ($userType === 'businessman') {
+            $stmt = $this->pdo->prepare("SELECT id_buyer FROM businessman WHERE id = ?");
+            $stmt->execute([$userId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            $buyerId = $row['id_buyer'] ?? null;
+        } elseif ($userType === 'admin') {
+            $stmt = $this->pdo->prepare("SELECT id_buyer FROM admin WHERE id = ?");
+            $stmt->execute([$userId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            $buyerId = $row['id_buyer'] ?? null;
+        }
+
+        if (!$buyerId) {
+            echo json_encode(['status' => 'error', 'message' => 'Usuario no encontrado']);
+            exit();
+        }
+
+        $stmt = $this->pdo->prepare("SELECT password FROM buyer WHERE id = ?");
+        $stmt->execute([$buyerId]);
+        $buyer = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$buyer || !password_verify($password, $buyer['password'])) {
+            echo json_encode(['status' => 'error', 'message' => 'Contraseña incorrecta']);
+            exit();
+        }
+
+        $this->pdo->prepare("DELETE FROM sessions WHERE user_id = ?")->execute([$buyerId]);
+        $this->pdo->prepare("DELETE FROM refresh_tokens WHERE user_id = ?")->execute([$buyerId]);
+
+        if ($userType === 'businessman') {
+            $this->pdo->prepare("DELETE FROM sessions WHERE user_id = ? AND user_type = 'businessman'")->execute([$userId]);
+            $this->pdo->prepare("DELETE FROM refresh_tokens WHERE user_id = ? AND user_type = 'businessman'")->execute([$userId]);
+        } elseif ($userType === 'admin') {
+            $this->pdo->prepare("DELETE FROM sessions WHERE user_id = ? AND user_type = 'admin'")->execute([$userId]);
+            $this->pdo->prepare("DELETE FROM refresh_tokens WHERE user_id = ? AND user_type = 'admin'")->execute([$userId]);
+        }
+
+        $stmt = $this->pdo->prepare("DELETE FROM buyer WHERE id = ?");
+        $stmt->execute([$buyerId]);
+
+        echo json_encode(['status' => 'success', 'message' => 'Cuenta eliminada correctamente']);
+    }
+
     public function login(): void {
         $data = json_decode(file_get_contents("php://input"), true);
 

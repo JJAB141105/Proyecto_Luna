@@ -1,8 +1,21 @@
 import { Link, useLocation } from "react-router-dom";
 import "./BuyerLayout.css";
 
+const SIDEBAR_LINKS = [
+  { to: "/ajustes/comprador", icon: "settings", label: "Configuración" },
+  { to: "/ajustes/comprador/vehiculos", icon: "directions_car", label: "Mis Vehículos" },
+  { to: "/ajustes/comprador/ascender", icon: "storefront", label: "Ser Vendedor" },
+];
+
+const TITLES = {
+  "/ajustes/comprador": "Configuración",
+  "/ajustes/comprador/vehiculos": "Mis Vehículos",
+  "/ajustes/comprador/ascender": "Convertirse en Vendedor",
+};
+
 const BuyerLayout = ({ children }) => {
   const { pathname } = useLocation();
+  const title = TITLES[pathname] || "Configuración";
 
   return (
     <div className="ad-layout">
@@ -19,20 +32,23 @@ const BuyerLayout = ({ children }) => {
         </div>
 
         <nav className="ad-sidebar-nav">
-          <Link
-            to="/ajustes/comprador"
-            className={`ad-sidebar-link ${pathname === "/ajustes/comprador" ? "active" : ""}`}
-          >
-            <span className="material-symbols-outlined">settings</span>
-            Configuración
-          </Link>
+          {SIDEBAR_LINKS.map((link) => (
+            <Link
+              key={link.label}
+              to={link.to}
+              className={`ad-sidebar-link ${pathname === link.to ? "active" : ""}`}
+            >
+              <span className="material-symbols-outlined">{link.icon}</span>
+              {link.label}
+            </Link>
+          ))}
         </nav>
       </aside>
 
       <div className="ad-main">
         <header className="ad-topbar">
           <div className="ad-topbar-left">
-            <h2 className="ad-topbar-title">Configuración</h2>
+            <h2 className="ad-topbar-title">{title}</h2>
           </div>
           <div className="ad-actions">
             <Link to="/search?query=" className="ad-action-btn">

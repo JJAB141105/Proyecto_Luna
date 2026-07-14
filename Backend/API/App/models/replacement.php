@@ -290,6 +290,50 @@ class Replacement {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function getAllCatalogWithRatings(): array {
+        $sql = "SELECT
+                c.id,
+                r.id AS replacement_id,
+                r.name,
+                r.description,
+                c.image_url,
+                c.price,
+                b.id AS brand_id,
+                b.name AS brand,
+                ft.id AS category_id,
+                ft.name AS category,
+                t.id AS trade_id,
+                t.name AS trade_name,
+                c.stock,
+                COALESCE(AVG(q.value), 0) AS avg_rating,
+                COUNT(DISTINCT q.id) AS review_count
+            FROM catalog c
+            INNER JOIN replacement r ON c.id_replacement = r.id
+            INNER JOIN businessman bm ON c.id_businessman = bm.id
+            INNER JOIN trade t ON bm.id_trade = t.id
+            LEFT JOIN brand b ON r.id_brand = b.id
+            LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
+            LEFT JOIN qualification q ON c.id = q.id_catalog
+            WHERE c.stock > 0
+            GROUP BY c.id, r.id, r.name, r.description, c.image_url, c.price,
+                     b.id, b.name, ft.id, ft.name, t.id, t.name, c.stock
+            ORDER BY c.id ASC";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function getAllCompatibilityMappings(): array {
+        $sql = "SELECT comp.id_replacement, comp.id_model, m.id_brand,
+                       comp.start_year, comp.end_year
+                FROM compatibility comp
+                JOIN model m ON comp.id_model = m.id";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function getCategoriesWithCount(): array {
         $sql = "SELECT ft.id, ft.name,
                 COUNT(DISTINCT c.id) AS count

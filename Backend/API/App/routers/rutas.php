@@ -83,6 +83,10 @@ switch (true) {
         (new RegisterController($pdo))->register();
         break;
 
+    case $action === 'delete_account' && $requestMethod === 'POST':
+        (new UserController($pdo))->deleteAccount();
+        break;
+
     case ($action === 'home' || $route === '/home') && $requestMethod === 'GET':
         (new HomeController($pdo))->home();
         break;

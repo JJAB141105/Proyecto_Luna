@@ -114,6 +114,24 @@
   font-size: 20px;
 }
 
+.ds-sidebar-section {
+  padding: 8px 8px 12px;
+  border-top: 1px solid #e5eeff;
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ds-sidebar-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #76777d;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 8px 14px 4px;
+}
+
 .ds-sidebar-footer {
   padding: 16px 20px 0;
   border-top: 1px solid var(--color-border);

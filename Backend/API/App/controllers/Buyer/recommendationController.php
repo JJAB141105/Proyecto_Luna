@@ -10,22 +10,37 @@ require_once __DIR__ . '/../../models/replacement.php';
 class RecommendationController {
     private PDO $pdo;
 
+    private const MIN_VOTES_THRESHOLD = 3;
+
+    private const BOOST_VEHICLE_COMPATIBLE = 1.5;
+    private const BOOST_PREFERRED_CATEGORY = 1.0;
+    private const BOOST_LEVENSHTEIN_MATCH  = 0.5;
+    private const BOOST_SEARCH_TERM_MATCH  = 0.3;
+
+    private const TOP_N_RESULTS = 20;
+
     public function __construct(PDO $pdo) {
         $this->pdo = $pdo;
     }
 
+    // ──────────────────────────────────────────────
+    //  PUBLIC ENDPOINTS
+    // ──────────────────────────────────────────────
+
     public function recommend(): void {
         $session = Auth::verifyToken(Auth::getTokenFromRequest());
         $buyerId = null;
+        $buyerRawId = null;
 
         if ($session && $session['user_type'] === 'buyer') {
             $buyerId = (int) $session['user_id'];
+            $buyerRawId = $this->resolveRawBuyerId($buyerId);
         }
 
-        if ($buyerId) {
-            $data = $this->getPersonalized($buyerId);
+        if ($buyerId && $buyerRawId) {
+            $data = $this->hybridRecommend($buyerId, $buyerRawId);
         } else {
-            $data = $this->getTopRated();
+            $data = $this->bayesianTopRated();
         }
 
         $featuredCategories = $this->getFeaturedCategories();
@@ -57,59 +72,57 @@ class RecommendationController {
         exit();
     }
 
-    private function getPersonalized(int $buyerId): array {
-        $modelIds = $this->getBuyerVehicleModels($buyerId);
-        $preferredCategories = $this->getPreferredCategories($buyerId);
+    // ──────────────────────────────────────────────
+    //  PART 1: BAYESIAN AVERAGE (WR)
+    // ──────────────────────────────────────────────
 
-        $results = [];
-
-        if (!empty($modelIds)) {
-            $results = $this->getRecommendationsByModels($modelIds, $buyerId, 10);
-        }
-
-        if (!empty($preferredCategories) && count($results) < 10) {
-            $existingIds = array_column($results, 'id');
-            $catResults = $this->getRecommendationsByCategories($preferredCategories, $buyerId, $existingIds, 10 - count($results));
-            $results = array_merge($results, $catResults);
-        }
-
-        if (count($results) < 10) {
-            $existingIds = array_column($results, 'id');
-            $topFillers = $this->getTopRated(10 - count($results), $existingIds);
-            $results = array_merge($results, $topFillers);
-        }
-
-        return $results;
+    private function bayesianAverage(float $productAvg, int $voteCount, float $globalAvg, int $minVotes): float {
+        $num = ($voteCount / ($voteCount + $minVotes)) * $productAvg;
+        $den = ($minVotes / ($voteCount + $minVotes)) * $globalAvg;
+        return $num + $den;
     }
 
-    private function getTopRated(int $limit = 12, array $excludeIds = []): array {
+    private function bayesianTopRated(int $limit = self::TOP_N_RESULTS): array {
         $model = new Replacement($this->pdo);
-        $top = $model->getTopReplacements(50);
+        $candidates = $model->getAllCatalogWithRatings();
 
-        $excludeIds = array_map('intval', $excludeIds);
-        $filtered = array_filter($top, function ($item) use ($excludeIds) {
-            return !in_array((int) $item['id'], $excludeIds, true);
+        if (empty($candidates)) return [];
+
+        $globalAvg = $this->computeGlobalAverage($candidates);
+
+        foreach ($candidates as &$item) {
+            $v = (int) $item['review_count'];
+            $R = (float) $item['avg_rating'];
+            $item['bayesian_score'] = $this->bayesianAverage($R, $v, $globalAvg, self::MIN_VOTES_THRESHOLD);
+            $item['final_score'] = $item['bayesian_score'];
+        }
+        unset($item);
+
+        usort($candidates, function ($a, $b) {
+            return $b['final_score'] <=> $a['final_score'];
         });
 
-        $filtered = array_slice($filtered, 0, $limit);
-
-        return $this->formatProducts($filtered);
+        $top = array_slice($candidates, 0, $limit);
+        return $this->formatProducts($top);
     }
 
-    private function getFeaturedCategories(): array {
-        $model = new Replacement($this->pdo);
-        return $model->getCategoriesWithCount();
-    }
+    // ──────────────────────────────────────────────
+    //  PART 2: CONTENT-BASED FILTERING
+    // ──────────────────────────────────────────────
 
-    private function getBuyerVehicleModels(int $buyerId): array {
+    private function buildUserProfile(int $buyerId, int $buyerRawId): array {
         $stmt = $this->pdo->prepare(
-            "SELECT DISTINCT id_model FROM vehicle WHERE id_buyer = ?"
+            "SELECT DISTINCT v.id_model, m.id_brand
+             FROM vehicle v
+             JOIN model m ON v.id_model = m.id
+             WHERE v.id_buyer = ?"
         );
-        $stmt->execute([$buyerId]);
-        return $stmt->fetchAll(PDO::FETCH_COLUMN);
-    }
+        $stmt->execute([$buyerRawId]);
+        $vehicles = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    private function getPreferredCategories(int $buyerId): array {
+        $vehicleModelIds = array_map('intval', array_column($vehicles, 'id_model'));
+        $vehicleBrandIds = array_map('intval', array_unique(array_column($vehicles, 'id_brand')));
+
         $stmt = $this->pdo->prepare(
             "SELECT r.id_function_tec
              FROM qualification q
@@ -120,93 +133,171 @@ class RecommendationController {
              HAVING AVG(q.value) >= 4
              ORDER BY AVG(q.value) DESC"
         );
-        $stmt->execute([$buyerId]);
-        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+        $stmt->execute([$buyerRawId]);
+        $preferredCategories = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+
+        $stmt = $this->pdo->prepare(
+            "SELECT DISTINCT search_query FROM search_history WHERE id_buyer = ? ORDER BY created_at DESC LIMIT 10"
+        );
+        $stmt->execute([$buyerRawId]);
+        $searchTerms = array_column($stmt->fetchAll(PDO::FETCH_ASSOC), 'search_query');
+
+        return [
+            'vehicle_model_ids'   => $vehicleModelIds,
+            'vehicle_brand_ids'   => $vehicleBrandIds,
+            'preferred_categories'=> $preferredCategories,
+            'search_terms'        => $searchTerms,
+        ];
     }
 
-    private function getRecommendationsByModels(array $modelIds, int $buyerId, int $limit): array {
-        $placeholders = implode(',', array_fill(0, count($modelIds), '?'));
-        $sql = "SELECT
-                c.id,
-                r.id AS replacement_id,
-                r.name,
-                r.description,
-                c.image_url,
-                c.price,
-                b.name AS brand,
-                ft.name AS category,
-                t.name AS trade_name,
-                COALESCE(AVG(q.value), 0) AS avg_rating,
-                COUNT(DISTINCT q.id) AS review_count
-            FROM catalog c
-            INNER JOIN replacement r ON c.id_replacement = r.id
-            INNER JOIN compatibility comp ON r.id = comp.id_replacement
-            INNER JOIN businessman bm ON c.id_businessman = bm.id
-            INNER JOIN trade t ON bm.id_trade = t.id
-            LEFT JOIN brand b ON r.id_brand = b.id
-            LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
-            LEFT JOIN qualification q ON c.id = q.id_catalog
-            WHERE comp.id_model IN ({$placeholders}) AND c.stock > 0
-            GROUP BY c.id, r.id, r.name, r.description, c.image_url, c.price, b.name, ft.name, t.name
-            ORDER BY avg_rating DESC, c.price ASC
-            LIMIT " . (int) $limit;
+    private function computeAffinity(int $replacementId, int $categoryId, int $brandId, string $productName, string $productDescription, array $profile, array $compatibilityMap, array $categoryCompatCache): float {
+        $score = 0.0;
 
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($modelIds);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $compatModelIds = $compatibilityMap[$replacementId] ?? [];
 
-        return $this->formatProducts($rows);
-    }
-
-    private function getRecommendationsByCategories(array $categoryIds, int $buyerId, array $excludeIds, int $limit): array {
-        if (empty($categoryIds) || $limit <= 0) return [];
-
-        $placeholders = implode(',', array_fill(0, count($categoryIds), '?'));
-        $excludePlaceholders = !empty($excludeIds)
-            ? 'AND c.id NOT IN (' . implode(',', array_fill(0, count($excludeIds), '?')) . ')'
-            : '';
-
-        $params = $categoryIds;
-        if (!empty($excludeIds)) {
-            $params = array_merge($params, array_map('intval', $excludeIds));
+        $matchedModels = array_intersect($compatModelIds, $profile['vehicle_model_ids']);
+        if (!empty($matchedModels)) {
+            $score += self::BOOST_VEHICLE_COMPATIBLE;
         }
 
-        $sql = "SELECT
-                c.id,
-                r.id AS replacement_id,
-                r.name,
-                r.description,
-                c.image_url,
-                c.price,
-                b.name AS brand,
-                ft.name AS category,
-                t.name AS trade_name,
-                COALESCE(AVG(q.value), 0) AS avg_rating,
-                COUNT(DISTINCT q.id) AS review_count
-            FROM catalog c
-            INNER JOIN replacement r ON c.id_replacement = r.id
-            INNER JOIN businessman bm ON c.id_businessman = bm.id
-            INNER JOIN trade t ON bm.id_trade = t.id
-            LEFT JOIN brand b ON r.id_brand = b.id
-            LEFT JOIN Function_tec ft ON r.id_function_tec = ft.id
-            LEFT JOIN qualification q ON c.id = q.id_catalog
-            WHERE r.id_function_tec IN ({$placeholders}) AND c.stock > 0 {$excludePlaceholders}
-            GROUP BY c.id, r.id, r.name, r.description, c.image_url, c.price, b.name, ft.name, t.name
-            ORDER BY avg_rating DESC, c.price ASC
-            LIMIT " . (int) $limit;
+        $productBrandId = $brandId;
+        if ($productBrandId && in_array($productBrandId, $profile['vehicle_brand_ids'], true)) {
+            $score += self::BOOST_VEHICLE_COMPATIBLE * 0.5;
+        }
 
-        $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($params);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        if ($categoryId && in_array($categoryId, $profile['preferred_categories'], true)) {
+            $score += self::BOOST_PREFERRED_CATEGORY;
+        }
 
-        return $this->formatProducts($rows);
+        foreach ($profile['search_terms'] as $term) {
+            $term = mb_strtolower(trim($term));
+            if ($term === '') continue;
+
+            $nameLower = mb_strtolower($productName);
+            if (mb_strlen($term) >= 3 && mb_strlen($nameLower) >= 3) {
+                $dist = levenshtein($term, $nameLower);
+                $maxLen = max(mb_strlen($term), mb_strlen($nameLower));
+                $similarity = 1 - ($dist / $maxLen);
+
+                if ($similarity >= 0.6) {
+                    $score += self::BOOST_LEVENSHTEIN_MATCH * $similarity;
+                }
+            }
+
+            if (mb_strlen($term) >= 3 && mb_strlen($productDescription) >= 3) {
+                $descLower = mb_strtolower($productDescription);
+                $distDesc = levenshtein($term, $descLower);
+                $maxLenDesc = max(mb_strlen($term), mb_strlen($descLower));
+                $simDesc = 1 - ($distDesc / $maxLenDesc);
+
+                if ($simDesc >= 0.6) {
+                    $score += self::BOOST_LEVENSHTEIN_MATCH * 0.5 * $simDesc;
+                }
+            }
+
+            if (str_contains($nameLower, $term) || str_contains($productDescription, $term)) {
+                $score += self::BOOST_SEARCH_TERM_MATCH;
+            }
+        }
+
+        return $score;
+    }
+
+    // ──────────────────────────────────────────────
+    //  PART 3: HYBRID RANKING ENGINE
+    // ──────────────────────────────────────────────
+
+    private function hybridRecommend(int $buyerId, int $buyerRawId): array {
+        $model = new Replacement($this->pdo);
+        $candidates = $model->getAllCatalogWithRatings();
+
+        if (empty($candidates)) return [];
+
+        $profile = $this->buildUserProfile($buyerId, $buyerRawId);
+
+        $compatibilityMap = $this->buildCompatibilityMap();
+
+        $globalAvg = $this->computeGlobalAverage($candidates);
+
+        foreach ($candidates as &$item) {
+            $v = (int) $item['review_count'];
+            $R = (float) $item['avg_rating'];
+            $replacementId = (int) $item['replacement_id'];
+            $categoryId = $item['category_id'] ? (int) $item['category_id'] : null;
+            $brandId = $item['brand_id'] ? (int) $item['brand_id'] : null;
+            $productName = $item['name'] ?? '';
+            $productDescription = $item['description'] ?? '';
+
+            $bayesianScore = $this->bayesianAverage($R, $v, $globalAvg, self::MIN_VOTES_THRESHOLD);
+
+            $affinityScore = $this->computeAffinity(
+                $replacementId, $categoryId, $brandId,
+                $productName, $productDescription,
+                $profile, $compatibilityMap, []
+            );
+
+            $finalScore = ($bayesianScore * 0.4) + ($affinityScore * 0.6);
+
+            $item['bayesian_score'] = $bayesianScore;
+            $item['affinity_score'] = $affinityScore;
+            $item['final_score']    = $finalScore;
+        }
+        unset($item);
+
+        usort($candidates, function ($a, $b) {
+            return $b['final_score'] <=> $a['final_score'];
+        });
+
+        $top = array_slice($candidates, 0, self::TOP_N_RESULTS);
+        return $this->formatProducts($top);
+    }
+
+    // ──────────────────────────────────────────────
+    //  HELPERS
+    // ──────────────────────────────────────────────
+
+    private function computeGlobalAverage(array $candidates): float {
+        $totalRating = 0.0;
+        $totalCount = 0;
+        foreach ($candidates as $item) {
+            $v = (int) $item['review_count'];
+            if ($v > 0) {
+                $totalRating += (float) $item['avg_rating'] * $v;
+                $totalCount += $v;
+            }
+        }
+        return $totalCount > 0 ? $totalRating / $totalCount : 3.0;
+    }
+
+    private function buildCompatibilityMap(): array {
+        $model = new Replacement($this->pdo);
+        $rows = $model->getAllCompatibilityMappings();
+
+        $map = [];
+        foreach ($rows as $row) {
+            $replId = (int) $row['id_replacement'];
+            $modelId = (int) $row['id_model'];
+            if (!isset($map[$replId])) {
+                $map[$replId] = [];
+            }
+            $map[$replId][] = $modelId;
+        }
+        return $map;
+    }
+
+    private function resolveRawBuyerId(int $sessionUserId): int {
+        return $sessionUserId;
+    }
+
+    private function getFeaturedCategories(): array {
+        $model = new Replacement($this->pdo);
+        return $model->getCategoriesWithCount();
     }
 
     private function getRelatedProducts(int $catalogId): array {
         $detail = (new Replacement($this->pdo))->getReplacementDetail($catalogId);
         if (!$detail) return [];
 
-        $replacementId = (int) $detail['replacement_id'];
         $categoryId = $detail['category_id'] ?? null;
         $brandId = $detail['brand_id'] ?? null;
 
@@ -226,7 +317,6 @@ class RecommendationController {
         if (empty($subConditions)) return [];
 
         $conditions[] = '(' . implode(' OR ', $subConditions) . ')';
-
         $where = 'WHERE ' . implode(' AND ', $conditions);
 
         $sql = "SELECT

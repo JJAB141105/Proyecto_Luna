@@ -1,3 +1,7 @@
+.become-wrapper {
+  max-width: 800px;
+}
+
 .become-panel {
   background: #ffffff;
   border: 1px solid #e5eeff;

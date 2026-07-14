@@ -80,7 +80,7 @@ const Home = () => {
   };
 
   const handleCategorySearch = (catName) => {
-    navigate(`/search?query=${encodeURIComponent(catName)}`);
+    navigate(`/search?category=${encodeURIComponent(catName)}`);
   };
 
   return (
@@ -123,8 +123,8 @@ const Home = () => {
               <a
                 key={cat.id}
                 className="home-category-card"
-                href={`/search?query=${encodeURIComponent(cat.name)}`}
-                onClick={(e) => { e.preventDefault(); handleCategorySearch(cat.name); }}
+                href={`/search?category=${encodeURIComponent(cat.id)}`}
+                onClick={(e) => { e.preventDefault(); handleCategorySearch(cat.id); }}
               >
                 <div className="home-category-icon-wrap">
                   <span className="material-symbols-outlined home-category-icon">

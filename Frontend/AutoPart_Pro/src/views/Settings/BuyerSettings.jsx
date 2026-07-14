@@ -1,15 +1,13 @@
 import { useState, useEffect, useCallback } from "react";
-import { get, post } from "../../config/api";
+import { useNavigate } from "react-router-dom";
+import { get, post, clearTokens } from "../../config/api";
 import LoadingState from "../../components/LoadingState/LoadingState";
 import ErrorState from "../../components/ErrorState/ErrorState";
-import BecomeSellerForm from "./BecomeSellerForm";
 import "./BuyerSettings.css";
 
 const BuyerSettings = () => {
+  const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
-  const [vehicles, setVehicles] = useState([]);
-  const [brands, setBrands] = useState([]);
-  const [models, setModels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -24,19 +22,18 @@ const BuyerSettings = () => {
   const [showCurrentPw, setShowCurrentPw] = useState(false);
   const [showNewPw, setShowNewPw] = useState(false);
   const [showConfirmPw, setShowConfirmPw] = useState(false);
-  const [vehicleForm, setVehicleForm] = useState({
-    plate: "", year: "", id_brand: "", id_model: "",
-  });
+
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [settingsRes, brandsRes] = await Promise.all([
-        get("buyer_settings", { action: "get_settings" }),
-        get("buyer_settings", { action: "get_brands" }),
-      ]);
-      const p = settingsRes.data.profile;
+      const res = await get("buyer_settings", { action: "get_settings" });
+      const p = res.data.profile;
       setProfile(p);
       setProfileForm({
         name: p.name || "",
@@ -45,8 +42,6 @@ const BuyerSettings = () => {
         phone: p.phone || "",
         address: p.address || "",
       });
-      setVehicles(settingsRes.data.vehicles || []);
-      setBrands(brandsRes.data || []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -101,60 +96,22 @@ const BuyerSettings = () => {
     }
   };
 
-  const loadModels = async (idBrand) => {
-    if (!idBrand) { setModels([]); return; }
-    try {
-      const res = await get("buyer_settings", { action: "get_models", id_brand: idBrand });
-      setModels(res.data || []);
-    } catch {
-      setModels([]);
-    }
-  };
-
-  const handleBrandChange = (e) => {
-    const idBrand = e.target.value;
-    setVehicleForm((prev) => ({ ...prev, id_brand: idBrand, id_model: "" }));
-    loadModels(idBrand);
-  };
-
-  const handleVehicleSubmit = async (e) => {
+  const handleDeleteAccount = async (e) => {
     e.preventDefault();
-    setMsg(null);
-    if (!vehicleForm.plate || !vehicleForm.year || !vehicleForm.id_model) {
-      setMsg({ type: "error", text: "Completa todos los campos del vehículo." });
+    setDeleteError(null);
+    if (!deletePassword) {
+      setDeleteError("Ingresa tu contraseña para confirmar.");
       return;
     }
-    setSaving(true);
+    setDeleting(true);
     try {
-      await post("buyer_settings", {
-        action: "add_vehicle",
-        plate: vehicleForm.plate,
-        year: parseInt(vehicleForm.year, 10),
-        id_model: parseInt(vehicleForm.id_model, 10),
-      });
-      setMsg({ type: "success", text: "Vehículo agregado correctamente." });
-      setVehicleForm({ plate: "", year: "", id_brand: "", id_model: "" });
-      setModels([]);
-      loadData();
+      await post("delete_account", { password: deletePassword });
+      clearTokens();
+      navigate("/", { replace: true });
     } catch (err) {
-      setMsg({ type: "error", text: err.message });
+      setDeleteError(err.message);
     } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleDeleteVehicle = async (id) => {
-    if (!window.confirm("¿Eliminar este vehículo?")) return;
-    setMsg(null);
-    try {
-      await post("buyer_settings", {
-        action: "delete_vehicle",
-        id,
-      });
-      setMsg({ type: "success", text: "Vehículo eliminado." });
-      loadData();
-    } catch (err) {
-      setMsg({ type: "error", text: err.message });
+      setDeleting(false);
     }
   };
 
@@ -172,7 +129,7 @@ const BuyerSettings = () => {
         </div>
       )}
 
-      <div className="bs-panels" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <div className="bs-panels">
         <div className="bs-panel">
           <div className="bs-panel-header">
             <span className="material-symbols-outlined">person</span>
@@ -287,76 +244,57 @@ const BuyerSettings = () => {
           </form>
         </div>
 
-        <div className="bs-panel">
+        <div className="bs-panel bs-panel--danger">
           <div className="bs-panel-header">
-            <span className="material-symbols-outlined">directions_car</span>
-            <h3>Mis Vehículos</h3>
+            <span className="material-symbols-outlined">delete_forever</span>
+            <h3>Eliminar Cuenta</h3>
           </div>
           <div className="bs-form">
-            {vehicles.length > 0 ? (
-              <div className="bs-vehicle-list">
-                {vehicles.map((v) => (
-                  <div key={v.id} className="bs-vehicle-item">
-                    <div className="bs-vehicle-info">
-                      <strong>{v.brand} {v.model}</strong>
-                      <span>Placa: {v.plate} · Año: {v.year}</span>
-                    </div>
-                    <button className="bs-btn bs-btn-danger-sm" onClick={() => handleDeleteVehicle(v.id)}>
-                      <span className="material-symbols-outlined">delete</span>
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="bs-empty">No tienes vehículos registrados.</p>
-            )}
+            <p className="bs-delete-warning">
+              Esta acción es irreversible. Se eliminarán todos tus datos personales,
+              vehículos registrados, calificaciones y comentarios.
+            </p>
+            <button className="bs-btn bs-btn-danger" onClick={() => setShowDeleteModal(true)}>
+              <span className="material-symbols-outlined">delete_forever</span>
+              Eliminar mi cuenta
+            </button>
+          </div>
+        </div>
+      </div>
 
-            <h4 className="bs-subtitle">Agregar Vehículo</h4>
-            <form onSubmit={handleVehicleSubmit} className="bs-form-inner">
-              <div className="bs-field-col">
-                <label className="bs-label">Placa</label>
-                <input className="bs-input" placeholder="ABC1234" value={vehicleForm.plate} onChange={(e) => setVehicleForm((p) => ({ ...p, plate: e.target.value }))} />
-                <span className="field-hint">Identificador de placa vehicular (letras y números).</span>
-              </div>
-              <div className="bs-field-row">
-                <div className="bs-field-col">
-                  <label className="bs-label">Año</label>
-                  <input className="bs-input" type="number" min="1990" max="2030" placeholder="2024" value={vehicleForm.year} onChange={(e) => setVehicleForm((p) => ({ ...p, year: e.target.value }))} />
-                  <span className="field-hint">Rango permitido: 1990 - 2030.</span>
+      {showDeleteModal && (
+        <div className="bs-modal-overlay" onClick={() => { if (!deleting) { setShowDeleteModal(false); setDeleteError(null); setDeletePassword(""); } }}>
+          <div className="bs-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="bs-modal-header">
+              <span className="material-symbols-outlined">warning</span>
+              <h3>Confirmar eliminación</h3>
+            </div>
+            <form className="bs-modal-body" onSubmit={handleDeleteAccount}>
+              <p className="bs-delete-warning">
+                Para confirmar la eliminación definitiva de tu cuenta, ingresa tu contraseña actual.
+              </p>
+              {deleteError && (
+                <div className="bs-toast bs-toast--error">
+                  <span className="material-symbols-outlined">error</span>
+                  {deleteError}
                 </div>
-                <div className="bs-field-col">
-                  <label className="bs-label">Marca</label>
-                  <select className="bs-input" value={vehicleForm.id_brand} onChange={handleBrandChange}>
-                    <option value="">Seleccionar</option>
-                    {brands.map((b) => (
-                      <option key={b.id} value={b.id}>{b.name}</option>
-                    ))}
-                  </select>
-                  <span className="field-hint">Fabricante del vehículo.</span>
-                </div>
-              </div>
+              )}
               <div className="bs-field-col">
-                <label className="bs-label">Modelo</label>
-                <select className="bs-input" value={vehicleForm.id_model} onChange={(e) => setVehicleForm((p) => ({ ...p, id_model: e.target.value }))} disabled={!vehicleForm.id_brand}>
-                  <option value="">Seleccionar</option>
-                  {models.map((m) => (
-                    <option key={m.id} value={m.id}>{m.name}</option>
-                  ))}
-                </select>
-                <span className="field-hint">Modelo asociado a la marca seleccionada.</span>
+                <label className="bs-label">Contraseña</label>
+                <input className="bs-input" type="password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} disabled={deleting} autoFocus />
               </div>
-              <div className="bs-submit-row">
-                <button className="bs-btn bs-btn-primary" disabled={saving}>
-                  <span className="material-symbols-outlined">add</span>
-                  {saving ? "Guardando..." : "Agregar Vehículo"}
+              <div className="bs-modal-actions">
+                <button type="button" className="bs-btn bs-btn-cancel" onClick={() => { setShowDeleteModal(false); setDeleteError(null); setDeletePassword(""); }} disabled={deleting}>
+                  Cancelar
+                </button>
+                <button type="submit" className="bs-btn bs-btn-danger" disabled={deleting}>
+                  {deleting ? "Eliminando..." : "Eliminar cuenta"}
                 </button>
               </div>
             </form>
           </div>
         </div>
-
-        <BecomeSellerForm />
-      </div>
+      )}
     </div>
   );
 };

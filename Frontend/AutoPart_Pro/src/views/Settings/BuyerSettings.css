@@ -256,6 +256,138 @@
   line-height: 1.3;
 }
 
+.bs-panel--danger {
+  border-color: #fecaca;
+}
+
+.bs-panel--danger .bs-panel-header .material-symbols-outlined {
+  color: #dc2626;
+}
+
+.bs-panel--danger .bs-panel-header h3 {
+  color: #991b1b;
+}
+
+.bs-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: #dc2626;
+  border: none;
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.bs-btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.bs-btn-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bs-btn-danger .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.bs-btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  color: #45464d;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.bs-btn-cancel:hover:not(:disabled) {
+  background: #f8f9ff;
+}
+
+.bs-btn-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bs-delete-warning {
+  font-size: 14px;
+  color: #991b1b;
+  line-height: 1.5;
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+}
+
+.bs-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.bs-modal {
+  background: #ffffff;
+  border-radius: 12px;
+  width: 440px;
+  max-width: 90vw;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.bs-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 24px 0;
+}
+
+.bs-modal-header .material-symbols-outlined {
+  font-size: 24px;
+  color: #dc2626;
+}
+
+.bs-modal-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #0b1c30;
+  margin: 0;
+}
+
+.bs-modal-body {
+  padding: 16px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bs-modal-body .bs-delete-warning {
+  margin: 0;
+}
+
+.bs-modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
 @media (max-width: 600px) {
   .bs-field-row {
     flex-direction: column;
